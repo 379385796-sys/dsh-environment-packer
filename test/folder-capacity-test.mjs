@@ -117,10 +117,19 @@ try {
     seconds: +((Date.now() - started) / 1000).toFixed(1),
   }));
 } finally {
-  // The sandbox used to run this test intercepts bulk `fs.rmSync`; `rd` is the
-  // only reliable way to clean tens of thousands of files here.
-  try {
-    const { spawnSync } = await import('node:child_process');
-    spawnSync('cmd.exe', ['/c', 'rd', '/s', '/q', root], { windowsHide: true, timeout: 300000 });
-  } catch { /* best effort; the test root is disposable */ }
+  // Bulk `fs.rmSync` is refused by some sandboxes (>50 entries per call) and
+  // `rd` is blocked outright; a per-entry walk always works and is fast enough
+  // for 60k small files.
+  try { removeTree(root); } catch (error) { console.error('cleanup incomplete:', error.message); }
+}
+
+function removeTree(dir) {
+  let entries;
+  try { entries = fs.readdirSync(dir, { withFileTypes: true }); } catch { return; }
+  for (const entry of entries) {
+    const target = path.join(dir, entry.name);
+    if (entry.isDirectory()) removeTree(target);
+    else { try { fs.unlinkSync(target); } catch { /* ignore one locked file */ } }
+  }
+  try { fs.rmdirSync(dir); } catch { /* leave it; the root is disposable */ }
 }

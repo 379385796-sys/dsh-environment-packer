@@ -53,7 +53,13 @@ check('the cold backup window is covered by the rule', () => {
 });
 
 check('the scan is not vacuous', () => {
-  assert.ok(files.length >= 10, 'expected the shipped PowerShell scripts, found ' + files.length);
+  // v0.7.6 removed the restore/legacy launchers; the cold-backup chain and the
+  // assistant view are the scripts that must remain covered.
+  assert.ok(files.length >= 8, 'expected the shipped scripts, found ' + files.length);
+  for (const name of ['cold-window.ps1', 'cold-window-view.ps1', 'cold-processes.ps1', 'task-guard.ps1',
+    'task-owners.ps1', 'start-cold.ps1', 'confirm-cold.ps1', 'pick-folder.ps1', 'cold-retention.ps1']) {
+    assert.ok(files.some(file => path.basename(file) === name), 'missing shipped script: ' + name);
+  }
 });
 
 const result = {suite: 'v074-ps1-encoding', checks, scripts: files.length, skipped: []};

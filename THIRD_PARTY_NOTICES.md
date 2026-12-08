@@ -1,6 +1,6 @@
 # Third-party notices and scope of grant
 
-The root MIT grant covers the maintainer-controlled copyrightable contributions in this repository. It is not a representation of exclusive authorship of every line, does not create rights in third-party material, and does not replace the notices below. See [source provenance](docs/PROVENANCE.md) for historical limits.
+The root MIT grant covers the maintainer-controlled copyrightable contributions in this repository. It is not a representation of exclusive authorship of every line, does not create rights in third-party material, and does not replace the notices below. See [source provenance](docs/PROVENANCE.md) for historical limits. Only js-yaml is bundled; v0.7.6 removed the unused semver copy together with the dependency-contract code that used it.
 
 ## js-yaml 4.3.2
 
@@ -8,12 +8,6 @@ The root MIT grant covers the maintainer-controlled copyrightable contributions 
 - Copyright (C) 2011-2015 by Vitaly Puzrin.
 - License: MIT. Original full notice: [vendor/js-yaml.LICENSE](vendor/js-yaml.LICENSE). Keep it when redistributing the vendor file.
 - Source: https://github.com/nodeca/js-yaml ; fixed npm artifact: https://registry.npmjs.org/js-yaml/-/js-yaml-4.3.2.tgz .
-
-## semver 7.8.5
-
-- Directory: vendor/semver, copied byte-for-byte from the existing npm distribution's semver 7.8.5 package; no installation or lifecycle scripts are run.
-- License: ISC. Original full notice: vendor/semver/LICENSE.
-- Source: https://github.com/npm/node-semver . Used for peer ranges, including DSH's explicit prerelease policy. This is bundled JavaScript, not a new runtime installation dependency.
 
 ## Technical references, not claimed as bundled source
 

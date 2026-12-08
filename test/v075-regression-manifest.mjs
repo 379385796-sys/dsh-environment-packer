@@ -10,10 +10,10 @@ const dir = import.meta.dirname;
 const files = fs.readdirSync(dir);
 assert.deepEqual(auditManifest(files), [], 'real test directory must have no manifest drift');
 
-for (const file of ['cold-retention-test.mjs', 'cold-target-path-test.mjs', 'cold-migration-native.mjs'])
-  assert(registeredFiles.includes(file), `previously unregistered test must be formal: ${file}`);
-for (const file of ['cold-native-test.mjs', 'cold-migration-native.mjs', 'host-probe-native-test.mjs', 'host-probe-cim-test.mjs'])
-  assert(requiresDshClosed.includes(file), `Desktop-dependent test must declare its shutdown requirement: ${file}`);
+for (const file of ['folder-backup-test.mjs', 'credentials-test.mjs', 'session-index-test.mjs', 'cold-retention-test.mjs'])
+  assert(registeredFiles.includes(file), `core backup test must be formal: ${file}`);
+// v0.7.6 has no native/desktop-only test left: the folder writer is plain Node.
+assert.equal(requiresDshClosed.length, 0, 'no entry may require a closed Desktop');
 for (const entry of [...nodeEntries, ...psEntries]) {
   assert(fs.existsSync(path.join(dir, entry.file)), `registered entry exists: ${entry.file}`);
   if (entry.requiresDshClosed) assert.equal(Number.isInteger(entry.timeoutMs) && entry.timeoutMs >= 60000, true, `closed-Desktop entry needs a real timeout: ${entry.file}`);

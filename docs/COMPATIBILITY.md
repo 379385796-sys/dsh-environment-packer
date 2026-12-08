@@ -1,31 +1,44 @@
-# Compatibility and acceptance boundary
+# 兼容性与验收边界（v0.7.6）
 
-> **Current source: v0.7.0.** The current cold-backup format is `dsh-private-recovery/4`. Sections below labelled with a version/date are **historical acceptance records** for that release and are retained for provenance; they are not the current feature statement. Current behaviour, entry points and limits: [README.md](../README.md), [MIGRATION.md](MIGRATION.md), [RESTORE.md](RESTORE.md), [RELEASE-0.7.0.md](RELEASE-0.7.0.md).
->
-> v0.7.0 does not extend the certified matrix: real 17-plugin combinations, native Mnemon business recovery on rc.1, real private database/credential recovery, cross-device migration, real 150% DPI and screen-reader speech remain uncertified. It adds an optional `sourceTrees` manifest field for `plugins-local`; older /4 archives without it remain readable. A v0.6.2 reader ignores the field but may conservatively treat a `.db` inside a preserved source tree as unknown data; the current `plugins-local` contains none. Known critical coverage gaps still surface as "归档完成；恢复受阻" and block the supported complete recovery flow. The strict recovery/2 and /3 channel keeps its exact runtime and host-proof rules.
->
-> **Archive limits**: 128 MiB per file, 2 GiB total payload, 60,000 entries (including manifest/directory headroom); recovery free-space budget `payloadBytes × 3 + 128 MiB`. See [BUILD-TEST.md](BUILD-TEST.md) and [CLEANUP.md](CLEANUP.md).
+## 支持范围
 
-## Historical 0.5.0 acceptance — 2026-11-02
+| 项 | 状态 |
+| --- | --- |
+| 平台 | Windows x64 DSH Desktop |
+| 备份格式 | `dsh-environment-backup/1`（结构化文件夹） |
+| 旧版 ZIP 环境备份 | **不兼容**，不提供转换器 |
+| 插件版本升级 | 从 0.7.5 正常升级，不修改旧 ZIP 与旧任务记录 |
+| 恢复主体 | 目标 DSH 中的 Agent（本插件不提供恢复程序） |
 
-Target: Windows 11 x64 / DSH Desktop 0.2.1-rc.5, Electron Node 24.21.0 / ABI 149; Windows .NET Framework WPF and the installed PowerShell engine. The small x64 managed GUI host runs as the current user, opens no console and changes no user/machine execution policy. No runtime or Windows DLL is bundled.
+## 采集范围
 
-The real Desktop settings cold workflow produced a 2307-file recovery/3 ZIP after fixing a reproduced PowerShell 5.1 long-path read-lease issue. The fix preserves the same FileShare.Read lock and existing path checks. Independent byte/CRC/SHA and exact host-proof inspection passed without extraction. The original synthetic Home was made unavailable; the real independent WPF window restored a new Home, whose every payload byte matched before startup. Actual Desktop startup, four-plugin behavior and a normal shutdown/restart were verified, including the original synthetic conversation messages and Prompt Inject templates/global/workspace rules. The user confirmed both native Desktop displays.
+**包含**：选定 Profile 全树（`node_modules` 物化，`.pnpm` 虚拟库不重复收录）、`DSH_HOME` 用户数据（`sessions`、`storages`、`memory`、`skills`、`attachments`、`AGENTS.md`、`dsh-market`、`rewind-snapshots`、`models` 等）、已识别的工作区 `AGENTS.md` 与 skills、外部 memory/skills 数据根、插件文件、`file:` 依赖原始 tgz、原生 mnemon、未归类 Home 数据（惰性，放在 `data/inbox/`）。
 
-The single joint business workflow used the 0.4.3 development snapshot with Prompt Inject 0.1.2-rc.5, Chat Comfort 1.0.3 and AI Exporter 0.1.3. Final 0.5.0 packaging adds the accepted console-free GUI entry, final wording/presentation and version records; eight verifier/recovery-core files are unchanged from the start of round 2. Final targeted tests additionally include byte-for-byte backup/restore of the complete current launcher/XAML/controller toolkit. No broad joint rerun is implied.
+**不包含**：API Key 与已识别凭据、工作区工程源码、DSH 安装程序与运行时、缓存/日志/遥测、其他 Profile、Windows ACL/所有者/硬链接/时间戳/NTFS ADS。
 
-WPF component layouts/rasterization cover 1020x860 / 720x600 and 96/144/192 DPI. Actual window screenshots and manual resize/maximize/keyboard/error feedback are distinct from those component images. All physical multi-monitor DPI transitions and all accessibility/antivirus configurations are not certified.
+## v0.7.6 已完成的验收
 
-Supported private formats remain recovery/2 and recovery/3, with the original format-specific runtime/host requirements. The Home whitelist is unchanged. ZIP integrity is not full business coverage. Cross-device migration, actual private credential/database restoration, external models/workspaces, network volumes and arbitrary plugin graphs remain unverified. The ZIP contains no DSH installer.
+- 合成环境完整备份：结构、索引、校验、复制内容与源字节一致。
+- 容量：单文件 130 MiB、总量 >2 GiB、条目 >60,000 三项真实跨越。
+- 凭据：假 Key 不进入备份任何文件；`apiKeyEnv`/`maxTokens`/数字计数不被误删。
+- Session：真/假 `projectKey`、未压缩会话、v3 无 `cwd`、会话字节不被改写。
+- 中止：任务被中止时不发布文件夹、不残留临时目录。
+- 真实宿主：隔离 DSH 中安装 TGZ、设置页与独立助手实际运行、截图对照冻结设计。
+- 目标 Agent：全新隔离 DSH 中只给文件夹路径与自然语言指令，由真实 Agent 完成恢复。
 
-## Historical acceptance
+## 未验证 / 已知边界
 
-Validated base: Windows 11 Pro x64 10.0.26300, DSH Desktop 0.2.1-rc.2, its Electron Node 24.21.0 / ABI 149, Windows PowerShell 5.1 / STA WinForms. Matching platform, architecture, exact DSH version, Node major and ABI are required for restoration. The package bundles no runtime and changes no execution policy globally.
+- 其他物理机器、虚拟机、网络盘或 OneDrive 目标、不同杀毒与 ACL 策略。
+- 超大真实环境（数十万文件、单文件数十 GB）的耗时与中断体验。
+- 跨 DSH 大版本（session schema 或插件 API 变化）的恢复效果。
+- 第三方插件私有数据库的**业务可读性**：备份保证字节完整，不保证跨版本可解析。
+- 历史会话正文、附件、第三方私有库可能含用户曾粘贴的敏感内容。
+- 无法安全改写的大配置文件（>4 MiB，或 JSON 解析失败且疑似含密钥）会被排除或原样保留，并记录在 `meta/coverage.json`。
+- 真实 150% DPI 缩放与读屏软件朗读只做组件级模拟，不等于人工验收。
 
-Current Desktop has no exposed safe plugin quit API. The plugin deliberately uses manual normal menu/tray exit plus a separate assistant confirmation and mandatory process detection. There is no force-start or forced-termination fallback. Other Desktop instances and known databases may conservatively block a task even when unrelated. Unknown writer handles fail the source read lease; external transaction state outside scope is not claimed.
+## 验收口径
 
-The 0.4.2 development acceptance includes human-operated actual Desktop Save As/confirmation/manual exit, an independent assistant-generated synthetic ZIP, exact hashes and a fresh-home restore followed by three synthetic plugins plus shared dependency startup/restart. Manual exit confirmation and process inspection are independent gates; a premature click cannot bypass live writers. Acceptance records distinguish desktop tests from component tests. Headless component previews are not actual desktop E2E tests.
-
-The format remains dsh-private-recovery/2. 0.4.0 and 0.4.1 archives remain supported, including accurate callback/no-callback restore counters. 0.3.4 legacy directories/declaration archives remain incompatible.
-
-Not validated: another physical machine/VM, real private database business restoration, arbitrary plugin dependency graphs, all DSH/Node releases, network/OneDrive targets, every antivirus/ACL/DPI/multi-monitor configuration, power loss at every instruction or every external executable/model/credential. GUI Profiles must be under DSH_HOME/profiles/<name>. Limits and excluded filesystem metadata remain as documented in README.
+- 逐文件 SHA-256 一致 = 文件字节与生成时一致。**不**证明来源可信、数据库事务一致或业务可用。
+- 「备份完成」= 文件夹已生成且全部文件校验通过。**不**等于目标环境恢复成功。
+- 恢复效果由目标 Agent、DSH 版本与数据兼容性共同决定；不确定项应由 Agent 暂停并询问用户。
+- 历史验收记录（0.4.x–0.7.5）保留在 [docs/history/](history/) 与各 `RELEASE-*.md` 中，属于历史记录，不代表当前行为。

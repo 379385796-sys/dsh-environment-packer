@@ -2,141 +2,375 @@ window.__ModuleLoader__.load({
   id:'dsh-environment-packer',
   factory(require) {
     const React=require('react'),h=React.createElement;
+    const API='/plugins/dsh-environment-packer';
+
     const labels={
-      TARGET_EXISTS:'目标 ZIP 已存在，请选择新名称；没有覆盖文件。',
-      COLD_TASK_ACTIVE:'存在任务锁。请查看独立助手；若任务已结束，请关闭助手后点击“检查并恢复异常任务”。',
-      COLD_OPERATION_BUSY:'另一项启动、确认、收尾或恢复操作仍在进行。请先完成或取消已打开的 Windows 窗口；没有窗口时请稍后刷新任务记录，不要重复启动。',
-      COLD_CONFIRM_TIMEOUT:'私人冷备份确认窗口等待超时，没有创建备份任务。请重新打开并在 Windows 确认窗口中选择“是”或“否”。',
-      COLD_CONFIRM_FAILED:'私人冷备份确认窗口未正常完成，没有创建备份任务。请保留 DSH 运行并检查 Windows 窗口后重试。',
-      COLD_TASK_RUNNING_OR_UNPROVEN:'任务仍运行，或无法证明已经安全结束。请查看并关闭已结束的助手窗口；运行中的任务请等待。',
-      COLD_STATE_CORRUPT:'任务锁或状态记录损坏，已拒绝恢复。请保留任务目录中的诊断记录。',
-      COLD_IDENTITY_UNPROVEN:'无法可靠查询任务进程身份，已拒绝恢复。请保留诊断记录并检查进程查询权限。',
-      COLD_LEGACY_UNPROVEN:'旧版任务缺少安全恢复协议，无法证明安全，已保留锁和全部证据。请保留现场交由维护者诊断。',
-      COLD_LEGACY_REBOOT_REQUIRED:'未证明旧任务之后发生过完整 Windows 重启。请保存工作后通过 Windows“重新启动”，再回来检查；仅等待、休眠或关机后快速启动不算证明。Packer 不会替你重启。',
-      COLD_LEGACY_FULL_BOOT_UNPROVEN:'完整启动证据不足或不一致（可能是快速启动/休眠）。已拒绝恢复并保留原锁。',
-      COLD_LEGACY_CLOCK_UNPROVEN:'系统时间记录存在变化或无法与运行时长核对，旧任务先后顺序未获可靠证明。已拒绝恢复。',
-      COLD_LEGACY_PROOF_UNAVAILABLE:'无法取得完整、可信的本机启动与文件证据。仅支持本机固定 NTFS 磁盘；原锁保持不变。',
-      COLD_STATE_CHANGED:'任务已发生变化，请重新检查，不能使用先前的恢复确认。',
-      COLD_LEGACY_RECOVERED:'旧任务已经安全退役，可以使用新 ZIP 名称重新备份。原始日志与残留 ZIP 均已保留，旧备份结果仍未确认。',
-      COLD_RECOVERED:'异常任务已安全恢复，可以使用新 ZIP 名称重新备份。故障记录和残留 ZIP 已保留；旧结果仍未确认。',
+      TARGET_EXISTS:'目标文件夹已存在，请重新选择；没有覆盖任何内容。',
+      COLD_TASK_ACTIVE:'存在未结束的任务锁。请查看独立助手；若任务已结束，请在“备份记录”中检查异常任务。',
+      COLD_OPERATION_BUSY:'另一项启动或检查操作仍在进行，请稍后重试。',
+      COLD_TASK_RUNNING_OR_UNPROVEN:'任务仍在运行，或无法证明已经安全结束。请先关闭已结束的助手窗口。',
+      COLD_RECOVERED:'异常任务已安全恢复，可以重新发起备份。故障记录已保留。',
       COLD_NO_TASK:'当前没有阻止备份的任务锁，可以重新发起备份。',
-      ASSISTANT_START_FAILED:'独立助手无法启动。请保持 DSH 运行，未执行备份。',
-      ASSISTANT_HANDOFF_TIMEOUT:'助手未在期限内接管，任务已取消。请保持 DSH 运行。',
-      SAVE_DIALOG_FAILED:'原生保存窗口启动失败，可在下方输入完整 ZIP 路径后重试。',
-      SAVE_DIALOG_TIMEOUT:'原生窗口等待超时，未启动备份。请重试或使用路径后备。',
-      SAVE_DIALOG_UNAVAILABLE:'本功能需要 Windows 交互桌面。',
-      COLD_WINDOWS_REQUIRED:'离线桌面助手目前仅支持 Windows。',
-      TARGET_PARENT_MISSING:'目标文件夹必须已经存在。',
-      TARGET_INSIDE_SOURCE:'ZIP 不能保存在正在备份的 DSH_HOME 内。',
-      HOT_BACKUP_DISABLED:'运行中完整备份已停用，请使用离线备份。',
-      HOST_BROWSER_PEER_UNPROVEN:'浏览器 peer 的版本、来源或运行时兼容性证据不足。recovery/4 会记录该冲突并允许归档；恢复计划会重新检查，未解决的关键问题不能提交。',
-      PEER_VERSION_MISMATCH:'依赖版本不满足声明要求。recovery/4 会记录真实冲突并允许归档；恢复计划会重新检查，未解决的关键问题不能提交。',
-      TRANSITIVE_DEPENDENCY_MISSING:'传递依赖检查未通过。recovery/4 会保留真实冲突并允许归档；恢复计划会重新检查缺失项、版本及宿主来源，未解决的关键问题不能提交。',
-      CLIENT_PREFERENCE_INVALID:'客户端偏好采集数据格式不合法，未创建备份任务。请刷新设置页后重试；Packer 不会用默认值冒充已采集。'
+      COLD_STATE_CORRUPT:'任务锁或状态记录损坏，已拒绝恢复。请保留任务目录中的诊断记录。',
+      ASSISTANT_START_FAILED:'独立助手无法启动。请保持 DSH 运行；本次未开始备份。',
+      ASSISTANT_HANDOFF_TIMEOUT:'助手未在期限内接管，任务已取消。',
+      SAVE_DIALOG_FAILED:'原生窗口启动失败，请重试。',
+      DIRECTORY_DIALOG_FAILED:'原生文件夹窗口启动失败，请重试。',
+      DIRECTORY_DIALOG_TIMEOUT:'原生文件夹窗口等待超时，未开始备份。',
+      DIRECTORY_DIALOG_UNAVAILABLE:'此功能需要 Windows 交互桌面。',
+      DIRECTORY_DIALOG_BAD_OUTPUT:'原生窗口返回了不可用的路径，未开始备份。',
+      COLD_CONFIRM_TIMEOUT:'确认窗口等待超时，未创建备份任务。',
+      COLD_CONFIRM_FAILED:'确认窗口未正常完成，未创建备份任务。',
+      TARGET_PARENT_MISSING:'目标文件夹不存在，请重新选择。',
+      TARGET_DIRECTORY_MISSING:'目标文件夹不存在，请重新选择。',
+      TARGET_DIRECTORY_NOT_FOLDER:'请选择文件夹，而不是文件。',
+      TARGET_VOLUME_FULL:'目标磁盘空间不足。',
+      TARGET_VOLUME_NOT_WRITABLE:'目标位置不可写，请更换位置。',
+      TARGET_VOLUME_NO_ACL:'目标位置不允许设置专用权限，请更换位置。',
+      TARGET_PATH_TOO_LONG:'备份路径过长，请选择更短的路径。',
+      TARGET_NAME_EXHAUSTED:'同名文件夹过多，请更换位置。',
+      BACKUP_FOLDER_MISSING:'该备份文件夹已被移动或删除。',
+      COLD_WINDOWS_REQUIRED:'离线备份助手目前仅支持 Windows。',
+      HOT_BACKUP_DISABLED:'运行中备份已停用，请使用离线备份。',
+      CLIENT_PREFERENCE_INVALID:'客户端偏好数据格式不合法，未创建任务。请刷新后重试。'
     };
-    const css = `
-.ep{font:inherit;color:var(--dsw-alias-label-primary,CanvasText);line-height:1.6;min-width:0;container:packer / inline-size;--ep-muted:var(--dsw-alias-label-secondary,GrayText);--ep-subtle:var(--dsw-alias-label-tertiary,GrayText);--ep-line:var(--dsw-alias-border-l2,ButtonBorder);--ep-layer:var(--dsw-alias-bg-layer-2,Canvas);--ep-accent:var(--dsw-alias-brand-primary,Highlight);--ep-warn:var(--dsw-alias-state-warn-primary,CanvasText);--ep-error:var(--dsw-alias-state-error-primary,CanvasText)}
-.ep *{box-sizing:border-box}.ep h2,.ep h3,.ep p{margin:0}.ep h2{font-size:1.29em;font-weight:600}.ep h3{font-size:1em;font-weight:500}.ep header{padding:1.6em 0 0}.ep .ep-version{font-size:.64em;font-weight:400;color:var(--ep-subtle);margin-inline-start:.6em}.ep .ep-sub{font-size:.86em;color:var(--ep-muted);margin-top:.35em}.ep .ep-small{font-size:.79em;color:var(--ep-subtle)}.ep .ep-path{font-family:var(--ds-font-family-code,monospace);overflow-wrap:anywhere}.ep svg{width:1.25em;height:1.25em;fill:none;stroke:currentColor;stroke-width:1.65;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0;vertical-align:middle}
-.ep button,.ep input{font:inherit;color:inherit}.ep button{display:inline-flex;gap:.5em;justify-content:center;align-items:center;padding:.5em 1em;min-height:2.6em;border:1px solid var(--ep-line);border-radius:.65em;background:transparent;cursor:pointer;line-height:1.5;transition:background var(--ds-transition-duration-fast,120ms)}.ep button:hover:enabled{background:var(--dsw-alias-interactive-bg-hover,ButtonFace)}.ep button:disabled{opacity:.5;cursor:wait}.ep button.ep-primary{background:var(--ep-accent);color:var(--dsw-alias-bg-base,Canvas);border-color:transparent;font-weight:500}.ep button.ep-primary:hover:enabled{background:var(--ep-accent);filter:brightness(.95)}.ep button.ep-link{min-height:0;border:0;border-radius:3px;padding:0;color:var(--ep-accent);font-size:.86em;background:transparent}.ep :is(button,summary,input):focus-visible{outline:2px solid var(--dsw-focus-ring-color,Highlight);outline-offset:3px}
-.ep .ep-tabs{display:flex;gap:1.7em;border-bottom:1px solid var(--ep-line);margin:1.6em 0 1.7em}.ep .ep-tabs button{font-size:.86em;position:relative;padding:0 0 .8em;min-height:0;border:0;border-radius:0;background:transparent;color:var(--ep-muted)}.ep .ep-tabs button[aria-selected=true]{color:inherit;font-weight:600}.ep .ep-tabs button[aria-selected=true]:after{content:'';position:absolute;left:0;right:0;bottom:-1px;height:2px;background:currentColor}.ep .ep-profile{display:flex;align-items:center;justify-content:space-between;gap:1em;margin-bottom:1.3em}.ep .ep-profile-name{display:flex;gap:.65em;align-items:center}.ep .ep-profile-icon{display:grid;place-items:center;border:1px solid var(--ep-line);border-radius:.65em;width:2.25em;height:2.25em}.ep .ep-pill{font-size:.79em;padding:.2em .65em;border-radius:6px;color:var(--ep-muted);background:var(--ep-layer)}
-.ep .ep-hero{padding:1.55em;border:1px solid var(--ep-line);border-radius:var(--dsw-radius-md,12px);background:linear-gradient(125deg,color-mix(in srgb,var(--ep-accent) 7%,var(--dsw-alias-bg-base,Canvas)),var(--dsw-alias-bg-base,Canvas) 80%)}.ep .ep-hero-top{display:flex;justify-content:space-between;align-items:center;gap:1.5em}.ep .ep-hero h3{font-size:1.43em;font-weight:600;line-height:1.4}.ep .ep-archive{display:grid;place-items:center;width:3.85em;height:3.85em;border:1px solid var(--ep-line);background:var(--dsw-alias-bg-base,Canvas);border-radius:1em;color:var(--ep-accent);flex-shrink:0}.ep .ep-archive svg{width:2em;height:2em}.ep .ep-create{display:flex;align-items:center;gap:1.1em;margin-top:1.55em;flex-wrap:wrap}.ep .ep-flow{font-size:.79em;color:var(--ep-muted);margin-top:1.3em;display:flex;gap:.55em;align-items:center;flex-wrap:wrap}.ep .ep-flow svg{width:.85em;height:.85em}.ep .ep-private{font-size:.79em;color:var(--ep-muted);display:flex;align-items:start;gap:.5em;margin-top:.85em}.ep .ep-private svg{color:var(--ep-warn);margin-top:.2em}
-.ep .ep-notice{padding:1em;border-radius:.7em;background:color-mix(in srgb,var(--ep-warn) 8%,var(--dsw-alias-bg-base,Canvas));border:1px solid color-mix(in srgb,var(--ep-warn) 18%,var(--ep-line));margin-top:1.4em;color:var(--ep-warn);font-size:.86em}.ep .ep-notice p{color:var(--ep-muted);margin:.3em 0 .6em}.ep .ep-current{display:flex;align-items:center;gap:.8em;border-top:1px solid var(--ep-line);padding-top:1.4em;margin-top:1.6em}.ep .ep-current>svg{color:var(--ep-subtle)}.ep .ep-current>div{flex:1;min-width:0}.ep .ep-current h3{font-size:.93em}.ep .ep-more{display:flex;align-items:center;justify-content:space-between;gap:1em;margin:1.5em 0 1.7em}.ep .ep-status{font-size:.93em;overflow-wrap:anywhere;padding:1em;border-inline-start:3px solid var(--ep-subtle);background:var(--ep-layer);border-radius:0 .65em .65em 0;margin-bottom:1.5em}.ep .ep-status strong{display:block;font-size:.86em;margin-bottom:.4em}.ep .ep-status[data-tone=error]{border-color:var(--ep-error)}.ep .ep-status[data-tone=running]{border-color:var(--ep-accent)}.ep .ep-status[data-tone=success]{border-color:var(--dsw-alias-state-success-primary,CanvasText)}.ep .ep-status[data-tone=warning]{border-color:var(--ep-warn)}
-.ep .ep-heading{display:flex;justify-content:space-between;align-items:center;gap:1em}.ep .ep-heading h3{font-size:1.08em;font-weight:600}.ep .ep-record{padding:1.1em 0;border-bottom:1px solid var(--ep-line)}.ep .ep-record strong{font-size:.93em;font-weight:500}.ep .ep-record p{font-size:.79em;color:var(--ep-muted);margin-top:.3em}.ep .ep-recovery{padding:1.3em;border:1px solid var(--ep-line);border-radius:.85em;margin:1.6em 0}.ep .ep-recovery .ep-sub{margin-bottom:1em}.ep .ep-proof{margin-top:1em;border-top:1px solid var(--ep-line);padding-top:1em}.ep details{padding:1em 0;border-bottom:1px solid var(--ep-line);font-size:.93em}.ep summary{cursor:pointer}.ep details>div{padding-top:1em;color:var(--ep-muted);font-size:.92em}.ep details>div p+p{margin-top:.6em}.ep code{display:block;margin-top:.7em;padding:.85em;background:var(--ep-layer);border-radius:.6em;overflow-wrap:anywhere}.ep input{display:block;width:100%;margin:.7em 0;padding:.7em;border:1px solid var(--ep-line);border-radius:.5em;background:var(--dsw-alias-bg-base,Canvas)}.ep .ep-bottom{padding:1em 0 1.6em;color:var(--ep-muted);font-size:.79em}
-@container packer (max-width:440px){.ep .ep-archive{display:none}.ep .ep-hero{padding:1.2em}.ep .ep-profile{align-items:flex-start;flex-wrap:wrap}.ep .ep-more{align-items:flex-start;flex-direction:column;gap:.5em}.ep .ep-tabs{gap:1.1em}.ep button{max-width:100%;white-space:normal}}@media(prefers-reduced-motion:reduce){.ep *{transition:none!important;animation:none!important}}
-.ep{--ep-radius:14px}.ep header{padding-top:1.2em}.ep button{border-radius:10px;transition:background 120ms,border-color 120ms,box-shadow 120ms}.ep button:hover:enabled{border-color:color-mix(in srgb,var(--ep-accent) 28%,var(--ep-line));box-shadow:0 2px 6px #00000008}.ep button:active:enabled{box-shadow:none}.ep button:disabled{cursor:not-allowed}.ep .ep-tabs{margin:1.4em 0;gap:1.5em}.ep .ep-profile{padding:.9em 1em;border:1px solid var(--ep-line);border-radius:var(--ep-radius);background:var(--ep-layer);margin-bottom:1em}.ep .ep-profile-icon{background:var(--dsw-alias-bg-base,Canvas);border-radius:10px}.ep .ep-pill{border-radius:20px}.ep .ep-hero{border-radius:18px;padding:1.6em;box-shadow:0 3px 14px #00000006;background:linear-gradient(135deg,color-mix(in srgb,var(--ep-accent) 5%,var(--dsw-alias-bg-base,Canvas)),var(--dsw-alias-bg-base,Canvas) 75%)}.ep .ep-hero h3{font-size:1.35em}.ep .ep-create{margin-top:1.35em}.ep .ep-flow{padding-top:1em;border-top:1px solid var(--ep-line);margin-top:1.3em}.ep .ep-private{padding:.8em 1em;border-radius:12px;background:color-mix(in srgb,var(--ep-warn) 5%,var(--dsw-alias-bg-base,Canvas))}.ep .ep-current{padding:1em;border:1px solid var(--ep-line);border-radius:var(--ep-radius);margin-top:1.1em}.ep .ep-notice,.ep .ep-status,.ep .ep-recovery{border-radius:var(--ep-radius)}.ep .ep-record{margin-top:.65em;padding:.9em 1em;background:var(--ep-layer);border:1px solid var(--ep-line);border-radius:12px}.ep input{border-radius:10px}.ep .ep-status{border:1px solid var(--ep-line);border-inline-start:3px solid var(--ep-subtle)}
-.ep header{padding-top:.9em}.ep .ep-tabs{margin:1em 0 1.15em}.ep .ep-hero{padding:1.3em}.ep .ep-create{margin-top:1em}.ep .ep-flow{margin-top:1em;padding-top:.8em}.ep .ep-more{margin:1em 0 1.2em}.ep .ep-recovery{margin:1em 0;padding:1.1em}
-.ep{--ep-motion-fast:140ms;--ep-motion-enter:180ms;--ep-ease:cubic-bezier(.2,.8,.2,1)}
-.ep button{transition:background var(--ep-motion-fast),border-color var(--ep-motion-fast),box-shadow var(--ep-motion-fast),color var(--ep-motion-fast)}
-.ep button:active:enabled{background:color-mix(in srgb,var(--ep-accent) 12%,var(--ep-layer));border-color:var(--ep-accent)}
-.ep button.ep-primary:active:enabled{background:var(--ep-accent);filter:brightness(.9)}
-.ep .ep-tabs button{box-shadow:none}.ep .ep-tabs button:after{content:'';position:absolute;left:0;right:0;bottom:-1px;height:2px;background:currentColor;opacity:0;transform:scaleX(.7);transition:opacity var(--ep-motion-fast),transform var(--ep-motion-enter) var(--ep-ease)}
-.ep .ep-tabs button[aria-selected=true]:after{opacity:1;transform:scaleX(1)}
-.ep [role=tabpanel]{animation:ep-enter var(--ep-motion-enter) var(--ep-ease);min-width:0;outline-offset:4px}
-.ep details[open]>div{animation:ep-enter var(--ep-motion-enter) var(--ep-ease)}
-.ep summary{border-radius:6px;transition:color var(--ep-motion-fast)}.ep summary:hover{color:var(--ep-accent)}
-.ep .ep-profile,.ep .ep-current,.ep .ep-record{background:var(--dsw-alias-bg-layer-2,Canvas)}
-.ep .ep-hero{box-shadow:none;border-radius:var(--ep-radius);background:var(--dsw-alias-bg-base,Canvas)}
-.ep .ep-status:not([hidden]){animation:ep-feedback var(--ep-motion-enter) var(--ep-ease)}
-@keyframes ep-enter{from{opacity:.65;transform:translateY(3px)}to{opacity:1;transform:translateY(0)}}
-@keyframes ep-feedback{from{opacity:.7}to{opacity:1}}
-@media(prefers-reduced-motion:reduce){.ep *,.ep *:after{animation:none!important;transition:none!important;transform:none!important}}
+
+    const css=`
+.ep{font:inherit;color:var(--dsw-alias-label-primary,CanvasText);line-height:1.6;min-width:0;container:packer / inline-size;
+  --ep-muted:var(--dsw-alias-label-secondary,GrayText);--ep-subtle:var(--dsw-alias-label-tertiary,GrayText);
+  --ep-line:var(--dsw-alias-border-l2,ButtonBorder);--ep-layer:var(--dsw-alias-bg-layer-2,Canvas);
+  --ep-base:var(--dsw-alias-bg-base,Canvas);--ep-accent:var(--dsw-alias-brand-primary,Highlight);
+  --ep-warn:var(--dsw-alias-state-warn-primary,CanvasText);--ep-ok:var(--dsw-alias-state-success-primary,CanvasText);
+  --ep-error:var(--dsw-alias-state-error-primary,CanvasText);--ep-radius:12px}
+.ep *{box-sizing:border-box}.ep h2,.ep h3,.ep p{margin:0}
+.ep h2{font-size:1.29em;font-weight:600}.ep h3{font-size:1em;font-weight:600}
+.ep header{padding:1.2em 0 0}.ep .ep-version{font-size:.64em;font-weight:400;color:var(--ep-subtle);margin-inline-start:.6em}
+.ep .ep-sub{font-size:.86em;color:var(--ep-muted);margin-top:.35em}
+.ep .ep-small{font-size:.79em;color:var(--ep-subtle)}
+.ep .ep-path{font-family:var(--ds-font-family-code,monospace);overflow-wrap:anywhere;font-size:.86em}
+.ep svg{width:1.25em;height:1.25em;fill:none;stroke:currentColor;stroke-width:1.65;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0;vertical-align:middle}
+.ep button,.ep input{font:inherit;color:inherit}
+.ep button{display:inline-flex;gap:.5em;justify-content:center;align-items:center;padding:.5em 1em;min-height:2.6em;border:1px solid var(--ep-line);border-radius:10px;background:transparent;cursor:pointer;line-height:1.5;transition:background 120ms,border-color 120ms}
+.ep button:hover:enabled{background:var(--dsw-alias-interactive-bg-hover,ButtonFace)}
+.ep button:disabled{opacity:.5;cursor:not-allowed}
+.ep button.ep-primary{background:var(--ep-accent);color:var(--dsw-alias-bg-base,Canvas);border-color:transparent;font-weight:500;padding:.65em 1.1em}
+.ep button.ep-primary:hover:enabled{filter:brightness(.96)}
+.ep button.ep-link{min-height:0;border:0;border-radius:3px;padding:0;color:var(--ep-accent);font-size:.86em;background:transparent}
+.ep :is(button,summary):focus-visible{outline:2px solid var(--dsw-focus-ring-color,Highlight);outline-offset:3px}
+.ep .ep-tabs{display:flex;gap:1.6em;border-bottom:1px solid var(--ep-line);margin:1.2em 0 1.3em}
+.ep .ep-tabs button{font-size:.86em;position:relative;padding:0 0 .8em;min-height:0;border:0;border-radius:0;background:transparent;color:var(--ep-muted)}
+.ep .ep-tabs button[aria-selected=true]{color:inherit;font-weight:600}
+.ep .ep-tabs button[aria-selected=true]:after{content:'';position:absolute;left:0;right:0;bottom:-1px;height:2px;background:currentColor}
+.ep .ep-card{border:1px solid var(--ep-line);border-radius:var(--ep-radius);padding:1.3em;background:var(--ep-base);margin-bottom:.9em}
+.ep .ep-row{display:flex;align-items:center;gap:.9em}
+.ep .ep-grow{flex:1;min-width:0}
+.ep .ep-between{justify-content:space-between}
+.ep .ep-icon{display:grid;place-items:center;width:2.6em;height:2.6em;border:1px solid var(--ep-line);border-radius:10px;color:var(--ep-muted);flex-shrink:0;background:var(--ep-layer)}
+.ep .ep-icon.ep-big{width:3.4em;height:3.4em;color:var(--ep-accent);background:var(--ep-base)}
+.ep .ep-icon.ep-big svg{width:1.9em;height:1.9em}
+.ep .ep-accent{color:var(--ep-accent)}.ep .ep-ok{color:var(--ep-ok)}.ep .ep-muted{color:var(--ep-muted)}
+.ep .ep-profile{padding:.85em 1em;background:var(--ep-layer)}
+.ep .ep-pill{font-size:.79em;padding:.2em .6em;border-radius:20px;color:var(--ep-muted);background:var(--ep-layer)}
+.ep .ep-actions{display:flex;align-items:center;gap:.8em;flex-wrap:wrap;margin-top:1.1em}
+.ep .ep-flow{border-top:1px solid var(--ep-line);margin-top:1.15em;padding-top:.75em;color:var(--ep-muted);font-size:.79em}
+.ep .ep-warn{display:flex;gap:.6em;border-radius:10px;padding:.8em 1em;margin:0 0 .9em;font-size:.86em;
+  background:color-mix(in srgb,var(--ep-warn) 8%,var(--ep-base));color:var(--ep-muted);border:1px solid color-mix(in srgb,var(--ep-warn) 20%,var(--ep-line))}
+.ep .ep-warn svg{color:var(--ep-warn);margin-top:.15em}
+.ep .ep-steps{list-style:none;padding:0;margin:.9em 0;display:grid;gap:.6em}
+.ep .ep-steps li{display:flex;gap:.7em;align-items:flex-start;font-size:.93em}
+.ep .ep-num{display:grid;place-items:center;width:1.7em;height:1.7em;border-radius:50%;background:var(--ep-layer);flex-shrink:0;font-size:.79em}
+.ep .ep-prompt{background:var(--ep-layer);border-radius:10px;padding:.9em;margin:.7em 0 .5em;font-size:.9em}
+.ep .ep-copyrow{display:flex;justify-content:flex-end;margin-top:.5em}
+.ep .ep-copyrow button{font-size:.79em;min-height:2.2em;padding:.35em .8em}
+.ep .ep-status{padding:1em 1.1em;border:1px solid var(--ep-line);border-inline-start:3px solid var(--ep-subtle);border-radius:10px;background:var(--ep-layer)}
+.ep .ep-status[data-tone=busy]{border-inline-start-color:var(--ep-accent)}
+.ep .ep-status[data-tone=ok]{border-inline-start-color:var(--ep-ok)}
+.ep .ep-status[data-tone=error]{border-inline-start-color:var(--ep-error)}
+.ep .ep-resultrow{display:flex;justify-content:space-between;gap:1em;border-bottom:1px solid var(--ep-line);padding:.55em 0;font-size:.9em}
+.ep .ep-resultrow:last-of-type{border:0}
+.ep .ep-note{font-size:.79em;color:var(--ep-muted);margin-top:.7em}
+.ep .ep-foot{display:flex;justify-content:space-between;align-items:center;gap:1em;padding:.9em 0 1.4em;color:var(--ep-muted);font-size:.79em;flex-wrap:wrap}
+.ep details{padding:.9em 0;border-bottom:1px solid var(--ep-line);font-size:.93em}
+.ep summary{cursor:pointer}.ep details>div{padding-top:.7em;color:var(--ep-muted);font-size:.92em}
+.ep details>div p+p{margin-top:.5em}
+.ep .ep-empty{text-align:center;padding:2.8em 1em;color:var(--ep-muted)}
+.ep .ep-empty svg{width:2.4em;height:2.4em;color:var(--ep-subtle);margin-bottom:.5em}
+.ep .ep-record{padding:.85em 1em;border:1px solid var(--ep-line);border-radius:10px;background:var(--ep-layer);margin-top:.6em}
+.ep .ep-record strong{font-size:.93em;font-weight:600}
+.ep .ep-record p{font-size:.79em;color:var(--ep-muted);margin-top:.25em}
+.ep .ep-heading{display:flex;justify-content:space-between;align-items:center;gap:1em}
+.ep .ep-side{display:flex;align-items:center;gap:.6em;flex-wrap:wrap}
+@container packer (max-width:440px){.ep .ep-icon.ep-big{display:none}.ep .ep-actions{align-items:flex-start;flex-direction:column}.ep .ep-tabs{gap:1.1em}.ep button{max-width:100%;white-space:normal}}
+@media(prefers-reduced-motion:reduce){.ep *{transition:none!important;animation:none!important}}
 `;
-    const shapes={archive:'M4 7h16v14H4z M3 3h18v4H3z M9 11h6 M12 11v6 m-2-2 2 2 2-2',folder:'M3 7V4h7l2 3h9v14H3z',chevron:'m9 5 7 7-7 7',clock:'M12 6v6l4 2 M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0',warning:'m12 3 10 18H2z M12 9v4 m0 3v.1',shield:'m12 3-8 3v6c0 5 8 9 8 9s8-4 8-9V6z M8 12l3 3 5-6'};
-    const icon=name=>h('svg',{viewBox:'0 0 24 24','aria-hidden':true},h('path',{d:shapes[name]||shapes.archive}));
-    const action=(name,text,onClick,disabled,primary=false)=>h('button',{type:'button','data-action':name,onClick,disabled,className:primary?'ep-primary':undefined},text);
-    function Section() {
-      const [busy,setBusy]=React.useState(false),[message,setMessage]=React.useState(''),[fallback,setFallback]=React.useState(false),[target,setTarget]=React.useState('');
-      const inFlight=React.useRef(false);
-      const [legacy,setLegacy]=React.useState(null),[defaults,setDefaults]=React.useState(null),[tab,setTab]=React.useState('backup'),[loading,setLoading]=React.useState(false);
-      React.useEffect(()=>{let alive=true;fetch('/plugins/dsh-environment-packer/defaults',{cache:'no-store'}).then(r=>{if(!r.ok)throw Error();return r.json();}).then(r=>{if(alive)setDefaults(r);}).catch(()=>{if(alive)setDefaults({unavailable:true});});return()=>{alive=false;};},[]);
-      const refresh=async()=>{if(loading)return;setLoading(true);try{const r=await fetch('/plugins/dsh-environment-packer/defaults',{cache:'no-store'});if(!r.ok)throw Error();setDefaults(await r.json());}catch{setDefaults({unavailable:true});}finally{setLoading(false);}};
-      const recover=async(confirmLegacyTaskId)=>{
-        if(inFlight.current)return;inFlight.current=true;setTab('tasks');setBusy(true);setMessage('正在检查任务句柄和进程身份…');
-        setLegacy(null);
-        try{const response=await fetch('/plugins/dsh-environment-packer/recover-cold-task',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(confirmLegacyTaskId?{confirmLegacyTaskId}:{}),cache:'no-store'});const r=await response.json();
-          if(r.code==='COLD_LEGACY_REBOOT_ELIGIBLE'){setLegacy(r.taskId);setMessage(`旧任务 ${r.taskId} 已通过初步检查：任务记录早于完整启动，当前未发现任务进程。任务末次记录：${r.proof.taskLatestUtc}；完整启动：${r.proof.bootUtc}。原锁尚未移动。确认后将重新核验并退役旧锁，保留日志和 ZIP；旧备份结果仍未确认。`);}
-          else setMessage(labels[r.code||r.error]||`恢复未确认（${r.code||r.error||response.status}），请保留现场。`);}
-        catch{setMessage('恢复结果未确认，请再次检查；不要手动删除任务锁。');}finally{inFlight.current=false;setBusy(false);}
+
+    const shapes={
+      folder:'M3 7V4h7l2 3h9v14H3z',
+      folderDown:'M3 7V4h7l2 3h9v14H3z M12 10v6 m-2.5-2.5 2.5 2.5 2.5-2.5',
+      warning:'m12 3 10 18H2z M12 9v4 m0 3.2v.1',
+      chat:'M21 11.5a8.5 8.5 0 0 1-8.5 8.5 9 9 0 0 1-4-.9L3 21l1.9-5.5a9 9 0 0 1-.9-4A8.5 8.5 0 0 1 12.5 3h.5a8.5 8.5 0 0 1 8 8v.5z',
+      copy:'M8 8h10a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2V10a2 2 0 0 1 2-2z M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2',
+      clock:'M12 6v6l4 2 M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0',
+      check:'M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0 m-9-3.5 2.8 3 4.2-5',
+      chevron:'m9 5 7 7-7 7'
+    };
+    const icon=(name,cls)=>h('svg',{viewBox:'0 0 24 24','aria-hidden':true,className:cls},h('path',{d:shapes[name]||shapes.folder}));
+
+    const PROMPT='请读取这个 DSH 环境备份文件夹，并根据本机实际环境完成恢复。遇到无法确定的事项，请暂停并询问我。';
+    const commandFor=folder=>`请读取「${folder}」中的 DSH 环境备份，根据本机实际环境完成恢复。遇到无法确定的事项，请暂停并询问我。API Key 由我重新配置。`;
+    const fmtBytes=n=>typeof n!=='number'||!Number.isFinite(n)||n<0?'':n>=1073741824?(n/1073741824).toFixed(2)+' GB':n>=1048576?(n/1048576).toFixed(1)+' MB':n>=1024?(n/1024).toFixed(0)+' KB':n+' B';
+    const fmtTime=ms=>{try{const d=new Date(ms),p=n=>String(n).padStart(2,'0');return `${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}`;}catch{return ''}};
+    const baseName=value=>typeof value==='string'?value.split(/[\\/]/).filter(Boolean).pop()||'':'';
+
+    async function writeClipboard(text){
+      try{await navigator.clipboard.writeText(text);return true}
+      catch{
+        try{
+          const area=document.createElement('textarea');area.value=text;document.body.appendChild(area);area.select();
+          const ok=document.execCommand('copy');area.remove();return ok;
+        }catch{return false}
+      }
+    }
+
+    function CopyButton({text,label,onDone}){
+      const [state,setState]=React.useState('idle');
+      const run=async()=>{
+        const ok=await writeClipboard(text);
+        setState(ok?'ok':'fail');
+        onDone?.(ok);
+        setTimeout(()=>setState('idle'),1400);
       };
-      const go=async(manual=false)=>{
-        if(inFlight.current)return;inFlight.current=true;setBusy(true);setMessage('请在 Windows 窗口选择 ZIP 保存位置，再完成或取消“确认本次私人冷备份”。未确认不会创建任务；确认窗口可从任务栏找到。');
+      return h('button',{type:'button',onClick:run},icon('copy'),state==='ok'?'已复制':state==='fail'?'复制失败':label);
+    }
+
+    function Guide({compact}){
+      return h('section',{className:'ep-card'},
+        h('div',{className:'ep-row'},icon('chat','ep-accent'),h('h3',null,'如何使用备份')),
+        h('p',{className:'ep-sub'},'无需安装恢复器，也无需提前安装本插件。'),
+        h('ol',{className:'ep-steps'},
+          h('li',null,h('span',{className:'ep-num'},'1'),h('span',null,'将完整备份文件夹复制到目标电脑。')),
+          h('li',null,h('span',{className:'ep-num'},'2'),h('span',null,'打开 DeepSeek Harness，将备份文件夹路径提供给 Agent。')),
+          h('li',null,h('span',{className:'ep-num'},'3'),h('span',null,'发送以下指令，由 Agent 检查环境并完成恢复。'))),
+        h('div',{className:'ep-prompt'},h('div',null,PROMPT),h('div',{className:'ep-copyrow'},h(CopyButton,{text:PROMPT,label:'复制恢复指令'}))),
+        h('p',{className:'ep-small'},compact
+          ?'Agent 将根据实际环境处理路径、版本及数据差异，仅在必要时向你询问。'
+          :'Agent 将根据实际环境处理路径、版本及数据差异，仅在必要时向你询问。API Key 需要在目标环境重新配置。'));
+    }
+
+    function Section(){
+      const [tab,setTab]=React.useState('backup');
+      const [defaults,setDefaults]=React.useState(null);
+      const [loading,setLoading]=React.useState(false);
+      const [busy,setBusy]=React.useState(false);
+      const [message,setMessage]=React.useState('');
+      const [tone,setTone]=React.useState('unknown');
+      const inFlight=React.useRef(false);
+
+      const load=React.useCallback(async({silent=false}={})=>{
+        if(!silent)setLoading(true);
+        try{const r=await fetch(`${API}/defaults`,{cache:'no-store'});if(!r.ok)throw Error();setDefaults(await r.json());}
+        catch{setDefaults(prev=>prev??{unavailable:true});}
+        finally{if(!silent)setLoading(false);}
+      },[]);
+      React.useEffect(()=>{load();},[load]);
+
+      const overview=defaults?.taskOverview;
+      const current=overview?.current??null;
+      const history=overview?.history??[];
+      const result=current?.result??null;
+      const details=result?.details??null;
+      const succeeded=result?.outcome==='success';
+
+      // Keep the page in sync while a task runs in the independent assistant.
+      React.useEffect(()=>{
+        if(!current||succeeded)return;
+        const timer=setInterval(()=>{if(!document.hidden)load({silent:true});},4000);
+        return()=>clearInterval(timer);
+      },[current?.id,current?.phase,succeeded,load]);
+
+      const start=async()=>{
+        if(inFlight.current)return;
+        inFlight.current=true;setBusy(true);setMessage('请在文件夹选择窗口中选择保存位置，然后在确认窗口授权本次备份。');setTone('busy');
         try{
           let comfort;try{comfort=JSON.parse(localStorage.getItem('dsh-chat-comfort.settings.v1')||'null');}catch{}
           const clientPreferences={'dsh-chat-comfort.settings.v1':{enabled:typeof comfort?.enabled==='boolean'?comfort.enabled:true,density:comfort?.density==='compact'?'compact':'comfortable'}};
-          const response=await fetch('/plugins/dsh-environment-packer/cold-backup',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({...manual?{manualTarget:target}:{},clientPreferences}),cache:'no-store'});
-          const r=await response.json();
-          if(r.cancelled){setMessage('已取消；没有创建备份任务，DSH 继续运行。');return;}
-          if(!response.ok||!r.ok){setMessage(labels[r.error]||`未启动备份（${r.error||response.status}）。请保持 DSH 运行，检查路径、权限和助手状态。`);if(/^SAVE_DIALOG_/.test(r.error||'')){setFallback(true);setTab('help');}return;}
-          setMessage(`独立助手已接管任务 ${r.taskId}。请保存工作，通过 DSH 菜单或托盘正常退出所有 DSH 实例，再到独立助手点击“我已正常退出，检查后继续”。检测未通过不会开始备份。进度和结果请看独立窗口。`);
-        }catch{setMessage('交接结果未确认。请先查看独立助手窗口；若无接管成功提示，请保持 DSH 运行，不要重复创建任务。');}
+          const response=await fetch(`${API}/cold-backup`,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({clientPreferences}),cache:'no-store'});
+          const payload=await response.json();
+          if(payload.cancelled){setMessage('已取消，没有创建备份任务；DSH 继续运行。');setTone('unknown');return;}
+          if(!response.ok||!payload.ok){
+            setMessage(labels[payload.code||payload.error]||`未启动备份（${payload.code||payload.error||response.status}）。请保持 DSH 运行，检查位置与权限。`);
+            setTone('error');return;
+          }
+          setMessage(`独立助手已接管任务。请保存工作，通过 DSH 菜单或托盘正常退出所有 DSH 实例，再到助手窗口点击“我已正常退出，检查后继续”。`);
+          setTone('busy');
+          await load({silent:true});
+        }catch{setMessage('交接结果未确认。请先查看独立助手窗口；不要重复创建任务。');setTone('error');}
         finally{inFlight.current=false;setBusy(false);}
       };
 
+      const openFolder=async taskId=>{
+        try{
+          const response=await fetch(`${API}/open-folder`,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({taskId}),cache:'no-store'});
+          const payload=await response.json();
+          if(!response.ok||!payload.ok){
+            setMessage(labels[payload.code||payload.error]||'无法打开该备份文件夹。');
+            setTone('error');
+          }
+        }catch{setMessage('无法打开该备份文件夹。');setTone('error');}
+      };
 
-      const overview=defaults?.taskOverview;
-      const fmtBytes=n=>typeof n!=='number'||!Number.isFinite(n)||n<0?'':n>=1073741824?(n/1073741824).toFixed(2)+' GB':n>=1048576?(n/1048576).toFixed(1)+' MB':n>=1024?(n/1024).toFixed(0)+' KB':n+' B';
-      const fmtTime=ms=>{try{const d=new Date(ms),p=n=>String(n).padStart(2,'0');return `${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}:${p(d.getSeconds())}`;}catch{return '';}};
-      const phaseNames={waiting:'等待正常退出与人工确认','exit-verified':'退出检查通过',scanning:'扫描文件','checking-dependencies':'检查依赖',writing:'生成备份',verifying:'验证 ZIP',success:'归档完成（文件完整性通过；恢复状态见本次记录）',failed:'失败或已取消',unknown:'结果未确认'};
-      const recorded=overview?.current?.diagnostic?overview.current:overview?.history?.find(t=>t.diagnostic);
-      const diagnostic=recorded?.diagnostic;
-      const tone=busy||/独立助手已接管任务/.test(message)?'running':/已安全恢复|已经安全退役|当前没有阻止/.test(message)?'success':/失败|损坏|未通过|拒绝|无法|未启动|证据不足/.test(message)?'error':message?'warning':'unknown';
-      const stateLabel={running:'执行中',success:'检查完成',error:'需要处理',warning:'请确认',unknown:'尚未检查'}[tone];
-      const navigate=(name,text)=>h('button',{type:'button',className:'ep-link',onClick:()=>setTab(name)},text,icon('chevron'));
-      const outcomeLabel=task=>{const o=task.result?.outcome;if(o==='success')return task.result?.recoveryState==='blocked'?'归档完成；恢复受阻':task.result?.recoveryState==='unknown'?'归档完成（覆盖状态未记录）':'归档完成（完整性通过）';return o==='cancelled'?'已取消':o==='failed'?'备份失败':o==='unknown'?'结果未确认':task.record==='corrupt'?'状态记录损坏，结果未知':phaseNames[task.phase]||'结果未知';};
-      const taskLine=task=>{const r=task.result||null,size=r?fmtBytes(r.bytes):'',when=r?.completedAt?fmtTime(r.completedAt):'';
-        return h('div',{key:task.id,className:'ep-record'},h('strong',null,outcomeLabel(task)),
-          h('p',{className:'ep-path'},r?.target||task.id),
-          h('p',null,[when?`完成 ${when}`:'',size?`大小 ${size}`:'',r&&r.files!==null&&r.files!==undefined?`${r.files} 个文件`:''].filter(Boolean).join(' · ')||`任务 ${task.id}`),
-          r?.sha256?h('p',{className:'ep-path'},`SHA-256 ${r.sha256}`):null,
-          r?.outcome==='success'?h('p',null,r.integrity==='verified'?'完整性：ZIP 结构、CRC、清单与全部载荷哈希通过':'完整性：未确认'):null,
-          r?.outcome==='success'&&r.dependencyIssues>0?h('p',null,`依赖冲突 ${r.dependencyIssues} 项已记录；恢复时重新检查。`):null,
-          r?.outcome==='success'&&r.coverage?.state==='critical-gaps'?h('p',null,`已知关键覆盖缺口 ${r.coverage.criticalCount} 项：${(r.coverage.criticalCodes||[]).join('、')||'未列明代码'}。受支持恢复流程被阻断；本包仅作数据保全，源环境可用时请另建新备份，不要修改原 ZIP。`):null,
-          r?.outcome==='success'&&r.coverage?.state==='unknown'?h('p',null,'本次记录未含覆盖摘要，不能据此判断恢复可用性。'):null,
-          task.error&&r?.outcome!=='success'?h('p',null,`错误码 ${task.error}`):null);};
-      const snapshotText=overview?.state==='lock-present'?'有任务记录，需确认是否结束':overview?.state==='corrupt'?'任务锁信息损坏，需检查安全恢复':overview?.state==='no-lock'||overview?.state==='no-records'?'本次备份尚未开始':'任务状态未知，请检查或刷新记录';
-      const compatibility=diagnostic?h('div',{className:'ep-notice',role:'note'},diagnostic.unavailable?'保留的依赖诊断不可读取':diagnostic.issueCount>0?`保留的检查记录有 ${diagnostic.issueCount} 项兼容性问题（已写入归档）`:'保留的依赖记录未发现问题',h('p',null,'recovery/4 会把实际冲突保留在归档元数据中；恢复计划会重新检查依赖、宿主与数据 schema，未解决的关键问题会阻断提交。'),navigate('help','查看实际记录')):null;
-      const backup=h('div',null,
-        h('div',{className:'ep-profile'},h('div',{className:'ep-profile-name'},h('span',{className:'ep-profile-icon'},icon('folder')),h('div',null,h('strong',null,defaults?.profileDirectory?.split(/[\\/]/).filter(Boolean).pop()||'当前 Profile 未确认'),h('p',{className:'ep-small'},'当前 Profile'))),h('span',{className:'ep-pill'},'本次尚未检查')),
-        h('div',{className:'ep-hero'},h('div',{className:'ep-hero-top'},h('div',null,h('h3',null,'完整环境备份'),h('p',{className:'ep-sub'},'将插件、配置和私人数据保存为一个恢复包，用于重装、迁移或归档。')),h('div',{className:'ep-archive'},icon('archive'))),h('div',{className:'ep-create'},action('create',busy?'正在准备…':'创建完整环境备份（离线）',()=>go(false),busy,true),h('span',{className:'ep-small'},'选择新的 ZIP 保存位置')),h('div',{className:'ep-flow'},'选择位置',icon('chevron'),'助手接管',icon('chevron'),'正常退出后备份')),
-        h('p',{className:'ep-private',role:'note'},icon('warning'),'ZIP 未加密，可能包含密钥与私人会话。请勿公开分享。'),compatibility,
-        h('div',{className:'ep-current'},icon('clock'),h('div',null,h('h3',null,snapshotText),h('p',{className:'ep-small'},overview?.current?phaseNames[overview.current.phase]||'任务结果未知':'开始后，进度与结果将在独立助手中显示。'))),
-        h('div',{className:'ep-more'},h('span',{className:'ep-small'},'已有任务未结束或无法重试？'),navigate('tasks','任务记录与恢复')));
-      const tasks=h('div',null,h('div',{className:'ep-heading'},h('h3',null,'任务记录'),action('refresh',loading?'正在刷新…':'刷新记录',refresh,busy||loading)),h('p',{className:'ep-sub'},'加载时快照不证明任务仍运行或已经失效；检查与确认会重新核验证据。'),overview?.current?taskLine(overview.current):h('p',{className:'ep-sub'},snapshotText),overview?.history?.map(taskLine),h('div',{className:'ep-recovery'},h('h3',null,'恢复异常任务'),h('p',{className:'ep-sub'},'先检查任务归属与安全证据。活动任务受到保护；不能证明安全时，不会解锁。'),action('recover','检查并恢复异常任务',()=>recover(),busy),legacy?h('div',{className:'ep-proof'},h('h3',null,'旧任务已通过初步检查，尚未退役'),h('p',{className:'ep-sub'},'证据见上方检查结果。确认后重新核验并原子退役旧锁，保留日志与残留 ZIP；旧备份结果仍未确认。'),action('confirm-legacy','确认安全退役此旧任务（保留全部证据）',()=>recover(legacy),busy)):null));
-      const help=h('div',null,h('h3',null,'帮助与诊断'),h('p',{className:'ep-sub'},'关键阻塞会直接显示；说明、范围和技术详情在这里按需查看。'),
-        diagnostic?h('details',null,h('summary',null,diagnostic.unavailable?'保留的依赖诊断不可读取':`保留的依赖诊断：${diagnostic.issueCount} 项问题`),h('div',null,h('p',{className:'ep-path'},`记录任务：${recorded.id}`),h('p',null,'这是该次任务的诊断，不是当前兼容性证明。'),diagnostic.issues?.map((x,i)=>h('code',{key:i,className:'ep-path'},`${x.package||'未知插件'} → ${x.name||'未知依赖'} · 要求 ${x.range||'未提供'}${x.actual?` · 实际 ${x.actual}`:''} · ${x.code}${x.reason==='browser-parser-unavailable'?' · 当前检查进程缺少浏览器解析器；请用随包助手或 --expose-internals 重新检查。':x.reason==='consumer-source-syntax-invalid'?' · 客户端或宿主源码无法解析；未放行恢复。':''}`)),diagnostic.truncated?h('p',null,'仅展示前 100 项，完整诊断保留在任务目录。'):null)):h('p',{className:'ep-sub'},'没有可读取的依赖检查记录。实际备份时仍会执行完整依赖检查。'),
-        h('details',null,h('summary',null,'如何完成一次备份'),h('div',null,'选择 ZIP 并确认私人备份 → 助手接管 → 保存工作并正常退出全部 DSH 实例（包括托盘）→ 回到助手人工确认。',h('p',null,'人工确认不能绕过相关进程、源文件读锁、一致性或 ZIP 验证；外部写入程序也须停止。'))),
-        h('details',null,h('summary',null,'备份范围与恢复限制'),h('div',null,'完整备份仅覆盖当前 Profile 及声明的 home 状态，不包括外部工作区、模型、外部数据库、系统凭据和 DSH 运行时。',h('p',null,'恢复只允许写入全新兼容环境。ZIP 文件校验通过，不等于恢复后的 DSH 业务运行已验证。'),h('p',null,'归档完成不等于可恢复：若记录显示「恢复受阻」，说明已知关键数据未采集，现有受支持恢复流程不能提交。请保留该包作数据保全，源环境可用时另建新备份。'),h('p',null,'recovery/4 独立只读检查请用完整工具包内的 assets/migration-cli.cjs inspect；旧 verify-private.cjs 仅适用于 recovery/2、/3。检查成功也不等于恢复可提交。'))),
-        h('details',null,h('summary',null,'当前 Profile 位置'),h('div',{className:'ep-path'},defaults?.profileDirectory||'尚未取得当前 Profile，不能据此判断备份可用。')),
-        h('details',null,h('summary',null,'故障记录与恢复说明'),h('div',null,'日志、残留 ZIP 和提交回执保留在原任务目录。检查后的拒绝原因会直接显示；不要手动删除锁，也不要把未确认的 ZIP 当作成功备份。')),
-        h('details',{open:fallback||undefined},h('summary',null,'专家兼容接口与路径后备'),h('div',null,'安全配置导出仅保留兼容接口，不能恢复完整环境。',fallback?h('div',null,h('label',null,'原生窗口不可用时的完整 ZIP 路径：',h('input',{value:target,disabled:busy,onChange:e=>setTarget(e.target.value),placeholder:'D:\\Backups\\private.zip',spellCheck:false,autoComplete:'off'})),action('manual-target','使用此路径并继续确认',()=>go(true),busy||!target.trim())):null)),
-        h('p',{className:'ep-bottom'},'界面继承 DSH 的主题与字号；独立助手外观在助手内调整。'));
-      const tabNames=[['backup','备份'],['tasks','任务与恢复'],['help','帮助与诊断']];
-      const onTabKey=(event,index)=>{let next;if(event.key==='ArrowRight')next=(index+1)%3;else if(event.key==='ArrowLeft')next=(index+2)%3;else if(event.key==='Home')next=0;else if(event.key==='End')next=2;else return;event.preventDefault();setTab(tabNames[next][0]);event.currentTarget.parentElement.children[next].focus();};
-      return h('section',{className:'ep','aria-label':'环境恢复包'},h('style',null,css),h('header',null,h('h2',null,'环境恢复包',h('span',{className:'ep-version'},defaults?.version||'0.7.5')),h('p',{className:'ep-sub'},'备份当前环境，在需要时从容恢复。')),
-        h('div',{className:'ep-tabs',role:'tablist','aria-label':'环境恢复包功能'},tabNames.map(([name,label],i)=>h('button',{key:name,id:'ep-tab-'+name,type:'button',role:'tab','aria-selected':tab===name,'aria-controls':'ep-panel-'+name,tabIndex:tab===name?0:-1,onClick:()=>setTab(name),onKeyDown:event=>onTabKey(event,i)},label))),
-        h('div',{className:'ep-status','data-tone':tone,role:'status','aria-live':'polite','aria-atomic':true,hidden:!message},h('strong',null,stateLabel),message),
-        h('div',{key:tab,role:'tabpanel',id:'ep-panel-'+tab,'aria-labelledby':'ep-tab-'+tab,tabIndex:0},tab==='backup'?backup:tab==='tasks'?tasks:help));
+      const checkStale=async()=>{
+        if(inFlight.current)return;inFlight.current=true;setBusy(true);
+        try{
+          const response=await fetch(`${API}/recover-cold-task`,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({}),cache:'no-store'});
+          const payload=await response.json();
+          setMessage(labels[payload.code||payload.error]||`检查结果：${payload.code||payload.error||response.status}`);
+          setTone(payload.ok?'ok':'error');
+          await load({silent:true});
+        }catch{setMessage('检查结果未确认，请保留现场。');setTone('error');}
+        finally{inFlight.current=false;setBusy(false);}
+      };
+
+      const phaseTitle=()=>{
+        if(!current)return '本次备份尚未开始';
+        if(succeeded)return '备份已完成';
+        switch(current.phase){
+          case 'waiting':return '等待 DSH 正常退出';
+          case 'exit-verified':case 'scanning':case 'checking-dependencies':case 'writing':return '正在备份';
+          case 'verifying':return '正在校验';
+          case 'failed':return current.error==='BACKUP_ABORTED'?'备份中断':'备份失败';
+          default:return current.record==='corrupt'?'备份中断':'等待助手接管';
+        }
+      };
+      const phaseNote=()=>{
+        if(!current)return '开始后，进度与结果将在独立备份助手中显示。';
+        if(succeeded)return '备份文件夹已生成。';
+        switch(current.phase){
+          case 'waiting':return '请在独立助手中确认已正常退出 DSH。';
+          case 'exit-verified':case 'scanning':case 'checking-dependencies':return '正在检查并读取环境数据。';
+          case 'writing':return '正在复制文件到备份文件夹。';
+          case 'verifying':return '正在重新计算每个文件的 SHA-256。';
+          case 'failed':return current.error==='BACKUP_ABORTED'?'任务在完成前被取消，未生成有效备份文件夹。':'未生成有效备份文件夹；可用备份记录查看诊断。';
+          default:return '助手或协调器未留下完整终态，结果未确认。';
+        }
+      };
+
+      const domains=details?.domains??[];
+      const hasDomain=ids=>ids.some(id=>domains.some(d=>d.id===id&&d.files>0));
+      const rows=succeeded?[
+        ['用户资料与配置',hasDomain(['home/storages','home/memory','home/skills','home/attachments','home/AGENTS.md','home/models','home/dsh-market','home/rewind-snapshots','home/llm-deepseek','home/settings.yaml'])],
+        ['Agent 指令及工作区',hasDomain(['workspaces','home/AGENTS.md'])],
+        ['Session 历史会话',hasDomain(['home/sessions'])],
+        ['插件及安装包',hasDomain(['profile','packages'])],
+        ['其他环境数据',hasDomain(['agents','inbox'])||(details?.gaps??[]).length===0],
+      ]:[];
+
+      const statusCard=succeeded
+        ? h('section',{className:'ep-card'},
+            h('div',{className:'ep-row'},icon('check','ep-ok'),
+              h('div',{className:'ep-grow'},h('h3',null,'环境备份已完成'),
+                h('p',{className:'ep-sub'},details?.verified===true?'备份文件夹已生成，完整性校验通过。':'备份文件夹已生成；本次未取得完整性校验记录。'))),
+            h('div',{className:'ep-prompt'},h('p',{className:'ep-small'},'备份位置'),
+              h('div',{className:'ep-path'},result?.target||'位置未记录')),
+            rows.map(([label,ok])=>h('div',{key:label,className:'ep-resultrow'},h('span',null,label),h('span',{className:ok?'ep-ok':'ep-muted'},ok?'已备份':'未包含'))),
+            h('div',{className:'ep-resultrow'},h('span',null,'API Key'),h('span',{className:'ep-muted'},'不备份，需重新配置')),
+            details&&details.gaps.length>0
+              ? h('p',{className:'ep-note'},`另有 ${details.gaps.length} 项覆盖缺口（${details.gaps.slice(0,4).map(g=>g.code).join('、')}），详见备份文件夹中的 manifest.json。`)
+              : null,
+            h('div',{className:'ep-actions'},
+              h('button',{type:'button',className:'ep-primary',onClick:()=>openFolder(current.id)},icon('folder'),'打开备份文件夹'),
+              h(CopyButton,{text:commandFor(result?.target||''),label:'复制恢复指令'})),
+            h('p',{className:'ep-note'},'在目标 DSH 中提供此备份文件夹的实际路径，发送恢复指令即可。如果已移动文件夹，请将指令中的路径替换为目标电脑上的实际路径。'))
+        : h('section',{className:'ep-status','data-tone':current?(current.phase==='failed'?'error':'busy'):'none'},
+            h('div',{className:'ep-row'},icon('clock','ep-muted'),
+              h('div',{className:'ep-grow'},h('h3',null,phaseTitle()),h('p',{className:'ep-small'},phaseNote()))));
+
+      const profileName=baseName(defaults?.profileDirectory)||'当前 Profile 未确认';
+      const backupPage=h('div',null,
+        h('div',{className:'ep-card ep-row ep-profile ep-between'},
+          h('div',{className:'ep-row ep-grow'},h('span',{className:'ep-icon'},icon('folder')),
+            h('div',null,h('strong',null,profileName),h('p',{className:'ep-small'},'当前 Profile'))),
+          h('span',{className:'ep-pill'},current?'有任务记录':'本次尚未检查')),
+        h('div',{className:'ep-card'},
+          h('div',{className:'ep-row ep-between'},
+            h('div',{className:'ep-grow'},h('h2',null,'完整环境备份'),
+              h('p',{className:'ep-sub'},'将用户资料、会话、Agent 指令、插件及配置保存为可供 Agent 直接读取的环境文件夹。')),
+            h('span',{className:'ep-icon ep-big'},icon('folderDown'))),
+          h('div',{className:'ep-actions'},
+            h('button',{type:'button',className:'ep-primary',disabled:busy,onClick:start},busy?'正在准备…':'创建完整环境备份（离线）'),
+            h('span',{className:'ep-small'},'选择备份文件夹保存位置')),
+          h('div',{className:'ep-flow'},'选择位置  ›  助手接管  ›  正常退出后备份')),
+        h('div',{className:'ep-warn'},icon('warning'),h('div',null,defaults?.privateWarning||'备份不保存已识别的 API Key 配置，但可能包含私人会话、用户资料及插件数据，请妥善保管，不要公开分享。')),
+        h(Guide,{}),
+        statusCard,
+        h('div',{className:'ep-foot'},h('span',null,'已有任务未结束或无法重试？'),
+          h('button',{type:'button',className:'ep-link',onClick:()=>setTab('records')},'备份记录 ›')));
+
+      const recordRows=[]; 
+      for(const task of [current,...history]){
+        if(!task)continue;
+        const r=task.result;
+        if(!r)continue;
+        const label=r.outcome==='success'?'备份完成':r.outcome==='cancelled'?'已取消':r.outcome==='failed'?'备份失败':'结果未确认';
+        recordRows.push(h('div',{key:task.id,className:'ep-record'},
+          h('div',{className:'ep-row ep-between'},
+            h('div',{className:'ep-grow'},h('strong',null,label),
+              h('p',{className:'ep-path'},r.target||task.id),
+              h('p',null,[r.completedAt?fmtTime(r.completedAt):'',r.bytes?fmtBytes(r.bytes):'',r.files!=null?`${r.files} 个文件`:'',r.sessions!=null?`${r.sessions} 个会话`:''].filter(Boolean).join(' · ')||`任务 ${task.id}`)),
+            r.outcome==='success'?h('button',{type:'button',className:'ep-small',onClick:()=>openFolder(task.id)},icon('folder'),'打开'):null),
+          r.outcome==='success'?h('p',{className:'ep-small'},r.details?.verified===true?'完整性：逐文件 SHA-256 一致':'完整性：本次未取得校验记录'):null,
+          task.error?h('p',{className:'ep-small'},`错误码 ${task.error}`):null));
+      }
+
+      const recordsPage=h('div',null,
+        h('div',{className:'ep-heading'},h('h3',null,'备份记录'),
+          h('button',{type:'button',onClick:()=>load(),disabled:loading},loading?'正在刷新…':'刷新记录')),
+        recordRows.length
+          ? h('div',null,recordRows)
+          : h('div',{className:'ep-card ep-empty'},icon('clock'),h('h3',null,'暂无备份记录'),
+              h('p',{className:'ep-sub'},'完成备份后，可在这里查看备份位置及完整性状态。')),
+        overview?.state==='lock-present'||overview?.state==='corrupt'
+          ? h('div',{className:'ep-card'},h('p',{className:'ep-small'},'检测到未结束或无法确认的任务锁。若独立助手已关闭且没有运行的备份，可检查一次；不能证明安全时不会解锁。'),
+              h('div',{className:'ep-actions'},h('button',{type:'button',onClick:checkStale,disabled:busy},'检查异常任务')))
+          : null);
+
+      const helpPage=h('div',null,
+        h(Guide,{}),
+        h('section',{className:'ep-card'},h('h3',null,'重要说明'),
+          h('p',null,'工作区工程文件需要另外准备。'),
+          h('p',null,'API Key 需要在目标环境重新配置。'),
+          h('p',null,'v0.7.6 不兼容旧版 ZIP 环境备份。'),
+          h('p',null,'请妥善保存完整备份文件夹，其中可能包含私人会话与插件数据。')),
+        h('section',{className:'ep-card'},h('details',null,h('summary',null,'备份范围与限制'),
+          h('div',null,'完整备份覆盖当前 Profile、DSH_HOME 用户数据、已识别的工作区指令与 skills、插件文件与本地安装包。',
+            h('p',null,'不包含：API Key 与已识别凭据、工作区工程源码、DSH 安装程序、缓存与日志、其他 Profile。'),
+            h('p',null,'完整性校验证明文件字节与生成时一致，不等于恢复后的 DSH 业务运行已验证。')))),
+        h('section',{className:'ep-card'},h('details',null,h('summary',null,'当前 Profile 位置'),
+          h('div',{className:'ep-path'},defaults?.profileDirectory||'尚未取得当前 Profile。'))));
+
+      const tabs=[['backup','备份'],['records','备份记录'],['help','使用帮助']];
+      const onTabKey=(event,index)=>{
+        let next;
+        if(event.key==='ArrowRight')next=(index+1)%tabs.length;
+        else if(event.key==='ArrowLeft')next=(index+tabs.length-1)%tabs.length;
+        else if(event.key==='Home')next=0;
+        else if(event.key==='End')next=tabs.length-1;
+        else return;
+        event.preventDefault();setTab(tabs[next][0]);event.currentTarget.parentElement.children[next].focus();
+      };
+
+      return h('section',{className:'ep','aria-label':'环境备份'},
+        h('style',null,css),
+        h('header',null,h('h2',null,'环境备份',h('span',{className:'ep-version'},defaults?.version||'0.7.6')),
+          h('p',{className:'ep-sub'},'备份当前环境，通过自然语言在新的 DSH 中恢复。')),
+        h('div',{className:'ep-tabs',role:'tablist','aria-label':'环境备份功能'},
+          tabs.map(([name,label],i)=>h('button',{key:name,id:`ep-tab-${name}`,type:'button',role:'tab','aria-selected':tab===name,
+            'aria-controls':`ep-panel-${name}`,tabIndex:tab===name?0:-1,onClick:()=>setTab(name),onKeyDown:event=>onTabKey(event,i)},label))),
+        message?h('div',{className:'ep-status','data-tone':tone,role:'status','aria-live':'polite'},h('strong',null,tone==='error'?'需要处理':tone==='ok'?'检查完成':'进行中'),message):null,
+        h('div',{key:tab,role:'tabpanel',id:`ep-panel-${tab}`,'aria-labelledby':`ep-tab-${tab}`,tabIndex:0},
+          tab==='backup'?backupPage:tab==='records'?recordsPage:helpPage));
     }
-    return {inject:['slots'],apply(ctx){ctx.slots.inject('settings.section',()=>ctx.slots.register({name:'settings.section',id:'environment-packer',order:60,label:'环境恢复包'},Section));}};
+
+    return {inject:['slots'],apply(ctx){ctx.slots.inject('settings.section',()=>ctx.slots.register({name:'settings.section',id:'environment-packer',order:60,label:'环境备份'},Section));}};
   }
 });

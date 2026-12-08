@@ -1,5 +1,18 @@
 # Changelog
 
+## 0.7.6 — 2026-12-08
+
+- **架构调整：Packer 只做备份，恢复交给 Agent。** 取消独立恢复器与 ZIP 环境归档，环境备份改为结构化文件夹 `DSH-Backup-YYYYMMDD-HHMMSS/`。目标 DSH 中的 Agent 读取 `README.md`、`manifest.json`、`docs/01–05` 与 `index/*.json`，按本机实际环境适配、必要时询问用户并实际验证。产品需求已在任务书中冻结。
+- **新增文件夹写入器**：`lib/folder-backup.js` 以 1 MiB 分块流式复制，边复制边计算 SHA-256；生成文档与索引后，对临时目录**逐文件重新读取并比对哈希**，通过后才把目录重命名为最终名称。目标目录已存在即失败，从不覆盖；失败的临时目录被删除，不留半成品。
+- **解除旧归档上限**：删除 128 MiB 单文件、2 GiB 总载荷、60,000 条目限制；`MAX_IN_MEMORY` 仅用于必须解码的会话文件。真实沙箱测试分别跨越了这三项上限。
+- **不保存 API Key**：新增 `assets/credentials.cjs`，在采集层排除凭据文件（`.credentials.yaml/.yml/.json`、`.env*`、`auth.json`、cookies、私钥等），并对 JSON/YAML 中键名精确匹配 `apiKey|token|secret|password|authorization` 等且值为字符串的字段清空。`maxTokens`、`apiKeyEnv`、`tokenCount` 不误删；`token_total_history.json` 作为 DSH 自有计数文件保留。provider/model/baseURL/参数保持原样。
+- **Session/Workspace 关联可读**：`index/sessions.json` 每行给出磁盘 `projectKey`、header `cwd`、按 cwd 重算的 `expectedProjectKey` 与 `projectKeyMatchesCwd`；`index/workspaces.json` 保留登记表原文与工作区根。移动工作区导致的失联从此可见，而不是要靠猜。
+- **删除恢复侧实现**：`migration-engine/plan/host/runtime/cli/archive`、`recovery-assistant`、`restore-*`、`verify-private`、`dependency-contract`、`host-proof`、`browser-contract`、`provider-runtime`、`backup-coverage`、恢复 WPF 页/启动器/EXE、`migrate-assistant`、`legacy-proof`、`save-as` 及其构建流程；相应用例一并移除。技术知识保留在 `docs/AGENT-RECOVERY.md` 与每个备份文件夹的 `docs/` 中。
+- **设置页按冻结设计重写**：三选项卡（备份 / 备份记录 / 使用帮助）、Profile 卡片、完整环境备份卡片、私人数据提示、如何使用备份（含复制恢复指令）、当前任务状态、备份记录页、成功页（真实路径、逐数据域状态、API Key 不备份、打开备份文件夹 / 复制恢复指令）。删除「任务与恢复」「帮助与诊断」旧信息架构与安全配置导出入口。
+- **独立助手适配**：保存位置改为备份文件夹；成功页给出文件夹路径、文件数、会话数与逐文件校验结论，提供打开备份文件夹；恢复旧「ZIP 未加密」与归档上限文案；保留接管确认、进程检测、读租约、任务锁与中断处理。
+- **新增接口**：`POST /open-folder` 只能打开本 Profile 任务记录里登记过、且仍然存在的备份目录；`GET /defaults` 返回建议位置与建议文件夹名。删除 `/create`、`/create-full`、`/pick-directory` 与旧 ZIP 保存对话框。
+- **测试**：新增 `folder-backup-test`（结构、凭据排除、索引、校验、不覆盖、中断清理）、`credentials-test`（文件/字段策略与误删边界）、`session-index-test`（真/假 projectKey、未压缩会话、v3 无 cwd、字节不被改写）、`folder-capacity-test`（>128 MiB 单文件、>2 GiB 总量、>60,000 条目真实跨越）；重写 `ui-overview-test`、`client-bundle-test`、`result-state-test`、`final-layout-test`、`cold-view-test` 以覆盖新语义。
+
 ## 0.7.5 — 2026-11-17
 
 - 恢复验证不再把「启动时没有插件打开该存储域」直接判成 `STORAGE_OWNER_UNAVAILABLE`。真实归档里 `archive_manager_favorites` 与 `token_total_history` 的属主在启动阶段本来就不会打开域（懒加载或插件未安装），而 `dsh_prompt` 的打开是插件 `apply()` 里的异步初始化，`loader.await()` 返回时可能还在进行中。现在先证明介质本身（文件存在、JSON 可解析、`unit.name/version` 与计划一致、逐表记录数与每条记录版本逐一核对），再区分「已由属主打开」「打开进行中」「仅归档可读」；只有介质真的缺失才保留 `STORAGE_OWNER_UNAVAILABLE`，损坏、身份不符和版本漂移分别报 `STORAGE_DATA_INVALID`、`STORAGE_UNIT_IDENTITY_MISMATCH`、`STORAGE_VERSION_UNSUPPORTED`。

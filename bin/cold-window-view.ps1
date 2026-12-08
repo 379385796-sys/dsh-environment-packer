@@ -99,7 +99,7 @@ namespace PackerViews {
     public bool Complete {get{return complete;}set{if(complete==value)return;complete=value;if(stateMotion!=null){stateMotion.Snap(0);stateMotion.To(1,180);}Invalidate();}} public bool FailureKnown {get;set;}
     public Color Accent {get;set;} public Color Muted {get;set;} public Color LineColor {get;set;}
     public Color SoftAccent {get;set;} public Color ErrorColor {get;set;} public Color OnAccent {get;set;}
-    private string[] names={"退出 DSH","环境检查","文件打包","完整性校验","完成"};
+    private string[] names={"退出 DSH","环境检查","复制文件","完整性校验","完成"};
     public WizardSteps(){stateMotion=new LocalMotion(this);stateMotion.Snap(1);DoubleBuffered=true;ResizeRedraw=true;TabStop=false;Active=-1;Height=58;AccessibleRole=AccessibleRole.Grouping;OnAccent=Color.White;}
     protected override void OnPaint(PaintEventArgs e){
       base.OnPaint(e);Graphics g=e.Graphics;g.Clear(BackColor);g.SmoothingMode=SmoothingMode.AntiAlias;
@@ -162,11 +162,11 @@ namespace PackerViews {
 
 function New-PackerAssistantView([string]$Target) {
   $form=New-Object PackerViews.BufferedForm
-  $form.Text='环境恢复包 · 独立助手';$form.StartPosition='CenterScreen';$form.TopMost=$true
+  $form.Text='环境备份 · 独立助手';$form.StartPosition='CenterScreen';$form.TopMost=$true
   $form.AutoScaleMode='Dpi';$form.AutoScaleDimensions=New-Object Drawing.SizeF(96,96)
   $form.Size=New-Object Drawing.Size(780,558);$form.FormBorderStyle='FixedDialog';$form.MaximizeBox=$false;$form.MinimizeBox=$true;$form.SizeGripStyle='Hide'
   $form.Font=New-Object Drawing.Font('Microsoft YaHei UI',10.5)
-  $form.AccessibleName='环境恢复包独立备份助手'
+  $form.AccessibleName='环境备份独立助手'
   $viewport=New-Object PackerViews.ScrollViewport;$viewport.Dock='Fill';$form.Controls.Add($viewport);$hostPanel=$viewport.Content
   $root=New-Object PackerViews.BufferedTableLayoutPanel;$root.Dock='Top';$root.AutoSize=$true;$root.AutoSizeMode='GrowAndShrink'
   $root.ColumnCount=1;$root.RowCount=7;$root.Padding=New-Object Windows.Forms.Padding(24,14,24,12)
@@ -178,7 +178,7 @@ function New-PackerAssistantView([string]$Target) {
     if($Centered){$c.TextAlign='MiddleCenter'};return $c
   }
   $header=New-Object Windows.Forms.Panel;$header.Dock='Fill';$header.Height=32;$header.Margin=New-Object Windows.Forms.Padding(0,0,0,10)
-  $brand=New-Text '环境恢复包  ·  独立助手';$brand.AutoSize=$false;$brand.AutoEllipsis=$true;$brand.TextAlign='MiddleLeft';$brand.Dock='Fill';$header.Controls.Add($brand)
+  $brand=New-Text '环境备份  ·  独立助手';$brand.AutoSize=$false;$brand.AutoEllipsis=$true;$brand.TextAlign='MiddleLeft';$brand.Dock='Fill';$header.Controls.Add($brand)
   $secondaryGroup=New-Object Windows.Forms.FlowLayoutPanel;$secondaryGroup.Dock='Right';$secondaryGroup.AutoSize=$true;$secondaryGroup.AutoSizeMode='GrowAndShrink';$secondaryGroup.WrapContents=$false;$secondaryGroup.FlowDirection='RightToLeft';$secondaryGroup.Margin=New-Object Windows.Forms.Padding(0);$secondaryGroup.AccessibleName='次级操作'
   $gear=New-Object PackerViews.RoundButton;$gear.Text='外观 ▾';$gear.Quiet=$true;$gear.AutoSize=$true;$gear.Margin=New-Object Windows.Forms.Padding(4,0,0,0);$gear.AccessibleName='助手外观设置'
   $toggle=New-Object PackerViews.RoundButton;$toggle.Text='任务详情 ▾';$toggle.Quiet=$true;$toggle.AutoSize=$true;$toggle.Margin=New-Object Windows.Forms.Padding(4,0,0,0);$toggle.AccessibleName='展开或收起任务详情'
@@ -226,10 +226,10 @@ function New-PackerAssistantView([string]$Target) {
   [void]$saveTable.ColumnStyles.Add((New-Object Windows.Forms.ColumnStyle('Percent',100)))
   [void]$saveTable.ColumnStyles.Add((New-Object Windows.Forms.ColumnStyle('AutoSize')))
   [void]$saveTable.RowStyles.Add((New-Object Windows.Forms.RowStyle('AutoSize')));[void]$saveTable.RowStyles.Add((New-Object Windows.Forms.RowStyle('AutoSize')))
-  $targetCaption=New-Text '保存位置';$targetCaption.AutoSize=$true;$targetCaption.Margin=New-Object Windows.Forms.Padding(0,0,0,0)
-  $copyPath=New-Object PackerViews.RoundButton;$copyPath.Text='复制路径';$copyPath.Quiet=$true;$copyPath.AutoSize=$true;$copyPath.Margin=New-Object Windows.Forms.Padding(8,0,0,0);$copyPath.AccessibleName='复制 ZIP 保存路径';$copyPath.Tag='复制路径'
+  $targetCaption=New-Text '备份文件夹';$targetCaption.AutoSize=$true;$targetCaption.Margin=New-Object Windows.Forms.Padding(0,0,0,0)
+  $copyPath=New-Object PackerViews.RoundButton;$copyPath.Text='复制路径';$copyPath.Quiet=$true;$copyPath.AutoSize=$true;$copyPath.Margin=New-Object Windows.Forms.Padding(8,0,0,0);$copyPath.AccessibleName='复制备份文件夹路径';$copyPath.Tag='复制路径'
   $pathBox=New-Object PackerViews.RoundSurface;$pathBox.AutoSize=$false;$pathBox.Height=34;$pathBox.Dock='Fill';$pathBox.Padding=New-Object Windows.Forms.Padding(8,7,8,7);$pathBox.Margin=New-Object Windows.Forms.Padding(0,6,0,0)
-  $destination=New-Object Windows.Forms.TextBox;$destination.ReadOnly=$true;$destination.Multiline=$false;$destination.WordWrap=$false;$destination.BorderStyle='None';$destination.Dock='Fill';$destination.Text=$Target;$destination.AccessibleName='备份 ZIP 保存位置';$destination.TabIndex=2;$destination.ShortcutsEnabled=$true
+  $destination=New-Object Windows.Forms.TextBox;$destination.ReadOnly=$true;$destination.Multiline=$false;$destination.WordWrap=$false;$destination.BorderStyle='None';$destination.Dock='Fill';$destination.Text=$Target;$destination.AccessibleName='备份文件夹位置';$destination.TabIndex=2;$destination.ShortcutsEnabled=$true
   $pathBox.Controls.Add($destination)
   $tip=New-Object Windows.Forms.ToolTip;$tip.SetToolTip($destination,$Target)
   $saveTable.Controls.Add($targetCaption,0,0);$saveTable.Controls.Add($copyPath,1,0)
@@ -248,23 +248,23 @@ function New-PackerAssistantView([string]$Target) {
   $resultSummary=New-Text '';$resultSummary.AutoSize=$true;$resultSummary.Dock='Fill';$resultSummary.Margin=New-Object Windows.Forms.Padding(0,1,0,1);$resultSummary.Padding=New-Object Windows.Forms.Padding(0,1,0,1)
   $resultTime=New-Text '';$resultTime.AutoSize=$true;$resultTime.Anchor='Right';$resultTime.TextAlign='MiddleRight';$resultTime.Margin=New-Object Windows.Forms.Padding(8,0,0,0);$resultTime.Padding=New-Object Windows.Forms.Padding(0,1,0,1)
   $resultHead.Controls.Add($resultSummary,0,0);$resultHead.Controls.Add($resultTime,1,0)
-  $resultPathCaption=New-Text 'ZIP 路径';$resultPathCaption.AutoSize=$true;$resultPathCaption.Margin=New-Object Windows.Forms.Padding(0,8,8,0)
+  $resultPathCaption=New-Text '备份文件夹';$resultPathCaption.AutoSize=$true;$resultPathCaption.Margin=New-Object Windows.Forms.Padding(0,8,8,0)
   $resultPathPanel=New-Object Windows.Forms.TableLayoutPanel;$resultPathPanel.ColumnCount=2;$resultPathPanel.RowCount=1;$resultPathPanel.AutoSize=$true;$resultPathPanel.Dock='Fill';$resultPathPanel.Margin=New-Object Windows.Forms.Padding(0,4,0,0)
   [void]$resultPathPanel.ColumnStyles.Add((New-Object Windows.Forms.ColumnStyle('Percent',100)));[void]$resultPathPanel.ColumnStyles.Add((New-Object Windows.Forms.ColumnStyle('AutoSize')))
   [void]$resultPathPanel.RowStyles.Add((New-Object Windows.Forms.RowStyle('AutoSize')))
   $resultPathBox=New-Object PackerViews.RoundSurface;$resultPathBox.Height=32;$resultPathBox.Dock='Fill';$resultPathBox.Padding=New-Object Windows.Forms.Padding(8,6,8,6);$resultPathBox.Margin=New-Object Windows.Forms.Padding(0)
-  $resultPath=New-Object Windows.Forms.TextBox;$resultPath.ReadOnly=$true;$resultPath.Multiline=$false;$resultPath.WordWrap=$false;$resultPath.BorderStyle='None';$resultPath.Dock='Fill';$resultPath.AccessibleName='备份 ZIP 路径';$resultPath.ShortcutsEnabled=$true
+  $resultPath=New-Object Windows.Forms.TextBox;$resultPath.ReadOnly=$true;$resultPath.Multiline=$false;$resultPath.WordWrap=$false;$resultPath.BorderStyle='None';$resultPath.Dock='Fill';$resultPath.AccessibleName='备份文件夹路径';$resultPath.ShortcutsEnabled=$true
   $resultPathBox.Controls.Add($resultPath)
-  $copyPathResult=New-Object PackerViews.RoundButton;$copyPathResult.Text='复制';$copyPathResult.Quiet=$true;$copyPathResult.AutoSize=$true;$copyPathResult.Margin=New-Object Windows.Forms.Padding(6,0,0,0);$copyPathResult.AccessibleName='复制备份 ZIP 路径';$copyPathResult.Tag='复制'
+  $copyPathResult=New-Object PackerViews.RoundButton;$copyPathResult.Text='复制';$copyPathResult.Quiet=$true;$copyPathResult.AutoSize=$true;$copyPathResult.Margin=New-Object Windows.Forms.Padding(6,0,0,0);$copyPathResult.AccessibleName='复制备份文件夹路径';$copyPathResult.Tag='复制'
   $resultPathPanel.Controls.Add($resultPathBox,0,0);$resultPathPanel.Controls.Add($copyPathResult,1,0)
-  $resultHashCaption=New-Text 'SHA-256';$resultHashCaption.AutoSize=$true;$resultHashCaption.Margin=New-Object Windows.Forms.Padding(0,8,8,0)
+  $resultHashCaption=New-Text '完整性';$resultHashCaption.AutoSize=$true;$resultHashCaption.Margin=New-Object Windows.Forms.Padding(0,8,8,0)
   $resultHashPanel=New-Object Windows.Forms.TableLayoutPanel;$resultHashPanel.ColumnCount=2;$resultHashPanel.RowCount=1;$resultHashPanel.AutoSize=$true;$resultHashPanel.Dock='Fill';$resultHashPanel.Margin=New-Object Windows.Forms.Padding(0,4,0,0)
   [void]$resultHashPanel.ColumnStyles.Add((New-Object Windows.Forms.ColumnStyle('Percent',100)));[void]$resultHashPanel.ColumnStyles.Add((New-Object Windows.Forms.ColumnStyle('AutoSize')))
   [void]$resultHashPanel.RowStyles.Add((New-Object Windows.Forms.RowStyle('AutoSize')))
   $resultHashBox=New-Object PackerViews.RoundSurface;$resultHashBox.Height=32;$resultHashBox.Dock='Fill';$resultHashBox.Padding=New-Object Windows.Forms.Padding(8,6,8,6);$resultHashBox.Margin=New-Object Windows.Forms.Padding(0)
-  $resultHash=New-Object Windows.Forms.TextBox;$resultHash.ReadOnly=$true;$resultHash.Multiline=$false;$resultHash.WordWrap=$false;$resultHash.BorderStyle='None';$resultHash.Dock='Fill';$resultHash.AccessibleName='备份 ZIP SHA-256';$resultHash.ShortcutsEnabled=$true
+  $resultHash=New-Object Windows.Forms.TextBox;$resultHash.ReadOnly=$true;$resultHash.Multiline=$false;$resultHash.WordWrap=$false;$resultHash.BorderStyle='None';$resultHash.Dock='Fill';$resultHash.AccessibleName='完整性校验结果';$resultHash.ShortcutsEnabled=$true
   $resultHashBox.Controls.Add($resultHash)
-  $copyHash=New-Object PackerViews.RoundButton;$copyHash.Text='复制';$copyHash.Quiet=$true;$copyHash.AutoSize=$true;$copyHash.Margin=New-Object Windows.Forms.Padding(6,0,0,0);$copyHash.AccessibleName='复制备份 ZIP SHA-256';$copyHash.Tag='复制'
+  $copyHash=New-Object PackerViews.RoundButton;$copyHash.Text='复制';$copyHash.Quiet=$true;$copyHash.AutoSize=$true;$copyHash.Margin=New-Object Windows.Forms.Padding(6,0,0,0);$copyHash.AccessibleName='复制完整性说明';$copyHash.Visible=$false;$copyHash.Tag='复制'
   $resultHashPanel.Controls.Add($resultHashBox,0,0);$resultHashPanel.Controls.Add($copyHash,1,0)
   $resultIntegrity=New-Text '';$resultIntegrity.AutoSize=$true;$resultIntegrity.Margin=New-Object Windows.Forms.Padding(0,6,0,0);$resultIntegrity.Padding=New-Object Windows.Forms.Padding(0,1,0,1)
   $compatWarning=New-Object PackerViews.RoundSurface;$compatWarning.AutoSize=$false;$compatWarning.Dock='Fill';$compatWarning.Padding=New-Object Windows.Forms.Padding(12,9,12,9);$compatWarning.Margin=New-Object Windows.Forms.Padding(0,8,0,0);$compatWarning.Visible=$false
@@ -291,11 +291,11 @@ function New-PackerAssistantView([string]$Target) {
 
   $footer=New-Object Windows.Forms.TableLayoutPanel;$footer.Dock='Bottom';$footer.AutoSize=$true;$footer.AutoSizeMode='GrowAndShrink';$footer.ColumnCount=2;$footer.Padding=New-Object Windows.Forms.Padding(24,14,24,16)
   [void]$footer.ColumnStyles.Add((New-Object Windows.Forms.ColumnStyle('Percent',30)));[void]$footer.ColumnStyles.Add((New-Object Windows.Forms.ColumnStyle('Percent',70)))
-  $warning=New-Text "私人 ZIP 未加密`r`n请保存在可信位置";$footer.Controls.Add($warning,0,0)
+  $warning=New-Text "备份包含私人数据`r`n请勿公开分享";$footer.Controls.Add($warning,0,0)
   $actions=New-Object Windows.Forms.FlowLayoutPanel;$actions.AutoSize=$true;$actions.AutoSizeMode='GrowAndShrink';$actions.Dock='Fill';$actions.WrapContents=$true;$actions.FlowDirection='RightToLeft'
   $confirmExit=New-Object PackerViews.RoundButton;$confirmExit.Text='我已正常退出，检查后继续';$confirmExit.Enabled=$false
   $cancel=New-Object PackerViews.RoundButton;$cancel.Text='取消任务'
-  $open=New-Object PackerViews.RoundButton;$open.Text='打开所在文件夹';$open.Enabled=$false
+  $open=New-Object PackerViews.RoundButton;$open.Text='打开备份文件夹';$open.Enabled=$false
   $actions.Controls.Add($open);$actions.Controls.Add($confirmExit);$actions.Controls.Add($cancel);$footer.Controls.Add($actions,1,0);$form.Controls.Add($footer)
   $prefs.TabIndex=8;$theme.TabIndex=0;$size.TabIndex=1;$toggle.TabIndex=0;$gear.TabIndex=1;$destination.TabIndex=2;$copyPath.TabIndex=3;$resultPath.TabIndex=4;$copyPathResult.TabIndex=5;$resultHash.TabIndex=6;$copyHash.TabIndex=7;$logs.TabIndex=9;$footer.TabIndex=10;$open.TabIndex=0;$confirmExit.TabIndex=0;$cancel.TabIndex=1
   $view=@{form=$form;label=$label;logScroll=$logScroll;viewport=$viewport;pageScroll=$viewport.ScrollBar;progress=$progress;confirmExit=$confirmExit;cancel=$cancel;open=$open;root=$root;header=$header;hostPanel=$hostPanel;title=$title;subtitle=$subtitle;steps=$steps;glyph=$glyph;summary=$summary;statusPill=$statusPill;count=$count;unit=$unit;instructions=$instructions;hint=$hint;destination=$destination;targetCaption=$targetCaption;resultCaption=$resultCaption;warning=$warning;theme=$theme;size=$size;brand=$brand;gear=$gear;toggle=$toggle;secondaryGroup=$secondaryGroup;prefs=$prefs;logs=$logs;actions=$actions;footer=$footer;saveCard=$saveCard;pathBox=$pathBox;copyPath=$copyPath;resultCard=$resultCard;resultTitle=$resultTitle;resultTime=$resultTime;resultSummary=$resultSummary;resultPathCaption=$resultPathCaption;resultPathPanel=$resultPathPanel;resultPathBox=$resultPathBox;resultPath=$resultPath;copyPathResult=$copyPathResult;resultHashCaption=$resultHashCaption;resultHashPanel=$resultHashPanel;resultHashBox=$resultHashBox;resultHash=$resultHash;copyHash=$copyHash;resultIntegrity=$resultIntegrity;compatWarning=$compatWarning;compatWarningTitle=$compatWarningTitle;compatWarningBody=$compatWarningBody;resultNote=$resultNote;Tip=$tip;Phase='initial';LastPhase=$null;LastFiles=$null;FailureKnown=$false;LayingOut=$false;OwnFonts=@()}
@@ -441,11 +441,11 @@ function New-PackerAssistantView([string]$Target) {
 }
 
 function Set-PackerRecordDurability([hashtable]$View,[bool]$Durable) {
-  # Every terminal outcome must report persistence truthfully. ZIP integrity
+  # Every terminal outcome must report persistence truthfully. Folder integrity
   # and the durability of ui-result.json are independent facts.
   if($Durable){return}
   $View.hint.Visible=$true
-  $View.hint.Text='结果记录写入失败（ui-result.json 未持久保存）；请保留此窗口并检查任务目录中的原始记录。ZIP 完整性与本次结果记录的持久性分别判断。'
+  $View.hint.Text='结果记录写入失败（ui-result.json 未持久保存）；请保留此窗口并检查任务目录中的原始记录。备份完整性与结果记录的持久性分别判断。'
   $View.resultNote.Text=$View.resultNote.Text+' 结果记录未持久保存，请勿仅凭本页认定结果已留档。'
   $View.resultNote.AccessibleName=$View.resultNote.Text
 }
@@ -453,17 +453,8 @@ function Set-PackerRecordDurability([hashtable]$View,[bool]$Durable) {
 function Update-PackerAssistantState([hashtable]$View,$State) {
   # Existing records are observations, not new safety decisions. Missing failure stages stay unknown.
   try {
-    # Coverage is a bounded, code-only projection of the archive's capture gaps.
-    # A missing/malformed summary is 'unknown' for old records, never a clean result.
-    $covState='unknown';$covCount=0;$covCodes=@();$covBlocked=$false
-    if($null -ne $State.coverage -and $State.coverage.schema -eq 1 -and $State.coverage.state -in @('critical-gaps','no-known-critical-gaps')){
-      $covState=[string]$State.coverage.state
-      try{$covCount=[int]$State.coverage.criticalCount}catch{$covCount=0}
-      if($null -ne $State.coverage.criticalCodes){$covCodes=@($State.coverage.criticalCodes|Where-Object{$_ -match '^[A-Z0-9_]{1,64}$'}|Select-Object -Unique -First 8)}
-      $covBlocked=($covState -eq 'critical-gaps')
-      if($covState -eq 'no-known-critical-gaps' -and ($null -eq $State.coverage.criticalCount -or $State.coverage.criticalCount -ne 0 -or $null -eq $State.coverage.criticalCodes -or @($State.coverage.criticalCodes).Count -ne 0 -or $State.coverage.recoveryBlocked -ne $false -or $null -ne $State.coverage.blockReason -or $State.coverage.truncated -ne $false)){$covState='unknown';$covCount=0;$covCodes=@()}
-    }
-    $covLabel=$covCodes -join '、'
+    # v0.7.6 has no restore gate, so there is no coverage projection here.
+    $covState='n/a';$covCount=0;$covCodes=@();$covBlocked=$false;$covLabel=''
     $renderKey=@($State.phase,$State.files,$State.bytes,$State.error,$State.failurePhase,$State.failedPhase,$State.writers,$State.exitConfirmed,$State.quitVerified,$State.target,$State.sha256,$State.dependencyIssues,$State.at,$State.zipPresent,$covState,$covCount,$covLabel) -join [char]31
     if($View.RenderKey -ceq $renderKey){return}
     $phase=[string]$State.phase;$map=@{'waiting'=0;'exit-verified'=1;'scanning'=1;'checking-dependencies'=1;'writing'=2;'verifying'=3;'success'=4}
@@ -475,16 +466,16 @@ function Update-PackerAssistantState([hashtable]$View,$State) {
       if($State.failurePhase -and $map.ContainsKey([string]$State.failurePhase)){$failurePhase=[string]$State.failurePhase;$View.FailureKnown=$true}
       elseif($State.failedPhase -and $map.ContainsKey([string]$State.failedPhase)){$failurePhase=[string]$State.failedPhase;$View.FailureKnown=$true}
     }
-    $phaseLabels=@{'initial'='等待助手接管';'waiting'='等待退出 DSH';'exit-verified'='环境检查';'scanning'='环境检查 / 扫描文件';'checking-dependencies'='环境检查 / 依赖检查';'writing'='文件打包';'verifying'='完整性校验';'success'='完成';'cancelled'='已取消';'unknown'='结果未确认'}
+    $phaseLabels=@{'initial'='等待助手接管';'waiting'='等待退出 DSH';'exit-verified'='环境检查';'scanning'='环境检查 / 扫描文件';'checking-dependencies'='环境检查';'writing'='复制文件';'verifying'='完整性校验';'success'='完成';'cancelled'='已取消';'unknown'='结果未确认'}
     $View.steps.Complete=$phase -eq 'success';$View.steps.FailureKnown=$View.FailureKnown
     $View.steps.Active=if($phase -eq 'failed'){if($View.FailureKnown){$map[$failurePhase]}else{-1}}elseif($phase -eq 'cancelled' -or $phase -eq 'unknown'){if($View.LastPhase){$map[$View.LastPhase]}else{-1}}elseif($map.ContainsKey($phase)){$map[$phase]}else{-1}
     $View.glyph.Kind=$phase
-    $View.title.Text=switch($phase){'waiting'{if($State.exitConfirmed){'等待相关进程正常退出'}else{'请先正常退出 DSH'}} 'initial'{'正在连接独立助手'} 'exit-verified'{'正在检查备份环境'} 'scanning'{'正在扫描环境文件'} 'checking-dependencies'{'正在检查依赖兼容性'} 'writing'{'正在打包环境'} 'verifying'{'正在验证备份完整性'} 'success'{if($covBlocked){'归档完成；恢复受阻'}elseif($covState -eq 'unknown'){'归档完成（覆盖状态未记录）'}else{'归档完成'}} 'failed'{'备份失败'} 'cancelled'{'任务已取消'} 'unknown'{'结果未确认'} default{'任务状态未知'}}
-    $View.subtitle.Text=switch($phase){'waiting'{'助手已接管。保存工作后，正常退出所有 DSH 实例（包括托盘）。'} 'initial'{'请暂时保持 DSH 运行，等待接管完成。'} 'success'{if($covBlocked){'ZIP 已写入并通过完整性校验；已知关键数据未采集，受支持恢复流程被阻断。'}elseif($covState -eq 'unknown'){'ZIP 已写入并通过完整性校验；本次记录未含覆盖摘要。'}else{'ZIP 已写入并通过完整性校验；恢复仍需目标检查。'}} 'failed'{if($View.FailureKnown){'失败阶段：'+$phaseLabels[$failurePhase]}elseif($View.LastPhase){'失败阶段未记录；最后观察到：'+$phaseLabels[$View.LastPhase]}else{'失败阶段未记录；不能确认错误发生在哪一步。'}} 'cancelled'{'任务在完成前被取消；未生成有效 ZIP。'} 'unknown'{'助手或协调器未留下完整终态；不能视为成功。'} default{'保持电脑开启，等待现有安全检查和任务流程完成。'}}
+    $View.title.Text=switch($phase){'waiting'{if($State.exitConfirmed){'等待相关进程正常退出'}else{'请先正常退出 DSH'}} 'initial'{'正在连接独立助手'} 'exit-verified'{'正在检查备份环境'} 'scanning'{'正在扫描环境文件'} 'checking-dependencies'{'正在检查环境'} 'writing'{'正在复制文件到备份文件夹'} 'verifying'{'正在重新计算每个文件的 SHA-256'} 'success'{'环境备份已完成'} 'failed'{'备份失败'} 'cancelled'{'任务已取消'} 'unknown'{'结果未确认'} default{'任务状态未知'}}
+    $View.subtitle.Text=switch($phase){'waiting'{'助手已接管。保存工作后，正常退出所有 DSH 实例（包括托盘）。'} 'initial'{'请暂时保持 DSH 运行，等待接管完成。'} 'success'{'备份文件夹已生成，完整性校验通过。'} 'failed'{if($View.FailureKnown){'失败阶段：'+$phaseLabels[$failurePhase]}elseif($View.LastPhase){'失败阶段未记录；最后观察到：'+$phaseLabels[$View.LastPhase]}else{'失败阶段未记录；不能确认错误发生在哪一步。'}} 'cancelled'{'任务在完成前被取消；未生成有效备份文件夹。'} 'unknown'{'助手或协调器未留下完整终态；不能视为成功。'} default{'保持电脑开启，等待现有安全检查和任务流程完成。'}}
     $View.count.Visible=$phase -notin @('waiting','initial');$View.unit.Visible=$View.count.Visible
     $displayCount=if($phase -eq 'failed'){if($valid -and $number -gt 0){$number}else{$View.LastFiles}}elseif($valid){$number}else{$null}
     $View.count.Text=if($null -ne $displayCount){$displayCount.ToString('N0')}else{'—'}
-    $View.unit.Text=if($phase -eq 'success'){'个文件已验证'+$(if($State.bytes){' · '+([double]$State.bytes/1MB).ToString('0.##')+' MB'}else{''})}elseif($phase -eq 'failed'){if($valid -and $number -gt 0){'终态记录的处理数'}elseif($null -ne $View.LastFiles){'最后观察到的处理数；不代表最终处理总量'}else{'失败记录未保留处理数'}}elseif($phase -eq 'cancelled' -or $phase -eq 'unknown'){'最后观察到的处理数'}else{'个文件已处理'}
+    $View.unit.Text=if($phase -eq 'success'){'个文件已校验'+$(if($State.bytes){' · '+([double]$State.bytes/1MB).ToString('0.##')+' MB'}else{''})}elseif($phase -eq 'failed'){if($valid -and $number -gt 0){'终态记录的处理数'}elseif($null -ne $View.LastFiles){'最后观察到的处理数；不代表最终处理总量'}else{'失败记录未保留处理数'}}elseif($phase -eq 'cancelled' -or $phase -eq 'unknown'){'最后观察到的处理数'}else{'个文件已处理'}
     $View.instructions.Visible=$phase -in @('waiting','initial')
     $reason=switch -Regex ([string]$State.error){
       '^DECLARED_DEPENDENCY_MISSING$'{'当前 Profile 有声明但未完整安装的依赖。';break}
@@ -498,18 +489,18 @@ function Update-PackerAssistantState([hashtable]$View,$State) {
       '^WRITERS_RESTARTED$'{'检测到写入进程重新启动。';break}
       '^ENOSPC$'{'目标磁盘空间不足。';break}
       '^(EACCES|EPERM)$'{'文件访问被拒绝，请检查权限与文件占用。';break}
-      '^TARGET_EXISTS$'{'目标 ZIP 已存在；没有覆盖文件。';break}
+      '^TARGET_EXISTS$'{'目标文件夹已存在；没有覆盖任何内容。';break}
       '^SOURCE_CHANGED$'{'备份期间源文件发生变化。';break}
-      '^HASH_MISMATCH$'{'归档校验失败；ZIP 未通过完整性验证。';break}
-      '^ARCHIVE_LIMIT$'{'数据量超过单个归档上限。';break}
+      '^HASH_MISMATCH$'{'逐文件校验失败；备份未通过完整性验证。';break}
+      '^(TARGET_VOLUME_FULL|ENOSPC)$'{'目标磁盘空间不足。';break}
       default{'任务未能完成，请查看保留的诊断。'}
     }
-    $View.instructions.Text=switch($phase){'waiting'{if($State.exitConfirmed){'已收到人工确认，等待检测通过。相关进程：'+$State.writers}else{'1  正常退出 DSH     →     2  回到这里确认'}} 'initial'{'助手确认接管后，再正常退出 DSH。'} 'failed'{$reason+$(if($State.error){' ['+$State.error+']'}else{''})} 'cancelled'{'已标记为取消，不会显示为成功。'} 'unknown'{'未确认的 ZIP 不得当作成功备份。'} 'success'{if($covBlocked){'已知关键覆盖缺口阻断受支持恢复流程；本包仅用于数据保全。'}else{'文件校验通过不等于恢复业务通过；恢复后仍需独立验收。'}} default{''}}
+    $View.instructions.Text=switch($phase){'waiting'{if($State.exitConfirmed){'已收到人工确认，等待检测通过。相关进程：'+$State.writers}else{'1  正常退出 DSH     →     2  回到这里确认'}} 'initial'{'助手确认接管后，再正常退出 DSH。'} 'failed'{$reason+$(if($State.error){' ['+$State.error+']'}else{''})} 'cancelled'{'已标记为取消，不会显示为成功。'} 'unknown'{'未确认的备份文件夹不得当作成功备份。'} 'success'{'请在目标 DSH 中把此文件夹路径交给 Agent，由它检查环境并完成恢复。'} default{''}}
     $View.progress.Visible=$phase -in @('exit-verified','scanning','checking-dependencies','writing','verifying')
-    $View.hint.Text=if($phase -eq 'waiting'){'人工确认不能绕过检测；超时将安全取消。'}elseif($phase -eq 'failed'){'请自行启动 DSH，在 Packer 查看诊断并检查异常任务，再使用新 ZIP 名称重试。'}elseif($phase -eq 'success'){'不会自动重启 DSH；结果会保留到你主动关闭。'}elseif($phase -eq 'cancelled'){'如仍需备份，请重新发起。'}elseif($phase -eq 'unknown'){'请在 Packer 的“任务与恢复”中查看最近记录。'}elseif($phase -eq 'initial'){'尚未开始备份。'}else{'当前阶段进行中 · 不估算整体百分比'}
+    $View.hint.Text=if($phase -eq 'waiting'){'人工确认不能绕过检测；超时将安全取消。'}elseif($phase -eq 'failed'){'请自行启动 DSH，在 Packer 查看诊断并检查异常任务，再选择新的位置重试。'}elseif($phase -eq 'success'){'不会自动重启 DSH；结果会保留到你主动关闭。'}elseif($phase -eq 'cancelled'){'如仍需备份，请重新发起。'}elseif($phase -eq 'unknown'){'请在 Packer 的“备份记录”中查看最近记录。'}elseif($phase -eq 'initial'){'尚未开始备份。'}else{'当前阶段进行中 · 不估算整体百分比'}
     $View.hint.Visible=$phase -notin @('success','failed','cancelled','unknown')
-    $View.targetCaption.Text=if($phase -eq 'success'){'已保存到'}else{'保存位置'}
-    $View.resultCaption.Text=if($phase -in @('initial','waiting')){'尚未开始备份'}elseif($phase -eq 'success'){'ZIP 完整性通过'}elseif($phase -eq 'failed'){'未确认成功备份'}elseif($phase -eq 'cancelled'){'已取消'}elseif($phase -eq 'unknown'){'结果未确认'}else{$phaseLabels[$phase]}
+    $View.targetCaption.Text=if($phase -eq 'success'){'已保存到'}else{'备份文件夹'}
+    $View.resultCaption.Text=if($phase -in @('initial','waiting')){'尚未开始备份'}elseif($phase -eq 'success'){'完整性校验通过'}elseif($phase -eq 'failed'){'未确认成功备份'}elseif($phase -eq 'cancelled'){'已取消'}elseif($phase -eq 'unknown'){'结果未确认'}else{$phaseLabels[$phase]}
     $terminal=$phase -in @('success','failed','cancelled','unknown')
     $View.saveCard.Visible=-not $terminal;$View.resultCard.Visible=$terminal
     if($terminal){
@@ -517,29 +508,21 @@ function Update-PackerAssistantState([hashtable]$View,$State) {
       $bytes=$null;if($State.bytes -and [double]$State.bytes -gt 0){$bytes=[double]$State.bytes}
       $sha=if([string]$State.sha256 -match '^[a-f0-9]{64}$'){[string]$State.sha256}else{''}
       $at=$null;if($State.at){try{$at=[DateTimeOffset]::FromUnixTimeMilliseconds([long]$State.at).ToLocalTime()}catch{}}
-      $conflicts=0;if($null -ne $State.dependencyIssues){try{$conflicts=[int]$State.dependencyIssues}catch{$conflicts=0}}
-      $View.resultTitle.Text=if($phase -eq 'success'){if($covBlocked){'归档完成；恢复受阻'}elseif($covState -eq 'unknown'){'归档完成（覆盖状态未记录）'}else{'归档完成'}}elseif($phase -eq 'failed'){'备份失败'}elseif($phase -eq 'cancelled'){'任务已取消'}else{'结果未确认'}
+      $conflicts=0
+      $View.resultTitle.Text=if($phase -eq 'success'){'环境备份已完成'}elseif($phase -eq 'failed'){'备份失败'}elseif($phase -eq 'cancelled'){'任务已取消'}else{'结果未确认'}
       $View.resultTime.Text=if($null -ne $at){'完成时间 '+$at.ToString('yyyy-MM-dd HH:mm:ss')}else{''}
-      $View.resultSummary.Text=if($phase -eq 'success'){(@($(if($displayCount){$displayCount.ToString('N0')+' 个文件'}),$(if($bytes){($bytes/1MB).ToString('0.##')+' MB'}))|Where-Object {$_}) -join ' · '}elseif($phase -eq 'failed'){'失败原因：'+$reason}elseif($phase -eq 'cancelled'){'任务在完成前被取消。'}else{'助手或协调器未留下完整终态。'}
+      $View.resultSummary.Text=if($phase -eq 'success'){(@($(if($displayCount){$displayCount.ToString('N0')+' 个文件'}),$(if($bytes){($bytes/1MB).ToString('0.##')+' MB'}),$(if($null -ne $State.sessions){[string]$State.sessions+' 个会话'}))|Where-Object {$_}) -join ' · '}elseif($phase -eq 'failed'){'失败原因：'+$reason}elseif($phase -eq 'cancelled'){'任务在完成前被取消。'}else{'助手或协调器未留下完整终态。'}
       $View.resultPathCaption.Visible=$phase -eq 'success';$View.resultPathPanel.Visible=$phase -eq 'success'
       $View.resultHashCaption.Visible=$phase -eq 'success';$View.resultHashPanel.Visible=$phase -eq 'success'
       $View.resultPath.Text=if($target){[string]$target}else{''};$View.resultHash.Text=$sha
-      $View.resultIntegrity.Text=if($phase -eq 'success'){'ZIP 完整性：结构、CRC、清单与全部载荷哈希通过。'}elseif($State.zipPresent -eq $true){'有效 ZIP：存在未确认文件，请勿当作成功备份。'}elseif($phase -eq 'unknown'){'有效 ZIP：无法确认。'}else{'有效 ZIP：未生成。'}
-      $View.compatWarning.Visible=$phase -eq 'success' -and ($conflicts -gt 0 -or $covBlocked)
-      if($covBlocked){
-        $View.compatWarningTitle.Text='恢复受阻：'+$covCount+' 项关键覆盖缺口'+$(if($conflicts -gt 0){' · 另有 '+$conflicts+' 项依赖冲突'}else{''})
-        $View.compatWarningBody.Text='已知关键数据未采集（'+$(if($covLabel){$covLabel}else{'未列明代码'})+'）；ZIP 完整性仍通过，本包作为数据保全产物保留。当前受支持恢复流程被阻断；源环境可用时请另建新备份，不要修改原 ZIP。'
-      }elseif($View.compatWarning.Visible){
-        $View.compatWarningTitle.Text='恢复兼容性：存在 '+$conflicts+' 项依赖冲突'
-        $View.compatWarningBody.Text='ZIP 完整性已通过；恢复计划会重新检查依赖、宿主与数据 schema，未解决的关键问题会阻断提交。'
-      }else{$View.compatWarningTitle.Text='';$View.compatWarningBody.Text=''}
+      $View.resultHash.Text=if($phase -eq 'success'){'逐文件 SHA-256 已重新计算并全部一致'}else{'未校验'}
+      $View.resultIntegrity.Visible=$phase -ne 'success'
+      $View.resultIntegrity.Text=if($phase -eq 'success'){'完整性：checksums.sha256 覆盖全部文件，且与实际字节一致。'}elseif($State.folderPresent -eq $true){'有效备份文件夹：存在未确认内容，请勿当作成功备份。'}elseif($phase -eq 'unknown'){'有效备份文件夹：无法确认。'}else{'有效备份文件夹：未生成。'}
+      $View.compatWarning.Visible=$false
+      $View.compatWarningTitle.Text='';$View.compatWarningBody.Text=''
       $View.resultNote.Text=if($phase -eq 'success'){
-        if($covBlocked){'已知关键覆盖缺口会阻断受支持恢复流程；本包仅作数据保全，不能据此认定可恢复。源环境可用时请另建新备份。不会自动重启 DSH。'}
-        else{
-          $base=if($conflicts -gt 0){'文件校验通过不等于恢复业务通过；不会自动重启 DSH。'}else{'未记录依赖冲突；恢复时仍会重新检查依赖、宿主与数据 schema。文件校验通过不等于恢复业务通过；不会自动重启 DSH。'}
-          $base+$(if($covState -eq 'unknown'){' 本次记录未含覆盖摘要，不能据此判断恢复可用性。'}else{' 本次未记录关键覆盖缺口；恢复仍须目标宿主检查。'})
-        }
-      }elseif($phase -eq 'failed'){'请使用新的 ZIP 名称重新备份。'+$(if($State.error){' 错误码：'+$State.error}else{''})}elseif($phase -eq 'cancelled'){'如仍需备份，请重新发起。'}else{'请在 Packer 的“任务与恢复”中查看记录；未确认的 ZIP 不得当作成功备份。'}
+        '在目标 DSH 中提供此备份文件夹的实际路径，发送恢复指令即可。如果已移动文件夹，请将指令中的路径替换为目标电脑上的实际路径。API Key 需要在目标环境重新配置。不会自动重启 DSH。'
+      }elseif($phase -eq 'failed'){'请选择新的位置重新备份。'+$(if($State.error){' 错误码：'+$State.error}else{''})}elseif($phase -eq 'cancelled'){'如仍需备份，请重新发起。'}else{'请在 Packer 的“备份记录”中查看记录；未确认的备份文件夹不得当作成功备份。'}
     }
     $View.title.AccessibleName=$View.title.Text;$View.subtitle.AccessibleName=$View.subtitle.Text
     $View.count.AccessibleName=$View.count.Text+'，'+$View.unit.Text;$View.instructions.AccessibleName=$View.instructions.Text

@@ -1,6 +1,6 @@
 {
   "meta": {
-    "title": "Environment Recovery Pack",
-    "description": "Manually export a portable DSH environment ZIP with the native Windows Save As dialog."
+    "title": "Environment Backup",
+    "description": "Offline full environment backup: saves the current DSH environment as a structured folder that a target DSH Agent can restore from natural language. API keys are not stored."
   }
 }

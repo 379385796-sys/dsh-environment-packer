@@ -30,22 +30,22 @@ try {
     Update-PackerAssistantState $view @{phase='failed';failurePhase=$phase;files=0;error='SYNTHETIC_FAILURE'}
     if($view.steps.Active -ne $step -or -not $view.steps.FailureKnown){throw "Wrong explicit failure stage: $phase"}
   }
-  $checks.Add('explicit failure stage maps to exit/check/packing/verification, never fixed to environment check')
+  $checks.Add('explicit failure stage maps to exit/check/copy/verification, never fixed to environment check')
   Update-PackerAssistantState $view @{phase='writing';files=12640}
   Update-PackerAssistantState $view @{phase='failed';files=0;error='SYNTHETIC_FAILURE'}
-  if($view.subtitle.Text -notmatch '失败阶段未记录.*文件打包' -or $view.steps.FailureKnown -or $view.steps.Active -ne -1){throw 'Missing failure stage presented as known'}
+  if($view.subtitle.Text -notmatch '失败阶段未记录.*复制文件' -or $view.steps.FailureKnown -or $view.steps.Active -ne -1){throw 'Missing failure stage presented as known'}
   if($view.count.Text -notmatch '12,640' -or $view.unit.Text -notmatch '最后观察'){throw 'Real observed count lost on terminal reset'}
-  $checks.Add('missing failure phase stays unknown; last observed packing and count retained with qualifiers')
+  $checks.Add('missing failure phase stays unknown; last observed copy stage and count retained with qualifiers')
   Update-PackerAssistantState $view @{phase='verifying';files=21064}
   if($view.progress.AccessibilityObject.Value -notmatch '百分比未知'){throw 'False overall percentage'}
   Update-PackerAssistantState $view @{phase='success';files=21064;bytes=50960793}
-  if($view.count.AccessibilityObject.Name -notmatch '21,064' -or $view.instructions.AccessibilityObject.Name -notmatch '恢复业务'){throw 'Success accessibility or business distinction lost'}
+  if($view.count.AccessibilityObject.Name -notmatch '21,064' -or $view.instructions.AccessibilityObject.Name -notmatch '交给 Agent'){throw 'Success accessibility or agent-handoff distinction lost'}
   $view.cancel.Text='关闭'
   if($view.cancel.AccessibilityObject.Name -ne '关闭'){throw 'Stale action accessible name'}
   foreach($control in @($view.confirmExit,$view.cancel,$view.open,$view.label,$view.progress)){
     if([string]::IsNullOrWhiteSpace($control.AccessibilityObject.Name)){throw 'Missing accessible name'}
   }
-  $checks.Add('indeterminate progress, true counts and file/business verification distinction accessible')
+  $checks.Add('indeterminate progress, true counts and the agent-handoff distinction are accessible')
   @{status='PASS';checks=@($checks);actualScreenReaderSpeech=$false;nativeControls=$true} | ConvertTo-Json -Depth 5 | Set-Content -LiteralPath (Join-Path $TestRoot 'cold-view-results.json') -Encoding UTF8
   Write-Output "PASS cold-view: $($checks.Count) focused checks"
 } finally {$view.form.Close();$view.form.Dispose()}

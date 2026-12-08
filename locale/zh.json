@@ -1,6 +1,6 @@
 {
   "meta": {
-    "title": "环境恢复包",
-    "description": "通过 Windows 原生 Save As 对话框，手动导出一个可移植的 DSH 环境恢复 ZIP。"
+    "title": "环境备份",
+    "description": "离线完整环境备份：将当前 DSH 环境保存为结构化文件夹，可在目标 DSH 中通过自然语言由 Agent 完成恢复。不保存 API Key。"
   }
 }

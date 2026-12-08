@@ -15,3 +15,5 @@ References: [js-yaml](https://github.com/nodeca/js-yaml), [fixed related-project
 0.4.2 candidate: new independent-assistant sources were developed for this local revision using Windows/Node API documentation. No additional third-party source, dependency or binary is bundled; existing scoped MIT, original js-yaml notice and early-history disclosure are retained.
 
 0.5.0: the recovery view and console-free managed launcher are maintainer contributions, using the project’s existing visual approach and Windows APIs. They do not incorporate another product’s UI/source. Existing license/provenance limits and all third-party notices remain in force.
+
+0.7.6: the environment backup writer, folder format, credential handling and settings UI were written for this revision using Node/Windows API documentation. The standalone restorer, migration engine and their bundled sources were removed, together with the unused semver copy. No additional third-party source, dependency or binary is bundled.

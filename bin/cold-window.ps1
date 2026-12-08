@@ -31,21 +31,21 @@ function Complete-AssistantView([string]$Outcome,[int]$Delay,[string]$Code) {
   # A terminal-looking status is not enough: the owning coordinator must have
   # completed its finally block, including worker shutdown and lock retirement.
   if ($null -eq $script:worker -or -not $script:worker.HasExited) { return }
-  # D8: never claim success unless the ZIP really exists at the target and its
-  # size matches the verified terminal record. The coordinator already checked
-  # structure, CRC, manifest and every payload hash before publishing.
+  # D8: never claim success unless the backup folder really exists at the
+  # target. The coordinator already re-read every file, compared SHA-256 and
+  # only then renamed the temporary tree into place.
   if ($Outcome -eq 'success') {
-    $sizeOk=$false
-    try { $item=Get-Item -LiteralPath $job.target -ErrorAction Stop; $sizeOk=(-not $item.PSIsContainer) -and ($null -eq $script:lastStatus.bytes -or [long]$item.Length -eq [long]$script:lastStatus.bytes) } catch {}
-    if (-not $sizeOk -or $script:lastStatus.phase -ne 'success') { $Outcome='unknown'; $Code='ASSISTANT_ZIP_MISSING' }
+    $folderOk=$false
+    try { $item=Get-Item -LiteralPath $job.target -ErrorAction Stop -Force; $folderOk=$item.PSIsContainer } catch {}
+    if (-not $folderOk -or $script:lastStatus.phase -ne 'success') { $Outcome='unknown'; $Code='ASSISTANT_BACKUP_FOLDER_MISSING' }
   }
   foreach ($stream in $script:leases) { $stream.Dispose() }; $script:leases.Clear()
   $state=$script:lastStatus
-  $zipPresent=$false; try { $zipPresent=Test-Path -LiteralPath $job.target } catch {}
+  $folderPresent=$false; try { $folderPresent=[bool](Get-Item -LiteralPath $job.target -ErrorAction Stop -Force).PSIsContainer } catch {}
   $completedAt=[DateTimeOffset]::UtcNow.ToUnixTimeMilliseconds()
   $rawCoverage=$null;if($state){$rawCoverage=$state.coverage}
   $coverage=Get-BoundedCoverage $rawCoverage
-  $record=@{id=$job.id;outcome=$Outcome;code=$Code;result=if($Outcome -eq 'success'){'files-verified'}else{'unconfirmed'};phase=if($state){[string]$state.phase}else{'unknown'};target=$job.target;bytes=if($state -and $null -ne $state.bytes){[long]$state.bytes}else{$null};sha256=if($state -and $state.sha256){[string]$state.sha256}else{$null};files=if($state -and $null -ne $state.files){[long]$state.files}else{$null};verified=($state -and $state.verified -eq $true);cleanup=($state -and $state.cleanup -eq $true);dependencyIssues=if($state -and $null -ne $state.dependencyIssues){[int]$state.dependencyIssues}else{0};coverage=$coverage;integrity=if($Outcome -eq 'success'){'zip-crc-manifest-payload-verified'}else{'unconfirmed'};zipPresent=$zipPresent;completedAt=$completedAt;workerExited=$true;workerExitCode=$script:worker.ExitCode;sourceLeasesReleased=$true;at=$completedAt}
+  $record=@{id=$job.id;outcome=$Outcome;code=$Code;result=if($Outcome -eq 'success'){'folder-verified'}else{'unconfirmed'};phase=if($state){[string]$state.phase}else{'unknown'};target=$job.target;bytes=if($state -and $null -ne $state.bytes){[long]$state.bytes}else{$null};files=if($state -and $null -ne $state.files){[long]$state.files}else{$null};sessions=if($state -and $null -ne $state.sessions){[long]$state.sessions}else{$null};verified=($state -and $state.verified -eq $true);cleanup=($state -and $state.cleanup -eq $true);integrity=if($Outcome -eq 'success'){'folder-hash-verified'}else{'unconfirmed'};folderPresent=$folderPresent;completedAt=$completedAt;workerExited=$true;workerExitCode=$script:worker.ExitCode;sourceLeasesReleased=$true;at=$completedAt}
   $durable=$false
   try { Write-NewTaskRecord 'ui-result.json' ($record|ConvertTo-Json -Compress);$durable=$true } catch {}
   $script:finished=$true;$confirmExit.Enabled=$false;$cancel.Enabled=$true;$cancel.Text='关闭窗口'
@@ -53,15 +53,15 @@ function Complete-AssistantView([string]$Outcome,[int]$Delay,[string]$Code) {
   if($Outcome -eq 'unknown'){
     Update-PackerAssistantState $view @{phase='unknown';files=$state.files;error=$Code;target=$job.target;at=$completedAt;zipPresent=$zipPresent}
     $view.title.Text='结果未确认';$view.subtitle.Text='协调器已退出，但没有可靠的完整终态。'
-    $view.instructions.Visible=$true;$view.instructions.Text='诊断已保留；未报告成功的 ZIP 不能当作成功备份，任务锁继续按原规则保护。'
+    $view.instructions.Visible=$true;$view.instructions.Text='诊断已保留；未报告成功的备份文件夹不能当作成功备份，任务锁继续按原规则保护。'
   }elseif($Outcome -eq 'cancelled'){
-    Update-PackerAssistantState $view @{phase='cancelled';files=$state.files;error=$Code;target=$job.target;at=$completedAt;zipPresent=$zipPresent}
-    $view.title.Text='任务已取消';$view.subtitle.Text='写入与收尾已经结束；未生成有效 ZIP。'
+    Update-PackerAssistantState $view @{phase='cancelled';files=$state.files;error=$Code;target=$job.target;at=$completedAt;folderPresent=$folderPresent}
+    $view.title.Text='任务已取消';$view.subtitle.Text='写入与收尾已经结束；未生成有效备份文件夹。'
   }elseif($Outcome -eq 'success'){
     # The polling loop only paints success after the worker exits, so the last
     # painted state can still be 'unknown'. Repaint the whole card from the
     # confirmed terminal record; the record itself is already durable above.
-    Update-PackerAssistantState $view @{phase='success';files=$state.files;bytes=$state.bytes;sha256=$state.sha256;coverage=$state.coverage;dependencyIssues=$state.dependencyIssues;target=$job.target;at=$completedAt;zipPresent=$zipPresent;error=''}
+    Update-PackerAssistantState $view @{phase='success';files=$state.files;bytes=$state.bytes;sessions=$state.sessions;target=$job.target;at=$completedAt;folderPresent=$folderPresent;error=''}
   }
   # D-09: every terminal outcome must report record persistence truthfully.
   if($durable){
@@ -100,7 +100,7 @@ try {
     $cancel.Enabled = $false
     $label.Text = '已请求取消，正在等待安全清理。请勿结束助手进程。'
   })
-  $open.Add_Click({ Start-Process -FilePath 'explorer.exe' -ArgumentList ('/select,"' + $job.target + '"') })
+  $open.Add_Click({ Start-Process -FilePath 'explorer.exe' -ArgumentList ('"' + $job.target + '"') })
   $form.Add_FormClosing({
     param($sender,$event)
     if (-not $script:finished) {
@@ -126,7 +126,7 @@ try {
         $timer.Stop()
         try {
           $lease = Get-Content -LiteralPath $leaseRequest -Raw -Encoding UTF8 | ConvertFrom-Json
-          if ($lease.id -ne $job.id -or @($lease.files).Count -gt 59999) { throw 'SOURCE_LEASE_FAILED' }
+          if ($lease.id -ne $job.id) { throw 'SOURCE_LEASE_FAILED' }
           $count = 0
           foreach ($file in $lease.files) {
             if (Test-Path -LiteralPath (Join-Path $TaskDirectory 'cancel')) { throw 'BACKUP_ABORTED' }
@@ -154,20 +154,20 @@ try {
       if (Test-Path -LiteralPath $statusFile) {
         try { $s = Get-Content -LiteralPath $statusFile -Raw -Encoding UTF8 | ConvertFrom-Json } catch {
           if (-not $script:worker.HasExited) { return }
-          $label.Text = '任务已退出，但状态记录损坏。结果未确认。关闭助手后，在 Packer 页面检查并恢复异常任务；诊断和 ZIP 均保留。'
+          $label.Text = '任务已退出，但状态记录损坏。结果未确认。关闭助手后，在 Packer 页面检查并恢复异常任务；诊断和未完成目录均保留。'
           Complete-AssistantView 'unknown' 10000 'ASSISTANT_STATE_CORRUPT'
           return
         }
         if ($s.id -ne $job.id) { throw 'INVALID_COLD_TASK' }
         $script:lastStatus = $s
-        if($s.phase -eq 'failed'){try{$s|Add-Member -NotePropertyName zipPresent -NotePropertyValue (Test-Path -LiteralPath $job.target) -Force}catch{}}
+        if($s.phase -eq 'failed'){try{$s|Add-Member -NotePropertyName folderPresent -NotePropertyValue ([bool](Get-Item -LiteralPath $job.target -ErrorAction Stop -Force).PSIsContainer) -Force}catch{}}
         # A terminal-looking success is not displayed as success while the
-        # coordinator is still alive or the target ZIP is absent/mismatched.
+        # coordinator is still alive or the target folder is absent.
         $effective=$s
         if($s.phase -eq 'success'){
-          $zipOk=$false
-          try { $item=Get-Item -LiteralPath $job.target -ErrorAction Stop; $zipOk=(-not $item.PSIsContainer) -and ($null -eq $s.bytes -or [long]$item.Length -eq [long]$s.bytes) } catch {}
-          if(-not $script:worker.HasExited -or -not $zipOk){$effective=@{phase='unknown';files=$s.files;error='ASSISTANT_TERMINAL_UNCONFIRMED';target=$job.target;at=$s.at;zipPresent=$zipOk}}
+          $folderOk=$false
+          try { $folderOk=[bool](Get-Item -LiteralPath $job.target -ErrorAction Stop -Force).PSIsContainer } catch {}
+          if(-not $script:worker.HasExited -or -not $folderOk){$effective=@{phase='unknown';files=$s.files;error='ASSISTANT_TERMINAL_UNCONFIRMED';target=$job.target;at=$s.at;folderPresent=$folderOk}}
         }
         Update-PackerAssistantState $view $effective
         if (-not $script:ready -and (Test-Path -LiteralPath (Join-Path $TaskDirectory 'worker-ready.json'))) {
@@ -183,9 +183,9 @@ try {
           'exit-verified' { '已确认：相关进程全部退出，准备开始冷备份' }
           'scanning' { '正在扫描文件' }
           'checking-dependencies' { '正在检查已安装依赖与本地包' }
-          'writing' { '正在生成备份' }
-          'verifying' { '正在验证 ZIP、清单及全部载荷哈希' }
-          'success' { '备份成功（文件完整性通过；恢复运行仍需独立验收）' }
+          'writing' { '正在复制文件到备份文件夹' }
+          'verifying' { '正在重新计算每个文件的 SHA-256' }
+          'success' { '备份完成（完整性通过；恢复仍需目标环境验收）' }
           'failed' { '备份失败或已安全取消' }
           default { '正在初始化' }
         }
@@ -203,18 +203,20 @@ try {
             $progress.Value = 100
             $doneAt=$null;try{$doneAt=[DateTimeOffset]::FromUnixTimeMilliseconds([long]$s.at).ToLocalTime().ToString('yyyy-MM-dd HH:mm:ss')}catch{}
             $conflicts=if($null -ne $s.dependencyIssues){[int]$s.dependencyIssues}else{0}
-            $label.Text += "`r`n路径：$($job.target)`r`n大小：$($s.bytes) bytes`r`nSHA-256：$($s.sha256)`r`n完整性：ZIP 结构、CRC、清单与全部载荷哈希通过；临时文件已清理。`r`n完成时间：$doneAt`r`n依赖冲突：$(if($conflicts -gt 0){"$conflicts 项已记录；恢复时将重新检查，未解决的关键问题会阻断提交。"}else{'未发现冲突。'})`r`n私人 ZIP 未加密，请妥善保管。结果会保留到你主动关闭；不会自动重启 DSH。"
+            $label.Text += "`r`n备份文件夹：$($job.target)`r`n文件数：$($s.files)`r`n大小：$($s.bytes) bytes`r`n会话：$($s.sessions)`r`n完整性：逐文件重新计算 SHA-256 并全部一致；临时目录已清理。`r`n完成时间：$doneAt`r`nAPI Key：未保存，需要在目标环境重新配置。`r`n备份包含私人数据，请妥善保管。结果会保留到你主动关闭；不会自动重启 DSH。"
             $open.Enabled = $true
           } else {
-            $zipPresent=$false;try{$zipPresent=Test-Path -LiteralPath $job.target}catch{}
+            $folderPresent=$false;try{$folderPresent=[bool](Get-Item -LiteralPath $job.target -ErrorAction Stop -Force).PSIsContainer}catch{}
             $doneAt=$null;try{$doneAt=[DateTimeOffset]::FromUnixTimeMilliseconds([long]$s.at).ToLocalTime().ToString('yyyy-MM-dd HH:mm:ss')}catch{}
-            $label.Text += "`r`n错误码：$($s.error)`r`n有效 ZIP：$(if($zipPresent){'存在未确认文件，不能视为成功备份。'}else{'未生成。'})`r`n需要重新备份：是。请使用新的 ZIP 名称重试。`r`n完成时间：$doneAt`r`n故障记录和残留文件已保留。关闭此窗口后，可在 Packer 页面点击【检查并恢复异常任务】。"
-            if ($s.error -in @('TRANSITIVE_DEPENDENCY_MISSING','PEER_VERSION_MISMATCH','HOST_PEER_VERSION_MISMATCH','HOST_BROWSER_PEER_UNPROVEN','DSH_ENGINE_MISMATCH')) {
-              $label.Text += "`r`n依赖检查记录了冲突，但该冲突不是本次备份中止的原因；请查看保留的依赖诊断，恢复时会重新检查并阻断未解决的关键问题。"
-            } elseif ($s.error -eq 'DECLARED_DEPENDENCY_MISSING') {
-              $label.Text += "`r`nProfile 声明的插件/依赖没有完整安装，请通过正常插件管理流程修复安装后，再使用新 ZIP 名称重试。"
+            $label.Text += "`r`n错误码：$($s.error)`r`n有效备份文件夹：$(if($folderPresent){'存在未确认内容，不能视为有效备份。'}else{'未生成。'})`r`n需要重新备份：是。请选择新的位置重试。`r`n完成时间：$doneAt`r`n故障记录和未完成目录已保留。关闭此窗口后，可在 Packer 页面点击【检查异常任务】。"
+            if ($s.error -eq 'DECLARED_DEPENDENCY_MISSING') {
+              $label.Text += "`r`nProfile 声明的插件没有完整安装，请通过正常插件管理流程修复安装后重试。"
             } elseif ($s.error -eq 'INSTALLED_PACKAGE_INVALID') {
-              $label.Text += "`r`n已安装包的元数据无法解析；这不是版本冲突，请先修复插件安装。"
+              $label.Text += "`r`n已安装包的元数据无法解析，请先修复插件安装。"
+            } elseif ($s.error -eq 'SOURCE_NOT_QUIESCENT') {
+              $label.Text += "`r`n有文件无法取得读锁（可能仍被写入或被占用），关闭相关程序后重试。"
+            } elseif ($s.error -eq 'ENOSPC' -or $s.error -eq 'TARGET_VOLUME_FULL') {
+              $label.Text += "`r`n目标磁盘空间不足，请更换位置或清理空间。"
             }
           }
           if($script:worker.HasExited){
@@ -223,14 +225,14 @@ try {
               if($script:userCancelled -and $s.error -eq 'BACKUP_ABORTED'){Complete-AssistantView 'cancelled' 700 $s.error}else{Complete-AssistantView 'failed' 10000 $s.error}
             }elseif($hasTerminal -and $s.phase -eq 'success'){
               $released=$false;$committed=$false
-              try{$released=[IO.File]::ReadAllText((Join-Path $TaskDirectory 'released.lock')) -ceq $job.id;$receipt=Get-Content -LiteralPath (Join-Path $TaskDirectory 'committed.json') -Raw -Encoding UTF8|ConvertFrom-Json;$committed=$receipt.id -ceq $job.id -and $receipt.sha256 -ceq $s.sha256}catch{}
+              try{$released=[IO.File]::ReadAllText((Join-Path $TaskDirectory 'released.lock')) -ceq $job.id;$receipt=Get-Content -LiteralPath (Join-Path $TaskDirectory 'committed.json') -Raw -Encoding UTF8|ConvertFrom-Json;$committed=$receipt.id -ceq $job.id -and $receipt.verified -eq $true -and $receipt.files -eq $s.files}catch{}
               if($script:worker.ExitCode -eq 0 -and $s.verified -eq $true -and $s.cleanup -eq $true -and $released -and $committed){Complete-AssistantView 'success' 3000 ''}else{Complete-AssistantView 'unknown' 10000 'ASSISTANT_CLEANUP_UNCONFIRMED'}
             }else{Complete-AssistantView 'unknown' 10000 'ASSISTANT_TERMINAL_UNCONFIRMED'}
           }else{$view.hint.Text='结果已记录，正在等待协调器完成收尾；不会提前关闭。'}
         }
       }
       if (-not $script:finished -and $script:worker.HasExited) {
-        $label.Text = '助手工作进程异常退出。备份结果未确认，请勿将任何残留 ZIP 当作成功备份。请检查私有任务记录和临时文件；重试前保留现场。'
+        $label.Text = '助手工作进程异常退出。备份结果未确认，请勿将任何残留目录当作成功备份。请检查任务记录和临时文件；重试前保留现场。'
         Complete-AssistantView 'unknown' 10000 'ASSISTANT_COORDINATOR_EXITED'
       }
       if (-not $script:ready -and ([DateTime]::UtcNow - $script:started).TotalSeconds -gt 25) {

@@ -1,12 +1,13 @@
 'use strict';
-// v0.7.4 targeted validation: directory identities that decide whether the walk
-// re-entered an ancestor are read from bigint stats. NTFS file ids exceed 2^53,
-// where a Number stops being lossless, so two neighbouring ids can read as one
-// value and a healthy tree is reported as PACKAGE_LINK_CYCLE.
-// Synthetic data only. No real Home, Profile, DSH installation or private ZIP.
+// Directory identity precision, still relevant to the v0.7.6 walk.
+//
+// NTFS file ids exceed 2^53, where a Number stops being lossless, so two
+// neighbouring ids can read as one value and a healthy tree can look like
+// PACKAGE_LINK_CYCLE. The folder scanner keeps the same bigint identity for its
+// ancestor stack. Synthetic data only: no real Home, Profile or backup.
 const fs = require('node:fs'), path = require('node:path'), assert = require('node:assert/strict');
-const { pathToFileURL } = require('node:url');
-const C = require('../assets/recovery-core.cjs');
+const C = require('../assets/backup-core.cjs');
+const SCAN = require('../assets/backup-scan.cjs');
 const root = process.env.DSH_PACKER_TEST_ROOT;
 if (!root || !path.isAbsolute(root)) throw Error('Explicit isolated test root required');
 const realLstat = fs.lstatSync;
@@ -19,11 +20,13 @@ const ok = (name, fn) => { fn(); checks.push(name); };
 function fixture(name) {
   const dir = fs.mkdtempSync(path.join(root, 'v074-' + name + '-'));
   const home = path.join(dir, 'home'), profile = path.join(home, 'profiles/desktop');
-  write(path.join(profile, 'package.json'), { name: 'dsh-profile-desktop', private: true, dependencies: {} });
+  write(path.join(profile, 'package.json'), { name: 'dsh-profile-desktop', private: true, dependencies: {}, dsh: { profile: { bundles: [] } } });
+  write(path.join(profile, 'cordis.patch.yml'), '- id: nothing\n');
   write(path.join(profile, 'node_modules/alpha/package.json'), { name: 'alpha', version: '1.0.0' });
   write(path.join(profile, 'node_modules/alpha/index.js'), 'module.exports=1\n');
   write(path.join(profile, 'node_modules/alpha/src/index.js'), 'module.exports=2\n');
-  write(path.join(home, 'sessions/s1/session.json'), { id: 's1' });
+  write(path.join(home, 'AGENTS.md'), '# x\n');
+  write(path.join(home, 'sessions/--E-X--/session-s1/session.v4.jsonl'), `${JSON.stringify({ type: 'session', version: 4, id: 'session-s1', cwd: 'E:\\X' })}\n`);
   return { dir, home, profile };
 }
 
@@ -32,6 +35,7 @@ function fixture(name) {
 function shadow(st) { return new Proxy(st, { get: (target, key) => key === 'ino' ? COLLAPSED : Reflect.get(target, key, target) }); }
 
 function collectDirs(base, prefix, out = []) {
+  if (!fs.existsSync(base)) return out;
   out.push(prefix);
   for (const entry of fs.readdirSync(base, { withFileTypes: true })) {
     if (!entry.isDirectory()) continue;
@@ -42,13 +46,11 @@ function collectDirs(base, prefix, out = []) {
 }
 
 function junction(target, link) {
-  try { fs.symlinkSync(target, link, 'junction'); return true; } catch (e) { if (['EPERM', 'ENOTSUP', 'EACCES', 'ENOTEXIST'].includes(e.code)) return false; throw e; }
+  try { fs.symlinkSync(target, link, 'junction'); return true; } catch (e) { if (['EPERM', 'ENOTSUP', 'EACCES', 'ENOENT'].includes(e.code)) return false; throw e; }
 }
 
 (async () => {
-  const P = await import(pathToFileURL(path.join(__dirname, '..', 'lib', 'private-backup.js')).href);
-
-  // ---- 1. Collapsing 64-bit ids are no longer mistaken for a cycle ----
+  // ---- 1. Collapsing 64-bit ids are not mistaken for a cycle ----
   const f = fixture('precision'), alpha = path.join(f.profile, 'node_modules/alpha'), alphaSrc = path.join(alpha, 'src');
   let walked;
   try {
@@ -56,67 +58,69 @@ function junction(target, link) {
       const st = realLstat.apply(fs, arguments);
       return !(options && options.bigint) && (target === alpha || target === alphaSrc) ? shadow(st) : st;
     };
-    walked = P.inventory(f.profile, f.home);
+    walked = await SCAN.inventory({ homeDir: f.home, profileDir: f.profile });
   } finally { fs.lstatSync = realLstat; }
-  ok('two neighbouring ids that collapse in the Number form are distinct in the exact form', () => {
+  ok('collapsed Number ids no longer abort the walk', () => {
     assert.equal(C.identity(shadow(realLstat(alpha))), C.identity(shadow(realLstat(alphaSrc))));
     assert.notEqual(C.identityExact(alpha), C.identityExact(alphaSrc));
-    assert.equal(C.identity(shadow(realLstat(alpha))) === C.identity(shadow(realLstat(alphaSrc))), true, 'fixture must reproduce the old collision');
-  });
-  ok('a healthy tree whose ids collapse below a parent is walked instead of failing', () => {
-    assert(walked.directories.includes('profile/node_modules/alpha/src'));
-    assert(walked.files.some(x => x.path === 'profile/node_modules/alpha/src/index.js'));
-    assert.equal(walked.directories.includes('profile/node_modules/alpha'), true);
+    assert(walked.files.some(x => x.path === 'data/profile/node_modules/alpha/src/index.js'));
   });
 
-  // ---- 2. A real link cycle is still refused ----
-  const c = fixture('cycle'), cycleLink = path.join(c.profile, 'node_modules/self');
-  const linksSupported = junction(c.profile, cycleLink);
-  if (!linksSupported) skipped.push('real junction cycle, materialized package link, reparse refusal (volume without junction support)');
+  // ---- 2. A real package-root link is materialized and recorded ----
+  const linksSupported = (() => { const p = fixture('probe'); const from = path.join(p.dir, 'from'); fs.mkdirSync(from); const l = path.join(p.dir, 'to'); const made = junction(from, l); if (made) fs.unlinkSync(l); return made; })();
+  if (!linksSupported) skipped.push('junction tests (volume without junction support)');
   else {
-    ok('a package link that leads back to an ancestor is still PACKAGE_LINK_CYCLE', () => {
-      assert.throws(() => P.inventory(c.profile, c.home), e => e.code === 'PACKAGE_LINK_CYCLE');
-    });
-
-    // ---- 3. A legitimate package-root link is still materialized, not skipped ----
     const p = fixture('package-link'), outside = path.join(p.dir, 'external-pkg');
     write(path.join(outside, 'package.json'), { name: 'external-pkg', version: '2.0.0' });
     write(path.join(outside, 'index.js'), 'module.exports=3\n');
     write(path.join(outside, 'lib', 'x.js'), 'module.exports=4\n');
-    const pkgLink = path.join(p.profile, 'node_modules/ext');
-    assert.equal(junction(outside, pkgLink), true);
-    const linked = P.inventory(p.profile, p.home);
+    assert.equal(junction(outside, path.join(p.profile, 'node_modules/ext')), true);
+    const linked = await SCAN.inventory({ homeDir: p.home, profileDir: p.profile });
     ok('a package-root link is materialized with its files and recorded once', () => {
-      assert.deepEqual(linked.links.filter(l => l.path === 'profile/node_modules/ext'), [{ path: 'profile/node_modules/ext', action: 'materialized-package-link' }]);
-      assert(linked.files.some(x => x.path === 'profile/node_modules/ext/index.js'));
-      assert(linked.files.some(x => x.path === 'profile/node_modules/ext/lib/x.js'));
+      assert.deepEqual(linked.links.filter(l => l.path === 'data/profile/node_modules/ext'), [{ path: 'data/profile/node_modules/ext', action: 'materialized-package-link' }]);
+      assert(linked.files.some(x => x.path === 'data/profile/node_modules/ext/index.js'));
+      assert(linked.files.some(x => x.path === 'data/profile/node_modules/ext/lib/x.js'));
     });
 
-    // ---- 4. A link inside package data is still refused, and so is a linked profile root ----
-    const q = fixture('refused'), innerLink = path.join(q.profile, 'node_modules/alpha/extra');
+    // ---- 3. A link inside package data, and a linked profile root, still fail ----
+    const q = fixture('refused');
     write(path.join(q.dir, 'payload', 'secret.txt'), 'x\n');
-    junction(path.join(q.dir, 'payload'), innerLink);
-    ok('a link inside package data is still SOURCE_LINK_REFUSED', () => {
-      assert.throws(() => P.inventory(q.profile, q.home), e => e.code === 'SOURCE_LINK_REFUSED');
-    });
+    junction(path.join(q.dir, 'payload'), path.join(q.profile, 'node_modules/alpha/extra'));
+    await assert.rejects(SCAN.inventory({ homeDir: q.home, profileDir: q.profile }), e => e.code === 'SOURCE_LINK_REFUSED');
+    checks.push('a link inside package data is still SOURCE_LINK_REFUSED');
+
     const linkedRoot = path.join(q.dir, 'linked-profile');
     junction(q.profile, linkedRoot);
-    ok('a profile reached through a reparse point is still REPARSE_REFUSED', () => {
-      assert.throws(() => P.inventory(linkedRoot, q.home), e => e.code === 'REPARSE_REFUSED');
-    });
+    await assert.rejects(SCAN.inventory({ homeDir: q.home, profileDir: linkedRoot }), e => e.code === 'REPARSE_REFUSED');
+    checks.push('a profile reached through a reparse point is still REPARSE_REFUSED');
+
+    // ---- 4. A genuine cycle is still refused ----
+    const cyc = fixture('cycle');
+    junction(cyc.profile, path.join(cyc.profile, 'node_modules/alpha/loop'));
+    await assert.rejects(SCAN.inventory({ homeDir: cyc.home, profileDir: cyc.profile }), e => ['PACKAGE_LINK_CYCLE', 'SOURCE_LINK_REFUSED'].includes(e.code));
+    checks.push('a real cycle is still refused');
   }
 
-  // ---- 5. The unpatched walk stays complete: no directory is dropped ----
+  // ---- 5. The walk stays complete: no directory is dropped, ids are unique ----
   const tree = fixture('complete');
-  const inventory = P.inventory(tree.profile, tree.home);
-  ok('every directory of a nested tree is enumerated and each exact id is unique', () => {
-    const expected = [...collectDirs(tree.profile, 'profile', []), ...collectDirs(path.join(tree.home, 'sessions'), 'home/sessions', [])];
-    assert.deepEqual([...inventory.directories].sort(), expected.filter(rel => rel !== 'profile').sort());
-    const ids = inventory.directories.map(rel => C.identityExact(path.join(rel.startsWith('home/') ? tree.home : tree.profile, rel.slice(rel.indexOf('/') + 1))));
+  const inventory = await SCAN.inventory({ homeDir: tree.home, profileDir: tree.profile });
+  ok('every directory is enumerated and each exact id is unique', () => {
+    const expectedProfile = collectDirs(tree.profile, 'data/profile', []).filter(rel => rel !== 'data/profile');
+    const expectedHome = collectDirs(path.join(tree.home, 'sessions'), 'data/home/sessions', []);
+    const actualProfile = inventory.directories.filter(d => d.startsWith('data/profile/')).sort();
+    assert.equal(JSON.stringify(actualProfile), JSON.stringify(expectedProfile.sort()), 'profile directories must match the walk');
+    const actualHome = inventory.directories.filter(d => d.startsWith('data/home/sessions')).sort();
+    assert.equal(JSON.stringify(actualHome), JSON.stringify(expectedHome.sort()), 'session directories must match the walk');
+    const ids = inventory.directories.map(rel => {
+      if (rel.startsWith('data/home/')) return C.identityExact(path.join(tree.home, rel.slice('data/home/'.length)));
+      if (rel.startsWith('data/profile')) return C.identityExact(path.join(tree.profile, rel.slice('data/profile'.length).replace(/^[\\/]/, '')));
+      return null;
+    }).filter(Boolean);
     assert.equal(new Set(ids).size, ids.length);
-    assert.equal(inventory.files.some(x => x.path === 'home/sessions/s1/session.json'), true);
+    assert.equal(inventory.files.some(x => x.path === 'data/home/sessions/--E-X--/session-s1/session.v4.jsonl'), true);
+    assert.equal(inventory.files.some(x => x.path === 'data/profile/node_modules/alpha/src/index.js'), true);
   });
 
   fs.writeFileSync(path.join(root, 'v074-inode-precision-result.json'), JSON.stringify({ status: 'PASS', checks, skipped, syntheticOnly: true, realHomeUntouched: true }, null, 2));
-  console.log('PASS v0.7.4 exact directory identity: ' + checks.length + ' checks' + (skipped.length ? ', skipped: ' + skipped.length : ''));
+  console.log('PASS exact directory identity: ' + checks.length + ' checks' + (skipped.length ? ', skipped: ' + skipped.length : ''));
 })().catch(e => { console.error(e); process.exitCode = 1; });

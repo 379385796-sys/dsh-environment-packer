@@ -1,15 +1,73 @@
-# Cold-backup design, 0.4.2
+# 设计说明（v0.7.6）
 
-> **Historical design note.** This document describes the 0.4.2 cold-backup coordination design and is retained for provenance. The v0.6.2 changes (capture-state classification, bounded coverage summary, plan/apply critical gate, result persistence wording) do not alter the writer inspection, source read leases, precommit gate or no-replace commit described below. Current entry points and limits: [README.md](README.md), [MIGRATION.md](docs/MIGRATION.md), [RELEASE-0.6.2.md](docs/RELEASE-0.6.2.md).
+> 0.4.2 的冷备份协调设计已归档到 [history/DESIGN-0.4.2.md](history/DESIGN-0.4.2.md)。本文件描述当前架构。
 
-The sole ordinary GUI operation selects a ZIP, obtains native per-task confirmation and starts a short Windows PowerShell bootstrap. It uses Start-Process to create the independent WinForms assistant without shared DSH pipes or IPC. A private UUID task, exclusive per-home lock and ready/accepted handshake must complete before the UI advises quitting. A direct Node detached PowerShell 5.1 launch silently exited in local probing; it is not used.
+## 产品边界
 
-There is no supported whole-Desktop quit bridge in the tested 0.2.1-rc.2. The user normally quits using the existing menu/tray, then confirms that step in the assistant. Neither that button nor an HTTP parameter bypasses inspection. The coordinator tracks writer identities and descendants, queries known writers until a three-second quiet interval, requires explicit exit confirmation, rechecks before worker start, monitors throughout backup and synchronously checks again before commit. Uncertain inspection, timeout or reappearing writers fail closed.
+Packer 负责**环境备份**，Agent 负责**环境恢复**，用户保留最终决策权。
 
-The UI owns read-only FileShare.Read handles on every inventoried source file: existing/new write and delete access is denied while packing. Failure to obtain all handles stops the task. Core repeated inventory and hash checks also detect source changes or omissions. External state outside the declared scope remains outside the guarantee.
+```
+旧 DSH ──[Packer]──▶ 备份文件夹 ──[目标 Agent]──▶ 新 DSH
+                        ▲
+                        └── README / index / docs / 原始数据 / checksums
+```
 
-The existing ZIP/recovery architecture and dsh-private-recovery/2 schema remain. Minimal core hooks expose stages, inventory leases and a precommit gate; SHA-256 is streamed before no-replace commit. Temporary cleanup failure removes only the operation's own committed hard link by identity. Trusted restore remains unchanged.
+- Packer 不做恢复：没有恢复向导、没有路径映射编辑器、没有迁移引擎。
+- 备份不加密、不上传、不做云同步；它是本地文件夹，由用户保管。
+- 不保存 API Key；不兼容旧 ZIP 环境备份；不提供转换器。
 
-Task directories and ZIP staging have private ACLs. Parameters/lease requests never enter ordinary status or command lines as configuration content; no source payload is logged. Environment inheritance is allowlisted. Production task TEMP/TMP is explicitly redirected beneath its private task directory. Abrupt OS termination can leave private residues and a commit-to-status gap; no unconfirmed artifact is presented as success.
+## 模块
 
-POST /create-full is retired with 410; /create only performs the existing narrow safe export. GUI and server cannot invoke the former hot backup path. The expert offline CLI retains explicit confirmations and adds start/precommit writer checks.
+```
+index.js                 宿主插件：/defaults /cold-backup /open-folder /recover-cold-task
+client.js                设置页（备份 / 备份记录 / 使用帮助）
+lib/cold-task.js         任务创建、唯一锁、握手、启动独立助手
+lib/task-guard.js        操作锁、owner 断言、异常任务恢复
+lib/cold-retention.js    退役任务保留期清理
+lib/dialog.js            原生文件夹选择与确认窗口
+lib/target.js            目标父目录、唯一文件夹名
+lib/folder-backup.js     文件夹写入：复制、索引、文档、校验、提交
+lib/backup-docs.js       备份内的 README / docs / index / manifest 文案
+lib/ui-overview.js       任务记录的有界投影 + 可打开的备份目录解析
+lib/local-package.js     file: 依赖 tgz 审计
+bin/cold-window.ps1      独立助手（WPF），持有读租约与 UI 归属
+bin/cold-backup.mjs      协调器：等待退出 → worker → 发布终态
+bin/*.ps1                进程检测、任务锁、保留期、启动
+assets/backup-core.cjs   文件系统安全原语与流式复制
+assets/backup-data.cjs   DSH 数据格式读取知识（session / workspace / patch）
+assets/backup-scan.cjs   数据发现与清单（域分类、插件数据、未归类项）
+assets/credentials.cjs   凭据文件识别与字段级清空
+```
+
+## 冷备份时序
+
+1. `POST /cold-backup`：选父目录 → 生成唯一文件夹名 → 原生确认 → `startColdTask`。
+2. `startColdTask`：`active.lock`（唯一）、任务目录、guard、启动 `start-cold.ps1` → `cold-window.ps1`。
+3. 助手窗口启动协调器 `cold-backup.mjs --task <dir>`，写 `ui-owner.json`；协调器写 `coordinator-owner.json` 与 `ready.json`，宿主确认后写 `accepted.json`。
+4. 用户正常退出 DSH 并在助手确认；协调器依据 `cold-processes.ps1` 判断相关写入者全部退出且静默 3 秒。
+5. worker（`worker_threads`）调用 `createFolderBackup`：扫描 → 请求助手对源文件持读租约 → 复制 → 生成文档与索引 → 逐文件重新校验 → 重命名提交。
+6. 协调器写 `terminal.json` 并退役锁；助手读终态，写 `ui-result.json`，展示结果。
+
+任何阶段失败都会写明确错误码；未完成目录不会被当作有效备份，也不会被发布。
+
+## 为什么是文件夹
+
+| 旧（ZIP） | 新（文件夹） |
+| --- | --- |
+| 需要解压才能看 | 直接读 |
+| 归档级容量上限（128 MiB / 2 GiB / 6 万条目） | 无归档上限，流式复制 |
+| 需要恢复器解释结构 | `README` + `index` 让 Agent 自解释 |
+| 恢复流程固化在代码里 | 恢复策略由 Agent 按本机情况决定 |
+| 单文件损坏影响整包 | 单文件损坏只影响该文件，校验可定位 |
+
+## 安全设计
+
+- 路径：目标必须是绝对路径、父目录存在、拒绝重解析点、禁止写入源树内部。
+- 提交：临时目录 + 重命名；目标已存在即失败，从不覆盖。
+- 数据：拒绝符号链接（`node_modules` 包根链接除外，物化后记录）；拒绝循环链接；源文件在复制前后比对身份、大小与时间戳。
+- 凭据：文件级排除 + 字段级清空；无法安全改写的文件记录为 gap，不静默保留也不静默删除。
+- 任务：唯一锁 + 进程身份 + owner 文件；异常退出只能由受保护的恢复流程退役。
+
+## 与旧版的关系
+
+v0.7.5 的恢复侧实现（迁移引擎、迁移计划、宿主证据、恢复 WPF 页、恢复启动器、旧归档读取）已删除。它们承载的技术知识保留在 [AGENT-RECOVERY.md](AGENT-RECOVERY.md) 与每个备份文件夹的 `docs/` 中，而不是留在代码里。

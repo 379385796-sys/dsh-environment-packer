@@ -2,19 +2,16 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { Worker, isMainThread, parentPort, workerData } from 'node:worker_threads';
 import { createRequire } from 'node:module';
-import { createPrivateBackup } from '../lib/private-backup.js';
-import { normalizeCoverage } from '../lib/ui-overview.js';
+import { createFolderBackup } from '../lib/folder-backup.js';
 import { validateJob, processSnapshot, readRecord, writeRecord, fail } from '../lib/cold-task.js';
 import { holdGuard, assertTaskOwner, releaseTaskLock, taskOwners } from '../lib/task-guard.js';
-const C = createRequire(import.meta.url)('../assets/recovery-core.cjs');
+const C = createRequire(import.meta.url)('../assets/backup-core.cjs');
 const sleep = ms => new Promise(resolve => setTimeout(resolve,ms));
 if (!isMainThread) {
   const {job,flag,uiPid} = workerData, bits = new Int32Array(flag);
   try {
     const dir=path.join(job.homeDir,'.packer-cold',job.id);
-    const create=job.archiveMode==='migrate'?createRequire(import.meta.url)('../assets/migration-archive.cjs').createBackup:createPrivateBackup;
-    const result = await create({...job,sourceQuiescent:true,preserveFailureArtifacts:true,signal:{get aborted(){return Atomics.load(bits,0)!==0;}},
-      onDependencyCheck:result=>writeRecord(path.join(dir,'dependency-check.json'),{id:job.id,...result,at:Date.now()}),
+    const result = await createFolderBackup({...job,sourceQuiescent:true,preserveFailureArtifacts:true,signal:{get aborted(){return Atomics.load(bits,0)!==0;}},
       onCommitted:receipt=>writeRecord(path.join(job.homeDir,'.packer-cold',job.id,'committed.json'),{id:job.id,...receipt,at:Date.now()}),
       onInventory:files=>{
         writeRecord(path.join(dir,'lease-request.private.json'),{id:job.id,files});
@@ -28,15 +25,15 @@ if (!isMainThread) {
         const lease=readRecord(path.join(dir,'lease-ready.json'));
         if(lease.id!==job.id||lease.files!==files.length||lease.uiPid!==uiPid) fail('SOURCE_LEASE_FAILED');
       },
-      onPhase:phase=>parentPort.postMessage({phase}),onFile:files=>parentPort.postMessage({files}),
+      onPhase:phase=>parentPort.postMessage({phase}),onFile:(files)=>parentPort.postMessage({files}),
       beforeCommit:()=>{
         if(Atomics.load(bits,0)!==0||fs.existsSync(path.join(dir,'cancel'))) fail('BACKUP_ABORTED');
         if(!taskOwners(dir).owners['ui-owner.json'])fail('BACKUP_ABORTED');
         if(processSnapshot(job,[process.pid,uiPid]).length) fail('WRITERS_RESTARTED');
       }});
     if (!result.cleanup.tempRemoved) fail('BACKUP_CLEANUP_FAILED');
-    // Core already verified all entry names, CRCs, manifest and payload hashes before commit.
-    parentPort.postMessage({done:true,files:result.files,bytes:result.bytes,sha256:result.sha256,verified:true,cleanup:true,dependencyIssues:result.dependencyIssueCount??0,coverage:normalizeCoverage(result.coverageSummary)});
+    // The writer already re-read every file and compared SHA-256 before commit.
+    parentPort.postMessage({done:true,files:result.files,bytes:result.bytes,verified:true,cleanup:true,sessions:result.sessions??0,credentials:result.credentials??null});
   } catch(e) { parentPort.postMessage({error:/^[A-Z0-9_]+$/.test(e.code||'')?e.code:'BACKUP_FAILED'}); }
 } else {
   let dir,job,heartbeat,monitor,worker,guard,owns=false,terminal,asyncFailure,bits,backupTimer;
@@ -114,7 +111,7 @@ if (!isMainThread) {
         if(m.phase) phase=m.phase;
         if(m.files!==undefined) files=m.files;
         if(m.error) {finished=true;reject(Object.assign(new Error(m.error),{code:gateFailure||m.error}));}
-        else if(m.done) {finished=true;if(gateFailure||asyncFailure)reject(Object.assign(new Error(),{code:gateFailure||asyncFailure}));else {terminal={id:job.id,phase:'success',files:m.files,bytes:m.bytes,sha256:m.sha256,verified:m.verified,cleanup:m.cleanup,dependencyIssues:m.dependencyIssues??0,coverage:normalizeCoverage(m.coverage),target:job.target,at:Date.now()};resolve();}}
+        else if(m.done) {finished=true;if(gateFailure||asyncFailure)reject(Object.assign(new Error(),{code:gateFailure||asyncFailure}));else {terminal={id:job.id,phase:'success',files:m.files,bytes:m.bytes,verified:m.verified,cleanup:m.cleanup,sessions:m.sessions??0,credentials:m.credentials??null,target:job.target,at:Date.now()};resolve();}}
         else if(m.phase) status();
         }catch(e){finished=true;asyncFailure=codeOf(e);Atomics.store(bits,0,1);reject(e);}
       });

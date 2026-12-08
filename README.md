@@ -23,9 +23,9 @@ v0.7.6 取消了独立恢复器和 ZIP 环境归档：备份是一个结构化�
 
 ## 看看界面
 
-<img src="docs/images/packer-settings-v0.7.6.jpg" width="800" alt="Packer v0.7.6 在 DSH 原生设置中的备份页：当前 Profile、完整环境备份、私人数据提示与使用说明">
+<img src="docs/images/packer-assistant-v0.7.6.jpg" width="800" alt="Packer v0.7.6 的独立冷备份助手成功页：真实备份文件夹路径、文件数与逐文件校验结论">
 
-截图来自隔离测试环境中的真实界面，不含私人会话、路径或密钥。
+截图来自隔离测试环境中的真实界面，不含私人会话、路径或密钥。设置页截图会在真实宿主验收完成后补上；未完成的验收项见 [兼容性与验收边界](docs/COMPATIBILITY.md)。
 
 ## 下载与安装
 

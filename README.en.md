@@ -23,9 +23,9 @@ v0.7.6 removes the standalone restorer and the ZIP environment archive. A backup
 
 ## A look at the UI
 
-<img src="docs/images/packer-settings-v0.7.6.jpg" width="800" alt="Packer v0.7.6 in the native DSH settings page: current Profile, full environment backup, private-data notice and usage steps">
+<img src="docs/images/packer-assistant-v0.7.6.jpg" width="800" alt="Packer v0.7.6 standalone cold-backup assistant on success: real folder path, file count and per-file verification result">
 
-Screenshots come from an isolated test environment and contain no private sessions, paths or keys.
+Screenshots come from an isolated test environment and contain no private sessions, paths or keys. The settings-page screenshot is added once the real-host acceptance pass is done; open items are listed in [compatibility and acceptance boundaries](docs/COMPATIBILITY.md).
 
 ## Download and install
 

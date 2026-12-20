@@ -6,7 +6,7 @@
   "platform": "win32",
   "node": "22.23.4",
   "baseline": "v0.7.6 0133770",
-  "isolatedRoot": "E:\\dsh-v077-fix-test-root",
+  "isolatedRoot": "<test-root>",
   "syntheticOnly": true,
   "formalDshUntouched": true,
   "tgz": {

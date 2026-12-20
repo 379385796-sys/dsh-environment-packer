@@ -193,7 +193,7 @@ try {
   tab('使用帮助').props.onClick();
   const help = text(render());
   for (const phrase of ['重要说明', '工作区工程文件需要另外准备。', 'API Key 需要在目标环境重新配置。',
-    'v0.7.7 不兼容旧版 ZIP 环境备份。', '安全恢复：退出 DSH 后使用 node bin/restore.mjs', '请妥善保存完整备份文件夹', '备份范围与限制', '当前 Profile 位置']) {
+    'v0.7.7 不兼容旧版 ZIP 环境备份。', '恢复只通过自然语言交给目标 DSH 中的 Agent', '请妥善保存完整备份文件夹', '备份范围与限制', '当前 Profile 位置']) {
     assert.ok(help.includes(phrase), `help page missing: ${phrase}`);
   }
   // The shared guide is a component, so it is checked structurally here and by

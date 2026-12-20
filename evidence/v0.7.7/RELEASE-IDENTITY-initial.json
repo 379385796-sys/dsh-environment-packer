@@ -1,0 +1,43 @@
+{
+  "schema": 1,
+  "purpose": "Historical identity of the initial (incorrectly scoped) v0.7.7 release, preserved before the authorized same-version correction",
+  "recordedAt": "2026-12-20T22:20:00+08:00",
+  "release": {
+    "id": 490050536,
+    "tag": "v0.7.7",
+    "name": "v0.7.7 — DSH 0.3.0-rc.4，事故缺陷修复与安全恢复",
+    "draft": false,
+    "prerelease": false,
+    "publishedAt": "2026-12-20T13:31:08Z",
+    "targetCommitish": "main",
+    "url": "https://github.com/379385796-sys/dsh-environment-packer/releases/tag/v0.7.7"
+  },
+  "tag": {
+    "objectSha": "1b11a3fa49062c3c15994e6dca367022658d1657",
+    "type": "annotated tag"
+  },
+  "commit": {
+    "sha": "47c298f81d2902639567a7c5a1167eb663ca6bf2",
+    "subject": "Release v0.7.7: DSH 0.3.0-rc.4, incident fixes and safe restore CLI"
+  },
+  "assets": [
+    {
+      "id": 910811684,
+      "name": "dsh-environment-packer-0.7.7.tgz",
+      "size": 240703,
+      "sha256": "1ff70d50945e54d15bf80949db3cd46aca106b194c4e39419772fef72b227d3c"
+    },
+    {
+      "id": 910811717,
+      "name": "SHA256SUMS.txt",
+      "size": 99,
+      "sha256": "4c78d519f2cd31238358e31d7b5e4aa2ddc3fa4acf9edd6594f366d759f49a81"
+    }
+  ],
+  "market": {
+    "pr": 24957,
+    "headRefName": "update-dsh-environment-packer-v0.7.7",
+    "headRefOidAtCorrectionStart": "b4eddaf3237dfaeb08c73e3dc6a9af35fd186c7f"
+  },
+  "note": "This is a historical record only. The authorized scope correction keeps version v0.7.7, replaces the release/tag/assets through normal git history, and does not delete historical development records or test evidence."
+}

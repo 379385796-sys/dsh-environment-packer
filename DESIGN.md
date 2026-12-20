@@ -4,17 +4,17 @@
 
 ## 产品边界
 
-Packer 负责**环境备份**，并提供**退出宿主后运行的安全恢复 CLI**；目标 DSH 中的 Agent 仍可按文档手工恢复，用户保留最终决策权。
+Packer 负责**环境备份**；**恢复由目标 DSH 中的 Agent 通过自然语言指令完成**，用户保留最终决策权。Packer 不提供恢复 CLI、恢复执行引擎、数据合并/回滚执行系统或恢复按钮。详见 [AGENTS.md](AGENTS.md) 的永久产品规范。
 
 ```
-旧 DSH ──[Packer 备份]──▶ 备份文件夹 ──[Packer restore CLI / 目标 Agent]──▶ 新 DSH
+旧 DSH ──[Packer 备份]──▶ 备份文件夹 ──[自然语言指令 → 目标 Agent]──▶ 新 DSH
                               ▲
                               └── README / index / docs / 原始数据 / checksums
 ```
 
-- v0.7.7 不新增设置页恢复按钮：恢复 CLI 在 DSH 完全退出后运行，避免宿主运行时改写自身存储。
 - 备份不加密、不上传、不做云同步；它是本地文件夹，由用户保管。
-- 不保存 API Key；不兼容旧 ZIP 环境备份；不提供转换器；目标宿主为 DSH 0.3.0-rc.4。
+- 不保存 API Key；不兼容旧 ZIP 环境备份；不提供转换器；目标宿主为 DSH 0.3.0-rc.4（唯一验证过的版本）。
+- v0.7.7 曾错误加入的恢复执行体系已通过同版本发行纠偏完整撤销，历史记录与证据保留。
 
 ## 模块
 
@@ -37,9 +37,7 @@ assets/backup-core.cjs   文件系统安全原语与流式复制
 assets/backup-data.cjs   DSH 数据格式读取知识（session / workspace / patch）
 assets/backup-scan.cjs   数据发现与清单（域分类、插件数据、运行时文件覆盖审计、未归类项）
 assets/credentials.cjs   凭据文件识别与字段级清空（区分程序文件/文档与凭据存储）
-lib/restore.js           恢复引擎：校验、合并计划、冲突保留、插件兼容隔离、快照/日志/回滚
-lib/semver-lite.js       engines.dsh / DSH peer 范围判定（includePrerelease 语义）
-bin/restore.mjs          恢复 CLI（默认只读预演，--apply 写入）
+AGENTS.md                永久产品规范：Packer 负责备份，Agent 通过自然语言恢复
 ```
 
 ## 冷备份时序
@@ -69,7 +67,7 @@ bin/restore.mjs          恢复 CLI（默认只读预演，--apply 写入）
 - 提交：临时目录 + 重命名；目标已存在即失败，从不覆盖。
 - 数据：拒绝符号链接（`node_modules` 包根链接除外，物化后记录）；拒绝循环链接；源文件在复制前后比对身份、大小与时间戳。
 - 凭据：文件级排除仅针对配置/数据区的凭据存储，`node_modules` 程序与 `.md` 记忆文档不按关键词误删；字段级清空并重新解析校验；无法安全改写的文件记录为 gap。
-- 恢复：目标原有不同文件不覆盖，备份副本另存冲突目录；JSON/YAML/workspace 登记结构化合并（目标优先）；不兼容插件不启用但保留文件/依赖/配置；逐文件快照 + 事务日志，失败/中断回滚。
+- 恢复：不属于 Packer 职责。备份内的 `docs/` 恢复指南、Manifest/coverage 与索引供目标 Agent 按自然语言授权自行分析、保护目标、处理冲突并验证。
 - 进程：按目标安装 exe 与引用目标根判定写入者，无关安装的 DSH 不阻塞；同安装实例仍保守阻塞。
 - 任务：唯一锁 + 进程身份 + owner 文件；异常退出只能由受保护的恢复流程退役。
 

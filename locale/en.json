@@ -1,6 +1,6 @@
 {
   "meta": {
     "title": "Environment Backup",
-    "description": "Offline full environment backup and safe restore: a structured folder restorable by a target DSH Agent or the restore CLI after DSH exits; conflicts keep both originals, API keys are not stored."
+    "description": "Offline full environment backup: a structured folder with manifest, SHA-256 checksums and coverage audit that a target DSH Agent can read; API keys are not stored and restore is performed by an Agent from natural language instructions."
   }
 }

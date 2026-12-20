@@ -17,7 +17,7 @@ const project = path.resolve(import.meta.dirname, '..');
   const pkg = JSON.parse(fs.readFileSync(path.join(project, 'package.json'), 'utf8'));
   assert.equal(pkg.version, '0.7.7');
   assert.equal(pkg.exports['./package.json'], './package.json');
-  assert.ok(pkg.engines?.dsh, 'engines.dsh must be declared');
+  assert.equal(pkg.engines?.dsh, '0.3.0-rc.4', 'only the validated host version is declared');
   assert.equal(pkg.peerDependencies, undefined, 'DSH peerDependencies are intentionally absent');
   const profile = path.join(root, 'profile');
   const modDir = path.join(profile, 'node_modules', 'dsh-environment-packer');
@@ -25,23 +25,7 @@ const project = path.resolve(import.meta.dirname, '..');
   fs.copyFileSync(path.join(project, 'package.json'), path.join(modDir, 'package.json'));
   const req = createRequire(path.join(profile, 'package.json'));
   assert.equal(req.resolve('dsh-environment-packer/package.json'), path.join(modDir, 'package.json'));
-  // 0.3.0 semver includePrerelease semantics: >=0.3.0-rc.4 <0.4.0-0 accepts rc.4/0.3.0/0.3.1, rejects 0.4.0-rc.1.
-  const S = await import('../lib/semver-lite.js');
-  assert.equal(S.satisfies('0.3.0-rc.4', pkg.engines.dsh), true);
-  assert.equal(S.satisfies('0.3.0', pkg.engines.dsh), true);
-  assert.equal(S.satisfies('0.4.0-rc.1', pkg.engines.dsh), false);
-  assert.equal(S.satisfies('0.2.2-rc.5', pkg.engines.dsh), false);
-  assert.equal(S.validRange('>=1.0.0 ||'), true, 'empty alternative matches node-semver wildcard semantics');
-  assert.equal(S.satisfies('9.9.9', '>=1.0.0 ||'), true, 'empty alternative matches node-semver wildcard semantics');
-  assert.equal(S.satisfies('0.3.0-rc.4', '0.3.x'), true);
-  assert.equal(S.satisfies('0.3.0-rc.4', '>=0.3'), true);
-  assert.equal(S.satisfies('0.3.0-rc.4', '<=0.3'), true);
-  assert.equal(S.satisfies('0.3.0-rc.4', '>0.3'), false);
-  assert.equal(S.satisfies('0.4.0-rc.1', '<0.4'), false);
-  assert.equal(S.satisfies('0.3.0-rc.4', '0.3 - 0.4'), true);
-  assert.equal(S.satisfies('1.0.0-rc.1', '1 - 1'), true);
-  assert.equal(S.satisfies('1.3.0', '^1.2'), true);
-  assert.equal(S.satisfies('2.0.0-rc.1', '^1.2'), false);
+  assert.equal(fs.existsSync(path.join(project, 'lib', 'semver-lite.js')), false, 'restore-only semver helper must be gone');
 }
 
 // 2. DSH_HOME normalization matches DSH 0.3 resolveDshHome.

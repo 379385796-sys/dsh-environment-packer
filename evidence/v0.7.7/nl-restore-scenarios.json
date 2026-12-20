@@ -1,0 +1,143 @@
+{
+  "schema": 1,
+  "version": "0.7.7",
+  "scope": "independent Agent natural-language restore validation (the only official restore method)",
+  "at": "2026-12-20",
+  "environment": "isolated copy of official DSH 0.3.0-rc.4 desktop install at <sandbox-app-root>; isolated DSH_HOME/profile/ports; synthetic data only; formal DSH untouched",
+  "fixtures": {
+    "backupA_v077_same_version": {
+      "path": "<nl-test-root>/backups/A-DSH-Backup-v077",
+      "producedBy": "Packer v0.7.7 createFolderBackup on a synthetic DSH 0.3.0-rc.4 profile with v0.7.7 TGZ installed (host template web)",
+      "packerVersion": "0.7.7",
+      "sourceDshVersion": "0.3.0-rc.4",
+      "files": 104,
+      "bytes": 901904,
+      "verified": true,
+      "coverageComplete": true,
+      "gaps": [],
+      "checks": [
+        "Packer own assets/credentials.cjs captured",
+        "node_modules .js files with token/cookie/secret names captured",
+        "memory .md documents captured despite token/cookie words in filename",
+        "tokens.json usage data kept",
+        ".credentials.yaml excluded",
+        "fake API key absent from backup patch/state (redacted to empty)"
+      ],
+      "readonlyAfterTests": "104/104 checksums unchanged"
+    },
+    "backupB2_v076_cross_version": {
+      "path": "<nl-test-root>/backups/B2-DSH-Backup-v076",
+      "producedBy": "read-only v0.7.6 baseline createFolderBackup on a synthetic DSH 0.2.2-rc.5 profile (legacy format, no coverage.complete)",
+      "packerVersion": "0.7.6",
+      "sourceDshVersion": "0.2.2-rc.5",
+      "files": 25,
+      "verified": true,
+      "checks": [
+        "credential file excluded; fake key redacted",
+        "compatible plugin-good and incompatible plugin-old files captured",
+        "session session-v076 captured"
+      ],
+      "readonlyAfterTests": "25/25 checksums unchanged"
+    }
+  },
+  "scenarios": {
+    "A_same_version_full_restore": {
+      "backup": "backupA_v077_same_version",
+      "target": "<nl-test-root>/targetA/home, profile targetweb (fresh DSH 0.3.0-rc.4)",
+      "naturalLanguageInstructionSummary": "Read the backup folder and fully restore this DSH environment to the target, handling anything uncertain per the backup's recovery guide.",
+      "agent": "independent general-purpose Agent (general-purpose-1), did not participate in development",
+      "agentReported": {
+        "status": "completed",
+        "steps": [
+          "verified all 104 checksums; backup read-only",
+          "merged profile package.json/bundle order and materialized three plugin packages + cordis.patch.yml",
+          "restored memory, skills, AGENTS.md, sessions, storages/demo, workspace.json and local tgz",
+          "snapshotted target profile to targetA/.pre-restore-20261220-145500",
+          "disabled incompatible packer-old-plugin (engines.dsh <0.3.0) by removing it from bundles while keeping files/deps/config"
+        ],
+        "verification": "sandbox host PID 1436 port 4811: /plugins/dsh-environment-packer/defaults 200 version 0.7.7 dshVersion 0.3.0-rc.4; /plugins/packer-smoke 200 config.marker=source-smoke model=source-model; sessions and sessionReads ok for session-host1/session-skip2; no INCOMPATIBLE_OLD_PLUGIN_IMPORTED; stopped only PID 1436",
+        "issues": "none; API keys empty as expected; host created its own local .credentials.yaml"
+      },
+      "independentVerification": {
+        "source": "evidence/v0.7.7/nl-restore-verification.json#A",
+        "packerDefaults": { "status": 200, "version": "0.7.7", "dshVersion": "0.3.0-rc.4" },
+        "smokeRoute": 200,
+        "sessionsListedAndRead": ["session-host1", "session-skip2"],
+        "oldPluginImported": false,
+        "oldPluginFilesKept": true,
+        "packerOwnAssetsRestored": true,
+        "memoryDocsRestored": true,
+        "workspaceRegistry": "path+title+sessionIds for source workspace preserved",
+        "sourceFakeKeyHitsInTargetHome": 0
+      },
+      "verdict": "PASS"
+    },
+    "B_cross_version_from_v076_backup": {
+      "backup": "backupB2_v076_cross_version",
+      "target": "<nl-test-root>/targetB2/home, profile targetweb (fresh DSH 0.3.0-rc.4)",
+      "naturalLanguageInstructionSummary": "This is a v0.7.6 backup made on DSH 0.2.2-rc.5; restore user data, sessions, workspace registry, compatible plugin and config to a new DSH 0.3.0-rc.4 target; keep incompatible old plugin files/config but do not enable it; compatible plugin and sessions must actually work.",
+      "agent": "independent general-purpose Agent (general-purpose-2), did not participate in development",
+      "agentReported": {
+        "status": "completed",
+        "steps": [
+          "verified 25 backup entries",
+          "restored package.json, cordis.patch.yml, plugin-good/plugin-old node_modules, AGENTS.md, legacy memory, storages/legacy/state.json, workspace.json and session-v076 under the derived projectKey",
+          "snapshotted target to .pre-restore-20261220-225033",
+          "kept base+web-app bundles; enabled plugin-good as a patch row; kept plugin-old disabled with original config"
+        ],
+        "verification": "sandbox host PID 3648: /plugins/legacy-good 200, config.label=legacy-good, sessions includes session-v076, sessionReads ok; stderr empty; no INCOMPATIBLE_OLD_PLUGIN_IMPORTED; plugin-old files/config kept; apiKey empty",
+        "issues": "noted v0.7.6 backup's bundled docs/03 describe path-keyed workspaces while actual data uses WorkspaceId key; agent followed actual data (0.3 accepted). v0.7.7 docs/backup guides already document the 0.3 WorkspaceId shape; historical v0.7.6 backup docs are frozen as generated by that version."
+      },
+      "independentVerification": {
+        "source": "evidence/v0.7.7/nl-restore-verification.json#B",
+        "pluginRoute": 200,
+        "pluginConfigLabel": "legacy-good",
+        "sessionsListedAndRead": ["session-v076"],
+        "workspaceRegistry": "w-legacy path/title/sessionIds restored",
+        "oldPluginImported": false,
+        "oldPluginFilesKept": true,
+        "oldConfigKept": true,
+        "memoryAndLegacyStateRestored": true,
+        "sourceFakeKeyHitsInTargetHome": 0
+      },
+      "verdict": "PASS"
+    },
+    "C_selective_nonempty_target": {
+      "backup": "backupA_v077_same_version",
+      "target": "<nl-test-root>/targetC2/home, profile targetweb (pre-populated with target-only data, target credentials, target model config and target session)",
+      "naturalLanguageInstructionSummary": "Selective restore only: restore session-host1 (not session-skip2), writing presets/usage data/memory docs, compatible plugins; keep archive-incompatible plugin files/config but disabled; preserve target session-target-only, target memory, original AGENTS.md, .credentials.yaml and existing smoke config marker/model/apiKey; verify host.",
+      "fixtureNote": "First attempt (targetC) used an invalid nested .credentials.yaml fixture that DSH 0.3.0-rc.4's dsh-credentials-local refuses to parse (it requires version: 1 + refs mapping), blocking host boot independent of Packer; the Agent correctly preserved the file and worked around it only for verification. The fixture was corrected to a valid DSH 0.3 credentials document and scenario C was re-run cleanly as targetC2 with a fresh independent Agent. This was a test-fixture issue, not a Packer defect.",
+      "agent": "independent general-purpose Agent (general-purpose-1, C2 run), did not participate in development",
+      "agentReported": {
+        "status": "completed",
+        "steps": [
+          "verified 104 backup checksums and re-verified restored files",
+          "restored only session-host1 (session-skip2 absent)",
+          "restored storages/demo/{presets,tokens,state}.json, writing-notes.md, dsh-auth-cookie-guard-notes.md, three plugin directories and local packages",
+          "merged package.json dependencies and appended only dsh-environment-packer and packer-smoke-plugin bundles",
+          "merged cordis.patch.yml keeping target marker/model/apiKey and adding backup smokePreset",
+          "merged session-host1 into existing same-path workspace w-target-c while keeping title, timestamps and session-target-only",
+          "kept target AGENTS.md (backup copy saved under agent-work/conflicts), target memory and .credentials.yaml unchanged; preserved snapshot at home/.pre-restore-20261220",
+          "resolved first-boot workspace conflict (same path declared by two workspaces) by keeping only the target workspace with merged sessionIds"
+        ],
+        "verification": "sandbox host: /plugins/dsh-environment-packer/defaults 200 version 0.7.7 dshVersion 0.3.0-rc.4; /plugins/packer-smoke 200 marker=target-smoke-KEEP model=target-current-model-KEEP apiKey=sk-target-fake-KEEP-DO-NOT-CHANGE; sessions contain session-host1 + session-target-only, not session-skip2; both reads ok; no INCOMPATIBLE_OLD_PLUGIN_IMPORTED; target files preserved; no synthetic source fake key in target",
+        "issues": "none after fixture correction; unrequested demo-skill/workspace config were not restored as instructed"
+      },
+      "independentVerification": {
+        "source": "evidence/v0.7.7/nl-restore-verification.json#C",
+        "packerDefaults": { "status": 200, "version": "0.7.7", "dshVersion": "0.3.0-rc.4" },
+        "smokeRoute": 200,
+        "sessionsListedAndRead": ["session-host1", "session-target-only"],
+        "sessionSkip2Absent": true,
+        "targetConfigPreserved": "marker=target-smoke-KEEP, model=target-current-model-KEEP, apiKey=sk-target-fake-KEEP-DO-NOT-CHANGE",
+        "smokePresetMergedFromBackup": true,
+        "oldPluginImported": false,
+        "oldPluginFilesKept": true,
+        "targetMemoryAgentsCredentialPreserved": true,
+        "sourceFakeKeyHitsInTargetHome": 0
+      },
+      "verdict": "PASS"
+    }
+  },
+  "conclusion": "All three natural-language restore scenarios completed by independent Agents using only the backup folder, its recovery guides and natural-language instructions; no Packer restore CLI exists or was used. Independent host restarts confirmed restored Packer, compatible plugins, sessions and preserved target data."
+}

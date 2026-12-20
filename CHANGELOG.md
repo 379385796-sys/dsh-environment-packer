@@ -1,17 +1,17 @@
 # Changelog
 
-## 0.7.7 — 2026-12-20
+## 0.7.7 — 2026-12-20（同版本纠偏后重新发行）
 
-- **适配 DSH 0.3.0-rc.4**：`package.json` 增加 `engines.dsh: >=0.3.0-rc.4 <0.4.0-0`；`exports` 增加 `"./package.json"`，修复 0.3.0 客户端模块加载器无法识别 Packer 客户端行、设置页不出现的问题（真实宿主页面 boot 条目已实测出现）。`DSH_HOME` 解析按官方 `resolveDshHome` 处理空白/`~`；`sameOrigin` 改为比较 Origin 与请求 Host，兼容 `localhost` 别名；`webServer` 服务替换后重新注册路由；安装版本解析支持 Desktop、argv 内嵌 `app.asar` 与非 Desktop 运行时。
+- **产品边界纠偏**：撤销此前同版本候选未经授权新增的原生恢复 CLI、恢复引擎、数据合并/回滚执行体系（`lib/restore.js`、`bin/restore.mjs`、`lib/semver-lite.js`、恢复专用测试与文档/界面文案）。Packer 只负责备份；恢复通过自然语言交给目标环境中的 Agent 完成，是唯一正式恢复方式。永久规范写入 `AGENTS.md`、README/README.en 与恢复指南。旧错误候选的资产身份记录在 `evidence/v0.7.7/RELEASE-IDENTITY-initial.json`，历史记录保留不清理；旧 Release/Tag 已按同版本纠偏流程撤回并重建。
+- **适配 DSH 0.3.0-rc.4**：`engines.dsh: "0.3.0-rc.4"`（仅声明实际验证的精确版本）；`exports` 增加 `"./package.json"`，修复 0.3.0 客户端模块加载器无法识别 Packer 客户端行、设置页不出现的问题（真实宿主页面 boot 条目已实测出现）。`DSH_HOME` 解析按官方 `resolveDshHome` 处理空白/`~`；`sameOrigin` 仅信任绑定地址或同端口回环别名并校验 Origin/Host 一致（拒绝 DNS rebinding）；`webServer` 服务替换后重新注册路由；安装版本解析支持 Desktop、argv 内嵌 `app.asar` 与非 Desktop 运行时。
 - **修复真实灾难恢复暴露的凭据过滤误伤**：`assets/credentials.cjs` 仅在配置/数据区域按文件名识别凭据存储；`node_modules` 内程序文件（`assets/credentials.cjs`、`lib/webdav-secret.js`、`token.mjs`、cookies/token 相关模块）与 `.md` 记忆文档完整保留；真实凭据存储（`.credentials.*`、`.env*`、`auth.json`、私钥、`secrets.json` 等）即使位于 `node_modules` 下仍排除。JSON/YAML 密钥字段清空，支持带引号键与单行流式映射；可解析配置最高 64 MiB 内存脱敏，超过 64 MiB 先流式扫描——命中则排除并记 `large-config-with-secret`，未命中则原样保留并记 `large-config-not-redacted`；脱敏后的 YAML/JSON 重新解析校验，失败即中止。Packer 自身现在可被完整备份并恢复加载。
 - **修复 Mnemon 原生运行时缺失**：扫描优先收录 Profile 配置的 `cliPath` 指向的运行时（回退官方 npm 平台包），记录 `source: configured-cli-path`；缺失时写入带重装说明的 `MNEMON_RUNTIME_NOT_CAPTURED` 缺口，不再静默报告完整。
-- **新增覆盖完整性审计**：声明插件的 `main`/`module`/`exports`/图标/`dsh.bundle.patch` 入口文件缺失会产生关键缺口 `PLUGIN_RUNTIME_FILE_MISSING` 并令 `manifest.coverage.complete=false`（`coverage.audit` 汇总扫描/写入/凭据/跳过计数）；UI 对关键缺口显示明确警示。
-- **新增安全恢复引擎与 CLI（`lib/restore.js`、`bin/restore.mjs`、`lib/semver-lite.js`）**：默认只读预演；验证全部 checksums 后才写入；恢复前逐文件快照 + 事务日志（`ops.ndjson`），失败回滚、崩溃后下次运行自动回滚；回滚失败会保留 `rollback-failed` 状态并在失败解除前拒绝新的恢复写入（`RESTORE_RECOVERY_INCOMPLETE`），`--recover` 会重试直至完成；容量预检计入写入、快照与冲突副本的峰值字节；非空目标不覆盖不同内容文件，备份副本保存在 `.packer-restore/<run>/conflicts/` 并报告；`package.json`/`cordis.patch.yml`/`workspace.json` 结构化合并且目标优先，脱敏空密钥不覆盖目标已有密钥；SQLite/二进制不做文件级合并；不写入目标 junction 包目录；支持 `--workspace-map` 同步改写会话 header `cwd`、目录变更事件、projectKey 目录与 Profile 补丁中的映射路径；`data/inbox` 默认不恢复；目标 `.packer-restore` ACL 私有化；`--apply`/`--recover` 需要目标宿主可执行文件以做进程检查（或显式 `--force`），相对 `--backup` 可用；文本摘要显示警告、跳过项、未恢复根/工具与外部写入路径。`lib/semver-lite.js` 与 DSH 0.3 内置 semver 在 351 组范围/版本差分中一致（含 `includePrerelease`、部分版本、连字符、通配与空备选语义）。
-- **跨版本插件兼容**：按 DSH 0.3.0 规则评估 `engines.dsh` / DSH peer 范围；不兼容或缺失插件不加入 `dsh.profile.bundles`，文件、依赖与补丁条目分别保留在 `disabled-plugins.json` / `disabled-plugins.yml` 并给出升级要求；不修改第三方 engines、不绕过宿主检查。兼容读取 v0.7.6 在 0.2.2-rc.5 生成的历史备份。
+- **新增覆盖完整性审计**：声明插件的 `main`/`module`/`exports`/图标/`dsh.bundle.patch` 入口文件缺失会产生关键缺口 `PLUGIN_RUNTIME_FILE_MISSING` 并令 `manifest.coverage.complete=false`（`coverage.audit` 汇总扫描/写入/凭据/跳过计数）；UI 对关键缺口显示明确警示。`checksums.sha256` 全部通过只代表已收录字节完整，不代表应备份数据全部收录。
 - **修正 DSH 0.3 `workspace.json` 认知**：`index/workspaces.json` 记录 WorkspaceId 键、`pathMatchesKey`、`createdAt/updatedAt`；备份文档与恢复指南更新 `settings.yaml.imported` 与工作区登记结构。
-- **进程检测范围化**：同安装 exe 的进程仍保守阻塞；不同安装且不引用目标数据根、目标非默认 home 的无关 DSH 实例不再阻塞隔离备份/恢复（保留对正式 DSH 运行中测试的安全隔离）。
-- **测试**：新增 `v077-compat-test`、`v077-backup-integrity-test`（含 >64 MiB 配置、带引号/流式 YAML）、`v077-release-consistency-test`（TGZ 与工作树逐文件哈希自检）、`restore-test`（13 场景：同版本、历史跨版本、非空目标冲突、路径映射、损坏备份、注入失败回滚、崩溃恢复、冲突副本、独占占用/类型冲突、磁盘空间预检、重解析点/路径越界、目标链接包保护、回滚失败阻断与重试）、`restore-host-test`（隔离 DSH 0.3.0-rc.4 安装 TGZ → 备份 → CLI 恢复 → 宿主重启 → Packer 路由/客户端 boot/烟雾插件/会话 `listSessions`/`readSession`/旧插件未加载/进程检测）；扩展 `credentials-test`。
-- **文档与界面**：README/README.en、兼容性、恢复指南、备份格式、构建测试、升级回退、清理、来源说明更新到 v0.7.7；设置页版本与帮助补充安全恢复 CLI，保持 v0.7.6 冻结布局不新增恢复按钮。
+- **进程检测范围化**：同安装 exe 的进程仍保守阻塞；不同安装且不引用目标数据根、目标非默认 home 的无关 DSH 实例不再阻塞隔离备份。
+- **恢复指南完善（仅文档）**：`docs/AGENT-RECOVERY.md` 与备份内 `docs/01-restore.md`–`05-limits.md` 指导恢复 Agent 校验完整性与覆盖缺口、识别源/目标版本差异、保护目标现有数据、处理同名文件与结构化数据冲突（SQLite/二进制不做文件级合并）、保留目标凭据/模型配置、处理不兼容插件与缺失运行时、恢复前保护与恢复后实际验证。Packer 不实现这些执行功能。
+- **测试**：新增 `v077-compat-test`、`v077-backup-integrity-test`（含 >64 MiB 配置、带引号/流式 YAML）、`v077-scope-test`（产品边界与无恢复 CLI 残留）、`v077-release-consistency-test`（TGZ 与工作树逐文件哈希自检）；扩展 `credentials-test`。真实恢复验收改由独立 Agent 在隔离 Sandbox 中按自然语言指令完成（同版本、v0.7.6 历史备份跨版本、选择性恢复与保留非空目标），证据在 `evidence/v0.7.7/`。
+- **文档与界面**：README/README.en、兼容性、恢复指南、备份格式、构建测试、升级回退、清理、来源说明、界面说明与发行说明更新到纠偏后的 v0.7.7；设置页版本与帮助更新为自然语言恢复说明，保持 v0.7.6 冻结布局，不新增恢复按钮或命令。
 
 ## 0.7.6 — 2026-12-08
 

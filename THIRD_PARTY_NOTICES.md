@@ -1,6 +1,6 @@
 # Third-party notices and scope of grant
 
-The root MIT grant covers the maintainer-controlled copyrightable contributions in this repository. It is not a representation of exclusive authorship of every line, does not create rights in third-party material, and does not replace the notices below. See [source provenance](docs/PROVENANCE.md) for historical limits. Only js-yaml is bundled; v0.7.6 removed the unused semver copy, and v0.7.7 adds only maintainer-written code (its `lib/semver-lite.js` range subset is original, not copied from node-semver).
+The root MIT grant covers the maintainer-controlled copyrightable contributions in this repository. It is not a representation of exclusive authorship of every line, does not create rights in third-party material, and does not replace the notices below. See [source provenance](docs/PROVENANCE.md) for historical limits. Only js-yaml is bundled; v0.7.6 removed the unused semver copy, and v0.7.7 adds only maintainer-written backup-side code.
 
 ## js-yaml 4.3.2
 

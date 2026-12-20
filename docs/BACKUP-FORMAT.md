@@ -1,6 +1,6 @@
 # 备份格式（v0.7.7）
 
-v0.7.7 的环境备份是一个独立文件夹，不是归档文件，格式与 v0.7.6 相同（`dsh-environment-backup/1`）。目标 Agent 读它，人也可以直接看；已安装 v0.7.7 时也可用恢复 CLI 安全合并回目标环境。
+v0.7.7 的环境备份是一个独立文件夹，不是归档文件，格式与 v0.7.6 相同（`dsh-environment-backup/1`）。目标 Agent 读它，人也可以直接看。**Packer 只生成备份；恢复由目标环境中的 Agent 按用户的自然语言指令读取本文件夹与恢复指南后执行，Packer 不提供恢复程序或恢复命令。**
 
 ## 目录结构
 
@@ -73,17 +73,9 @@ Get-Content checksums.sha256 | ForEach-Object {
 
 仍受真实条件约束：磁盘剩余空间、文件系统限制、路径长度、权限、占用、重解析点。目标物理路径超过 240 字符时明确失败（`TARGET_PATH_TOO_LONG`）。
 
-## 恢复 CLI 生成的运行目录
+## 恢复侧约定（由恢复 Agent 遵守，不属于 Packer 功能）
 
-安全恢复不会修改备份文件夹。运行时在目标创建 `<DSH_HOME>/.packer-restore/<时间>-<随机>/`：
-
-- `restore-journal.json` + `ops.ndjson`：事务状态与逐项变更日志；
-- `snapshot/`：被覆盖/合并文件的恢复前快照；
-- `conflicts/<备份相对路径>`：与目标冲突时保留的备份副本（目标原件仍在原处）；
-- `disabled-plugins.json` / `disabled-plugins.yml`：因不兼容当前 DSH 版本而未启用的插件与补丁条目；
-- `restore-report.json`（或失败时的 `restore-failed.json`/`rollback-report.json`）。
-
-完整写入后逐文件重算 SHA-256；本引擎合并/改写的 `package.json`、`cordis.patch.yml`、`workspace.json` 必须能严格解析，否则中止并回滚。从备份原样复制且哈希一致的第三方 JSON/YAML/会话若源文件自身无法严格解析，只记录 warning，不改写字节。失败或中断由下次运行自动回滚。
+Packer 不会写目标环境，也不会在目标创建恢复目录。恢复 Agent 在用户授权下执行时，应自行在目标侧做恢复前保护与记录（例如把将被覆盖的文件复制到 `<目标>/.pre-restore-<时间>/`、把冲突的备份副本另存、把因不兼容而暂不启用的插件清单写进恢复报告），并遵守 `docs/AGENT-RECOVERY.md` 中的规则：不静默覆盖目标不同内容、不合并 SQLite/二进制、不覆盖目标已有凭据、不修改第三方插件 `engines`。这些是面向 Agent 的指导，不是 Packer 的实现。
 
 ## 写入与提交
 

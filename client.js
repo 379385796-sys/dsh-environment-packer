@@ -340,7 +340,7 @@ window.__ModuleLoader__.load({
           h('p',null,'工作区工程文件需要另外准备。'),
           h('p',null,'API Key 需要在目标环境重新配置。'),
           h('p',null,'v0.7.7 不兼容旧版 ZIP 环境备份。'),
-          h('p',null,'安全恢复：退出 DSH 后使用 node bin/restore.mjs --backup <备份文件夹> --home <DSH_HOME> --app-root <DSH 安装目录>；默认只读预演，确认后加 --apply。'),
+          h('p',null,'恢复只通过自然语言交给目标 DSH 中的 Agent：提供备份文件夹路径并说明需求，由 Agent 读取备份与恢复指南后执行；Packer 不提供恢复命令。'),
           h('p',null,'请妥善保存完整备份文件夹，其中可能包含私人会话与插件数据。')),
         h('section',{className:'ep-card'},h('details',null,h('summary',null,'备份范围与限制'),
           h('div',null,'完整备份覆盖当前 Profile、DSH_HOME 用户数据、已识别的工作区指令与 skills、插件文件与本地安装包。',

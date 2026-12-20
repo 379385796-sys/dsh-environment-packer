@@ -1,0 +1,246 @@
+{
+  "A": {
+    "work": {
+      "packerAsset": true,
+      "packerIndex": true,
+      "oldPluginIndexKept": true,
+      "smokePluginKept": true,
+      "memoryDocs": true,
+      "tokensData": true,
+      "presetsData": true,
+      "stateData": true,
+      "credentialFileNotRestored": false
+    },
+    "pkgBundles": [
+      "@deepseek-ai/dsh-base",
+      "@deepseek-ai/dsh-web-app",
+      "dsh-environment-packer",
+      "packer-smoke-plugin"
+    ],
+    "pkgDeps": [
+      "dsh-environment-packer",
+      "packer-smoke-plugin",
+      "packer-old-plugin"
+    ],
+    "smokeConfig": {
+      "marker": "source-smoke",
+      "model": "source-model",
+      "apiKey": "",
+      "smokePreset": {
+        "writingStyle": "concise",
+        "tone": "neutral"
+      }
+    },
+    "sessionsOnDisk": [
+      "session-host1",
+      "session-skip2"
+    ],
+    "workspacePaths": [
+      {
+        "path": "<nl-test-root>\\workspace-A",
+        "title": "Source Workspace A",
+        "sessionIds": [
+          "session-host1",
+          "session-skip2"
+        ]
+      }
+    ],
+    "defaults": {
+      "status": 200,
+      "ok": true,
+      "version": "0.7.7",
+      "dshVersion": "0.3.0-rc.4"
+    },
+    "smokeRoute": 200,
+    "smoke": {
+      "ok": true,
+      "plugin": "packer-smoke-plugin",
+      "config": {
+        "marker": "source-smoke",
+        "model": "source-model",
+        "apiKey": "",
+        "smokePreset": {
+          "writingStyle": "concise",
+          "tone": "neutral"
+        }
+      },
+      "sessions": [
+        {
+          "id": "session-skip2",
+          "cwd": "<nl-test-root>\\workspace-A"
+        },
+        {
+          "id": "session-host1",
+          "cwd": "<nl-test-root>\\workspace-A"
+        }
+      ],
+      "sessionReads": [
+        {
+          "id": "session-skip2",
+          "ok": true,
+          "events": 0,
+          "cwd": "<nl-test-root>\\workspace-A"
+        },
+        {
+          "id": "session-host1",
+          "ok": true,
+          "events": 0,
+          "cwd": "<nl-test-root>\\workspace-A"
+        }
+      ]
+    },
+    "oldPluginImported": false,
+    "hostLogTail": "dsh web: http://127.0.0.1:5947/?token=<ephemeral>\n\n"
+  },
+  "B": {
+    "work": {
+      "pluginGoodFiles": true,
+      "pluginOldFilesKept": true,
+      "memoryDoc": true,
+      "legacyState": true,
+      "credentialFileNotRestored": false,
+      "oldConfigKept": true
+    },
+    "pkgBundles": [
+      "@deepseek-ai/dsh-base",
+      "@deepseek-ai/dsh-web-app"
+    ],
+    "goodConfig": {
+      "label": "legacy-good",
+      "apiKey": ""
+    },
+    "oldEntryPresent": true,
+    "oldConfig": {
+      "keep": "legacy-old-config"
+    },
+    "sessionsOnDisk": [
+      "session-v076"
+    ],
+    "workspace": {
+      "w-legacy": {
+        "path": "<nl-test-root>\\workspace-B",
+        "title": "Legacy Workspace",
+        "sessionIds": [
+          "session-v076"
+        ],
+        "createdAt": "2025-12-01T00:00:00.000Z",
+        "updatedAt": "2025-12-01T00:00:00.000Z"
+      }
+    },
+    "route": 200,
+    "body": {
+      "ok": true,
+      "plugin": "plugin-good",
+      "config": {
+        "label": "legacy-good",
+        "apiKey": ""
+      },
+      "sessions": [
+        {
+          "id": "session-v076",
+          "cwd": "<nl-test-root>\\workspace-B"
+        }
+      ],
+      "sessionReads": [
+        {
+          "id": "session-v076",
+          "ok": true,
+          "events": 0,
+          "cwd": "<nl-test-root>\\workspace-B"
+        }
+      ]
+    },
+    "oldPluginImported": false,
+    "hostLogTail": "dsh web: http://127.0.0.1:2489/?token=<ephemeral>\n\n"
+  },
+  "C": {
+    "work": {
+      "packerRestored": true,
+      "oldPluginFilesKept": true,
+      "memoryDocs": true,
+      "targetMemoryKept": true,
+      "targetAgentsKept": true,
+      "targetCredentialKept": true,
+      "presetsData": true,
+      "tokensData": true,
+      "stateData": true,
+      "stateHasNoFakeSourceKey": true
+    },
+    "pkgBundles": [
+      "@deepseek-ai/dsh-base",
+      "@deepseek-ai/dsh-web-app",
+      "dsh-environment-packer",
+      "packer-smoke-plugin"
+    ],
+    "smokeConfig": {
+      "marker": "target-smoke-KEEP",
+      "model": "target-current-model-KEEP",
+      "apiKey": "sk-target-fake-KEEP-DO-NOT-CHANGE",
+      "smokePreset": {
+        "writingStyle": "concise",
+        "tone": "neutral"
+      }
+    },
+    "sessionsOnDisk": [
+      "session-host1",
+      "session-target-only"
+    ],
+    "workspacePaths": [
+      {
+        "id": null,
+        "path": "<nl-test-root>\\workspace-A",
+        "title": "Target Workspace C",
+        "sessionIds": [
+          "session-target-only",
+          "session-host1"
+        ]
+      }
+    ],
+    "defaults": {
+      "status": 200,
+      "ok": true,
+      "version": "0.7.7",
+      "dshVersion": "0.3.0-rc.4"
+    },
+    "smokeRoute": 200,
+    "smoke": {
+      "ok": true,
+      "plugin": "packer-smoke-plugin",
+      "config": {
+        "marker": "target-smoke-KEEP",
+        "model": "target-current-model-KEEP",
+        "apiKey": "sk-target-fake-KEEP-DO-NOT-CHANGE",
+        "smokePreset": {
+          "writingStyle": "concise",
+          "tone": "neutral"
+        }
+      },
+      "sessions": [
+        {
+          "id": "session-target-only",
+          "cwd": "<nl-test-root>\\workspace-A"
+        },
+        {
+          "id": "session-host1",
+          "cwd": "<nl-test-root>\\workspace-A"
+        }
+      ],
+      "sessionReads": [
+        {
+          "id": "session-target-only",
+          "ok": true,
+          "events": 0,
+          "cwd": "<nl-test-root>\\workspace-A"
+        },
+        {
+          "id": "session-host1",
+          "ok": true,
+          "events": 0,
+          "cwd": "<nl-test-root>\\workspace-A"
+        }
+      ]
+    },
+    "oldPluginImported": false,
+    "hostLogTail": "dsh web: http://127.0.0.1:2493/?token=<ephemeral>\n\n"
+  }
+}

@@ -10,13 +10,13 @@
 node bin/build-tgz.mjs      # 或使用 lib/tgz.js#packToTgz
 ```
 
-产物 `dsh-environment-packer-0.7.7.tgz`，含 `package.json#files` 白名单内的文件（含 `bin/restore.mjs`、`lib/restore.js`、`lib/semver-lite.js`）。检查 TGZ 内容而不是只检查源码目录：
+产物 `dsh-environment-packer-0.7.7.tgz`，含 `package.json#files` 白名单内的文件（备份写入、凭据过滤、冷备份助手与宿主兼容修复；**不含任何恢复 CLI 或恢复引擎**）。检查 TGZ 内容而不是只检查源码目录：
 
 ```powershell
 tar -tzf dsh-environment-packer-0.7.7.tgz | Sort-Object
 ```
 
-必须**不含**：`bin/*.exe`、恢复器脚本、Sandbox 数据、测试备份、真实密钥、私人日志。
+必须**不含**：`bin/*.exe`、恢复器或恢复 CLI 脚本、Sandbox 数据、测试备份、真实密钥、私人日志。
 
 ## 测试
 
@@ -47,20 +47,18 @@ node test\v074-ps1-encoding.cjs      # 所有 .ps1 必须是 UTF-8 BOM
 node test\v075-regression-manifest.mjs  # 清单自检
 node test\v077-compat-test.mjs       # 0.3.0 兼容：exports/DSH_HOME/sameOrigin/webServer/版本解析
 node test\v077-backup-integrity-test.mjs # 凭据误伤、Mnemon 运行时、插件入口缺口、覆盖完整性
-node test\restore-test.mjs           # 恢复：同版本/历史备份、合并、冲突、映射、回滚、崩溃恢复、占用
+node test\v077-scope-test.mjs        # 产品边界：只负责备份、无恢复 CLI/引擎残留
+node test\v077-release-consistency-test.mjs # TGZ 与工作树一致、字段与 SHA256SUMS
 ```
 
-### 真实沙箱宿主链路（v0.7.7）
+### 真实沙箱宿主与自然语言恢复验证（v0.7.7）
 
-需要一份**独立复制的** DSH 0.3.0-rc.4 安装目录（绝不能用正式安装目录，也不要读取正式 `DSH_HOME`）和构建好的 TGZ：
+自然语言恢复是唯一正式恢复方式，测试分两步：
 
-```powershell
-$env:DSH_PACKER_TEST_APP_ROOT='<isolated copy of DSH 0.3.0-rc.4 install root>'
-$env:DSH_PACKER_TEST_TGZ='<repo>\dist\dsh-environment-packer-0.7.7.tgz'
-node test\restore-host-test.mjs
-```
+1. **备份链路**（隔离宿主）：在一份**独立复制的** DSH 0.3.0-rc.4 安装目录中初始化隔离 Profile、安装 TGZ、生成合成环境并用 Packer 自身的文件夹写入器生成备份；也可用只读的 v0.7.6 基线写出合成历史备份。绝不能用正式安装目录，也不要读取正式 `DSH_HOME`。
+2. **恢复链路**（独立恢复 Agent）：只把备份文件夹路径、隔离目标 `DSH_HOME` 与自然语言恢复需求交给一个未参与开发的独立 Agent；由它读取备份与恢复指南、校验 `checksums.sha256`、判断版本差异与冲突并完成恢复。之后重新启动沙箱宿主验证 Packer 路由与客户端 boot 条目、兼容插件路由、会话列表与实际读取、不兼容插件未被加载、目标已有数据与凭据保留。
 
-测试在独立 `DSH_HOME`/Profile/端口下安装 TGZ、备份合成环境、用 `bin/restore.mjs` 恢复到非空目标、启动沙箱宿主并验证恢复的 Packer 路由、客户端 boot 条目、烟雾插件、会话 `listSessions`/`readSession`、旧不兼容插件未被导入、进程检测不把无关正式 DSH 当作写入者。缺少上述环境变量时该测试打印 `SKIP` 并以 0 退出。
+恢复 Agent 可以为本次测试使用普通文件操作或临时脚本，但这些脚本只属于测试证据（`evidence/v0.7.7/`），不作为 Packer 产品功能发行。
 
 ### 助手 UI（WPF）
 
@@ -102,7 +100,7 @@ node test\run-regressions.mjs
 - 文件夹输出与容量跨越通过。
 - 已识别 API Key 排除通过。
 - Session 跨工作区路径场景通过。
-- 新 DSH 在无恢复器情况下能理解并使用备份。
+- 新 DSH 中的独立 Agent 只凭备份文件夹与自然语言指令即可完成同版本、跨版本与选择性恢复，且不依赖任何 Packer 恢复命令。
 - UI 与冻结设计一致。
 - TGZ 安装、版本、页面与助手正常。
 - 无未解决的阻断性问题。

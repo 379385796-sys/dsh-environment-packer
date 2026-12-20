@@ -1,51 +1,62 @@
-# DSH Environment Packer v0.7.7 · 事故分析、修复与验收对应表
+# v0.7.7 纠偏后评估（备份缺陷 → 根因 → 修复 → 测试 → 验收）
 
-日期：2026-12-20 · 基线：GitHub `379385796-sys/dsh-environment-packer` `v0.7.6`（`0133770`）
+日期：2026-12-20（同版本纠偏后）
+范围：仅备份侧修复与 DSH 0.3.0-rc.4 兼容；恢复执行功能已全部撤销，恢复由独立 Agent 按自然语言完成。
 
-## 1. 真实恢复报告逐项闭环
+## 1. 真实灾难恢复报告中的问题归类
 
-| # | 真实事故现象 / 风险 | 根因（已确认） | v0.7.7 修复 | 回归测试 / 验收 | 结果 |
-| --- | --- | --- | --- | --- | --- |
-| 1 | `dshmarket/lib/webdav-secret.js`、`dsh-environment-packer/assets/credentials.cjs`、`markdown-it/lib/token.mjs`、chromium-bidi/puppeteer-core/mysql2/dsh-cost-meter 程序文件被排除 | `assets/credentials.cjs:isCredentialFile` 对任意路径的文件名做关键词匹配，未区分 `node_modules` 程序代码与凭据存储 | `isCredentialFile` 对 `node_modules` 路径、代码/文档/媒体扩展名直接放行；关键词只用于配置/数据扩展名；真实凭据存储仍排除 | `test/credentials-test.mjs`（程序文件/文档保留 + 真实凭据存储排除）；`test/v077-backup-integrity-test.mjs` 断言这些文件均进入备份 | 通过 |
-| 2 | 正常 Mnemon 记忆文档 `dsh-auth-cookie-guard-…md` 被排除 | 同上，`.md` 文档名含 `cookie` 命中关键词 | `.md`/`.markdown` 等文档扩展名永不按文件名关键词排除；字段级脱敏仍作用于 JSON/YAML | `test/v077-backup-integrity-test.mjs` 断言该文档进入备份且 `token` 字段被清空 | 通过 |
-| 3 | Packer 自身因缺少 `assets/credentials.cjs` 无法加载 | 同 #1；且旧备份只校验“已写入文件字节”，无法发现应收录的运行时文件缺失 | 凭据过滤修复 + 插件运行时覆盖审计：检查声明插件的 `package.json`/入口/`exports`/`dsh.bundle.patch`，缺失记 `PLUGIN_RUNTIME_FILE_MISSING` 关键缺口并令 `coverage.complete=false` | `test/v077-backup-integrity-test.mjs`（Packer 资产保留、损坏入口缺口）；`test/restore-host-test.mjs` 真实宿主安装/备份/恢复 Packer 0.7.7 并通过 `defaults` 与客户端 boot 条目验证 | 通过 |
-| 4 | 22 个插件依赖物化但部分运行时文件缺失 | 凭据误排除 + 缺少入口完整性检查 | 同 #1/#3；备份 `coverage.audit` 记录捕获/排除/跳过/插件数；恢复保留不兼容插件文件并在报告列出 | 同 #3；宿主测试旧插件文件保留但未启用 | 通过 |
-| 5 | 5 个配置字段清空，但需要确认脱敏不破坏结构、不覆盖目标有效值 | 行式 YAML 脱敏未验证解析结果；恢复无合并逻辑 | 脱敏后 YAML/JSON 重新解析校验，失败即中止（`CREDENTIAL_REDACTION_INVALID`）；恢复时目标优先，备份空密钥字段不覆盖目标已有密钥 | `test/folder-backup-test.mjs`、`test/credentials-test.mjs`、`test/restore-test.mjs`（`apiKey: target-real-key` 保留） | 通过 |
-| 6 | 备份未收录 Mnemon 原生运行时（`data/packages/native-mnemon/mnemon.exe`） | 扫描只查 `%APPDATA%/npm` 全局安装，忽略 Profile 配置的 `cliPath`（实际外部数据根运行时） | 优先收录配置 `cliPath` 指向的 `mnemon.exe`（`source: configured-cli-path`），回退官方 npm 平台包；找不到时输出带重装说明的 `MNEMON_RUNTIME_NOT_CAPTURED` 与 `MNEMON_RUNTIME_SOURCE_MISSING` | `test/v077-backup-integrity-test.mjs`：有配置时收录并校验工具索引；无配置/路径缺失时明确缺口 | 通过 |
-| 7 | 9 个旧插件在 0.3.0-rc.4 被拒绝或导入失败，用户手动停用 | 跨宿主大版本，旧插件 `engines.dsh`/DSH peer 不满足；另有第三方 API 移除（`dsh-better-sidebar` 引用 `@deepseek-ai/dsh-session/surface`） | 恢复按官方 0.3.0 规则预检 `engines.dsh`/DSH peer；不兼容插件不加入 `dsh.profile.bundles`，文件/依赖/补丁条目保留在 `disabled-plugins.*`，报告升级要求；不修改第三方 engines、不创建豁免 | `test/restore-test.mjs`（engines 旧范围与 peer 旧范围插件被禁用且文件/配置保留）；`test/restore-host-test.mjs`（旧插件含会抛错的 `index.js`，宿主启动未导入、`dump-config` 不含该行） | 通过 |
-| 8 | 第三方插件自身 API 不兼容（`dsh-better-sidebar` 引用已移除导出） | 第三方插件缺陷，不在 Packer 范围内 | 不修复、不绕过宿主检查；文档明确边界；恢复不会因这类插件阻断整个环境（由宿主跳过/报错） | 文档 `docs/COMPATIBILITY.md`；宿主测试验证不兼容插件不阻断启动 | 边界确认 |
-| 9 | 非空目标环境的数据合并安全性未证明；SQLite 等结构化数据 | v0.7.6 只有手工 Agent 恢复流程，无受控合并实现 | 新恢复引擎：缺失复制、相同跳过、不同文件保留目标原件 + 备份副本到 `conflicts/`；`.db/.sqlite` 等不做文件级合并；`workspace.json`/`package.json`/`cordis.patch.yml` 结构化合并（目标优先） | `test/restore-test.mjs` 场景 3/8：目标独有文件、SQLite 冲突、插件包版本冲突、同名文件冲突副本、目标密钥保留、工作区/归档并集 | 通过 |
-| 10 | 会话、工作区、归档登记正确恢复；工作区路径变化 | `workspace.json` 在 DSH 0.3 以 WorkspaceId 为键（记录内 `path`）；v0.7.6 索引与旧文档误把键当路径 | 索引/文档适配 WorkspaceId；恢复按 ID/路径合并 `workspace` 行、`sessionIds`、`workspaceIds`、`archivedSessionIds`、`pinnedSessionIds`、`defaultWorkspaceId`；`--workspace-map` 同步改写会话 header `cwd`、`working-directory/change`、projectKey 目录以及 Profile 补丁中的映射路径 | `test/session-index-test.mjs`；`test/restore-test.mjs` 场景 3/4（目标/备份工作区合并、归档并集、路径映射会话重写、旧正文路径不改写）；`test/restore-host-test.mjs` 宿主 `listSessions`/`readSession` 实际列出并打开恢复会话 | 通过 |
-| 11 | 模型配置、自定义预设按恢复策略处理 | 旧流程无统一策略 | `package.json`/`cordis.patch.yml` 目标值优先、备份独有字段补齐；目标已有模型/预设配置不被覆盖；空密钥不覆盖目标密钥；冲突逐项报告 | `test/restore-test.mjs` 场景 3（`model: target-model`、`apiKey: target-real-key` 保留，`apiBase` 补齐） | 通过 |
-| 12 | 恢复失败/中断进一步破坏目标；恢复前保护/回滚 | 旧流程依赖一次性脚本，无事务日志与通用回滚 | 写入前逐文件快照到 `snapshot/`；写前追加 `ops.ndjson`；失败逆序恢复快照、删除新建文件/空目录并清理临时文件；崩溃后下次运行或 `--recover` 自动回滚；独占占用/类型冲突安全失败 | `test/restore-test.mjs` 场景 6（注入失败后目标字节一致）、7（进程强杀后自动回滚再恢复）、9（独占锁 `TARGET_FILE_LOCKED`、目录类型冲突）、10（磁盘空间不足预检 `TARGET_VOLUME_FULL`）、11（重解析点 `REPARSE_REFUSED`、目标位于备份内、恶意备份路径）、12（不写入目标 junction 包目录）、13（回滚失败阻断新恢复、`--recover` 失败非 0、修复后重试成功）；文档 `docs/BACKUP-FORMAT.md` | 通过 |
-| 13 | 备份文件损坏/缺失 | 校验覆盖与恢复入口未衔接 | 恢复前重新校验全部 checksums、缺失/多余文件与清单计数；任何不一致在触碰目标前失败 | `test/restore-test.mjs` 场景 5（篡改/删除均拒绝，目标不变） | 通过 |
-| 14 | Packer 自动恢复链路未验证；目标已有自动化风险 | v0.7.6 没有恢复程序 | 新增 `bin/restore.mjs`（默认只读预演、`--apply` 写入、`--json`、`--recover`、`--workspace-map`、`--include-inbox`），目标静默检查（`TARGET_DSH_RUNNING`）；报告 `restore-report.json`；文档与设置页帮助说明 | `test/restore-host-test.mjs`：安装 TGZ → 备份 → 预演 → `--apply` → 真实沙箱宿主启动 → 路由/客户端/插件/会话验证；`bin/restore.mjs` 用法与退出码 | 通过 |
-| 15 | 正式 DSH 环境误操作风险 | 进程检测把所有 `DeepSeek Harness.exe` 当写入者，隔离测试与正式 DSH 冲突 | 进程检测按目标安装 exe/引用目标根/默认 home 判定；同安装仍保守阻塞；不同安装且无关的正式 DSH 不阻塞；测试全程使用复制的 0.3.0-rc.4 安装、独立 `DSH_HOME`/Profile/端口/用户目录 | `test/restore-host-test.mjs` 在正式 DSH 运行期间执行，并断言无关 DSH PID 不在 `writers`；开发过程未向正式 `DSH_HOME` 写入或停止正式进程 | 通过 |
-| 16 | 客户端设置页在 0.3.0 不出现（开发中确认的兼容缺陷） | `exports` 缺 `./package.json`，0.3.0 `dsh-client-modules` 无法定位包清单 | 增加 `"./package.json": "./package.json"` | `test/v077-compat-test.mjs`（Node 解析）；`test/restore-host-test.mjs`（真实宿主页面 boot 条目包含 `dsh-environment-packer` 且客户端 JS 资源 200） | 通过 |
-| 17 | `DSH_HOME` 空白/`~`、`sameOrigin` 别名、`webServer` 替换、非 Desktop 版本读取 | 旧实现与 0.3.0 官方语义不一致 | 按官方语义修复；见 `CHANGELOG 0.7.7` / `docs/RELEASE-0.7.7.md` | `test/v077-compat-test.mjs` 5 组断言；宿主测试 `defaults.dshVersion=0.3.0-rc.4` | 通过 |
+| # | 事故现象 | 归类 | 根因 | v0.7.7 修复 | 验证 | 结果 |
+|---|---|---|---|---|---|---|
+| 1 | `dshmarket/lib/webdav-secret.js`、`dsh-environment-packer/assets/credentials.cjs`、`markdown-it/lib/token.mjs`、chromium-bidi / puppeteer-core / mysql2 / dsh-cost-meter 部分程序文件被排除 | Packer 缺陷 | 凭据过滤对任意路径的文件名关键词做整文件排除（`CREDENTIAL_PATTERN`） | `assets/credentials.cjs` 仅在配置/数据扩展名区域按文件名识别凭据存储；`node_modules` 程序文件、代码/文档/媒体/二进制扩展名及未知扩展名数据不因关键词误删；真实凭据存储（`.credentials.*`、`.env*`、`auth.json`、私钥、`secrets.json` 等）即使位于 `node_modules` 下仍排除 | `test/credentials-test.mjs`、`test/v077-backup-integrity-test.mjs`（含上述真实文件路径与合成凭据正/反向断言） | 通过 |
+| 2 | Packer 自身因缺少 `assets/credentials.cjs` 无法加载 | Packer 缺陷（#1 的后果） | 同上 | 同上；`test/v077-backup-integrity-test.mjs` 以 Packer 安装树为夹具断言其 `assets/credentials.cjs`、`client.js`、`index.js`、`icon.svg`、`locale/*.json` 全部收录 | 备份夹具 / 真实沙箱宿主 | 通过 |
+| 3 | 正常 Mnemon 记忆 `.md` 文档被排除 | Packer 缺陷 | 文件名含 `token`/`cookie` 等关键词即整文件排除，未区分文档与凭据 | `.md` 等文档扩展名不按关键词排除；仅精确凭据文件名与配置扩展名规则命中 | `test/credentials-test.mjs`、`test/v077-backup-integrity-test.mjs` | 通过 |
+| 4 | Mnemon 原生运行时未收录 | Packer 缺陷（覆盖遗漏） | 只查 `%APPDATA%/npm/node_modules/@mnemon-dev/mnemon` 全局目录，忽略 Profile 配置的 `cliPath` 与其他真实安装位置 | 扫描优先从 `layout.mnemonCliPaths`（Profile `cordis.patch.yml` 配置）收录并计算 SHA-256、校验来源；回退官方 npm 平台包；缺失写 `MNEMON_RUNTIME_NOT_CAPTURED`（附重装说明） | `test/v077-backup-integrity-test.mjs`（cliPath 路径与缺失缺口）；自然语言恢复夹具 Backup A 检查 | 通过 |
+| 5 | 25,670 条 SHA-256 全通过但备份覆盖有缺口 | 机制缺陷（验收语义） | SHA-256 只覆盖已写入文件；v0.7.6 无插件运行时入口审计，`coverage` 无完整结论 | `assets/backup-scan.cjs` 增加插件运行时审计（`package.json`、`main`/`module`/`icon`/`dsh.bundle.patch`/`exports` 目标含通配）；缺失产生关键缺口 `PLUGIN_RUNTIME_FILE_MISSING` 并令 `manifest.coverage.complete=false`；`meta/coverage.json` 同步 `complete`/`audit`；UI 对关键缺口警示 | `test/v077-backup-integrity-test.mjs`、`test/folder-backup-test.mjs`、`test/v077-scope-test.mjs` | 通过 |
+| 6 | 凭据脱敏可能破坏配置结构 / 回写空密钥 | 风险（需验证） | JSON/YAML 行式脱敏后不再解析校验；合并目标配置时可能用空值覆盖有效值 | 脱敏后重新解析 JSON/YAML，失败即中止（`CREDENTIAL_REDACTION_INVALID`）；脱敏覆盖带引号键、单行流式映射、≤64 MiB 配置；>64 MiB 先流式扫描：命中则排除，未命中记 opaque；全部记录在 `meta/coverage.json`。目标已有凭据保留由恢复 Agent 按指南执行 | `test/credentials-test.mjs`、`test/v077-backup-integrity-test.mjs`；自然语言恢复场景 C（保留目标 apiKey/.credentials.yaml） | 通过 |
+| 7 | 旧 v0.7.6 备份跨版本恢复到 DSH 0.3.0-rc.4 | 产品能力（原有设计） | v0.7.6 备份格式未变；缺新字段需容错；DSH 0.3 设置迁移到 `cordis.patch.yml`、`workspace.json` 以 WorkspaceId 为键 | 备份索引/文档适配 0.3 数据模型；v0.7.7 读取旧备份按旧格式容错；恢复指南说明版本差异与插件兼容判断。恢复执行由 Agent 完成 | 自然语言恢复场景 B（真实 v0.7.6 基线写出合成历史备份，独立 Agent 恢复到 0.3.0-rc.4） | 见第 4 节 |
+| 8 | 跨宿主版本不兼容插件需要人工处理 | 第三方兼容 / 产品边界 | 旧插件 `engines.dsh` 不接受 0.3；个别运行时 API 被移除 | Packer 只提供 `index/plugins.json` 与版本事实；恢复指南要求 Agent 保留文件与配置但不启用、不修改第三方 `engines`、不创建豁免，并报告升级要求 | 自然语言恢复场景 A/B/C（不兼容插件未加载、文件保留） | 见第 4 节 |
+| 9 | 非空目标合并安全性、SQLite 文件级合并 | 恢复 Agent 职责（原指南已提但不足） | v0.7.6 没有恢复执行；原有指南缺少结构化合并且无引擎 | 不新增恢复执行功能；重写 `docs/AGENT-RECOVERY.md` 与备份内 `01-restore.md`~`05-limits.md`：保留目标独有数据、同名不同内容不静默覆盖、SQLite/二进制不做文件级合并、`workspace.json` 按 ID 并集、`package.json`/`cordis.patch.yml` 目标优先、空密钥不覆盖目标值、恢复前 `.pre-restore` 保护 | 自然语言恢复场景 C（独立 Agent 按指南完成合并并保留目标数据/凭据/配置） | 见第 4 节 |
+| 10 | 客户端设置页在 0.3.0 不出现 | Packer 兼容缺陷（开发中确认） | `exports` 缺 `./package.json`，0.3.0 `dsh-client-modules` 无法定位包清单 | 增加 `"./package.json": "./package.json"` | `test/v077-compat-test.mjs`；真实沙箱宿主页面 boot 条目（自然语言恢复后复验） | 通过 |
+| 11 | 真实事故中的恢复执行本身 | 产品边界（非缺陷） | 原产品设计即由 Agent 自然语言恢复，且事故报告证明该方式有效（25,670 校验、26 会话、22 依赖、工作区合并、按用户意图保留模型配置等） | 撤销初始 v0.7.7 擅自新增的恢复 CLI/引擎/合并/回滚；恢复永久产品规范写入 `AGENTS.md`、README、恢复指南 | `test/v077-scope-test.mjs`、`test/v077-release-consistency-test.mjs`、独立审查 | 通过 |
 
-## 1b. 独立审查问题闭环（v0.7.7 发布前）
+### 不属于 Packer 缺陷的项
 
-独立 Reviewer（两份审查：`.research/REVIEW-v077.md`、`REVIEW-v077-second.md`，均已处理）发现并在发布前修复：
+- 第三方插件运行时 API 不兼容（宿主移除导出子路径）与 `engines.dsh` 范围过窄：由插件升级解决；Packer 不修改第三方清单。
+- 工作区工程源码、DSH 安装程序、缓存/日志/遥测、其他 Profile 不在备份范围（既定边界，已在 `manifest.limits` 与文档声明）。
+- 旧 v0.7.6 备份中已被旧过滤器删掉的字节无法由 v0.7.7 补回（只能重装备份或重新生成）。
 
-- **发行产物与源码一致**：新增 `test/v077-release-consistency-test.mjs`，对 `dist/dsh-environment-packer-0.7.7.tgz` 逐文件与工作树哈希比对并核对 `SHA256SUMS.txt`；源码冻结后重建 TGZ 并重跑全部测试与宿主测试。
-- **同源校验 DNS rebinding**：`sameOrigin` 以 `getOrigin()` 为信任锚，仅允许绑定 host 或同端口回环别名（`localhost`/`127.*`/`[::1]`），拒绝 `Origin` 与 `Host` 同为 `evil.example` 的 rebinding 请求；补充负例。
-- **回滚失败不再被忽略**：`recoverInterruptedRuns` 重试 `rollback-failed` 事务；回滚未完成时新恢复以 `RESTORE_RECOVERY_INCOMPLETE` 拒绝写入；`--recover` 失败返回非 0，解除占用/权限后可重试成功。
-- **凭据边界加固**：可解析配置脱敏上限 4 MiB→64 MiB（5 MiB JSON 实测脱敏）；>64 MiB 流式扫描敏感赋值，命中排除并记录，未命中 opaque 记录；支持带引号键与单行流式映射；修正扩展名白名单正则空分支；`node_modules` 下精确凭据存储（`.env`/私钥/`.credentials.*`/`auth.json`/`secrets.json` 等）仍排除。
-- **容量预检计入快照与冲突副本**；`.packer-restore` 运行目录私有 ACL；目标恢复文件为链接包目录时不写入。
-- **CLI 可用性**：`--backup` 相对路径可用；`--apply`/`--recover` 需要 `--app-root` 或 `--runtime`（或显式 `--force`）并解析正确的源 Profile 名；文本摘要显示警告、跳过项、未恢复外部根/原生工具与外部写入路径，不再无条件打印“恢复完成并已逐文件校验”。
-- **SemVer 语义**：与 DSH 0.3 内置 semver 7.8.6（includePrerelease）差分 351 组检查 0 不一致（含部分版本、连字符范围、通配、空备选）；并校正 `^1.2`/`0.3 - 0.4`/`1 - 1` 等边界。
-- **文档与脱敏**：更新大配置/严格校验/警告语义；文档与 evidence 中本机私有路径与用户名已脱敏。
+## 2. 已撤销的未授权功能
 
-## 2. 已确认缺陷 vs 产品边界
+- 删除 `lib/restore.js`（恢复引擎/合并/事务/回滚）、`bin/restore.mjs`（恢复 CLI）、`lib/semver-lite.js`（仅被恢复兼容判断使用）、`test/restore-test.mjs`、`test/restore-host-test.mjs`。
+- 清理 `package.json`（description、`files`）、`client.js` 帮助文案、locale 描述、`lib/backup-docs.js`、README/README.en、DESIGN、CHANGELOG、docs 全套与打包校验中的恢复 CLI/`--apply`/`--force`/`.packer-restore` 内容。
+- `assets/backup-scan.cjs` 移除新增的 `.packer-restore` 忽略项，恢复 v0.7.6 行为。
+- 纠偏前证据（旧 ASSESS、regression、semver 差分、v076 跨版本恢复记录）归档在 `evidence/v0.7.7/history/`；旧 Release/Tag/Commit/资产身份记录在 `RELEASE-IDENTITY-initial.json`。
 
-- **已确认并修复**：#1–#7、#9–#17。
-- **第三方兼容问题**：#8（`dsh-better-sidebar` 等运行时 API 变化）；由插件升级解决，Packer 不修改第三方引擎/不绕过宿主检查。
-- **产品既定边界**：API Key 不进入备份，目标需重新填写；工作区工程源码不收录；旧 ZIP 不兼容；无法安全合并的冲突不自动猜测；`data/inbox` 默认不恢复；`engines`/peer 预检不能替代运行时 API 兼容性验证。
-- **尚待验证风险**：超大真实环境（数十万文件）恢复耗时与空间、网络盘/重解析点目标、跨其他 DSH 版本组合、第三方私有数据库业务可读性、跨平台。详见 `docs/COMPATIBILITY.md`。
+## 3. 保留的合法修复
 
-## 3. 安全与隔离记录
+- DSH 0.3.0-rc.4 兼容：`engines.dsh: "0.3.0-rc.4"`、`exports./package.json`、`DSH_HOME` 规范化、`sameOrigin`（含 DNS rebinding 防护与回环别名）、`webServer` 实例替换重注册、`resolveDshVersion()`、进程检测按安装/目标范围化、`workspace.json`（WorkspaceId 键）索引适配。
+- 凭据过滤根因修复 + 结构化脱敏 + 记录；Packer 自身可完整备份。
+- Mnemon `cliPath` 运行时收录与缺失缺口。
+- 插件运行时覆盖率审计、`coverage.complete`/`audit`、关键缺口 UI 警示。
+- 历史备份格式读取兼容；原有备份 UI/冷备份助手/任务锁/读租约/中断处理不变。
+- 恢复指南与永久产品规范文档（仅文档）。
 
-- 正式 DSH 环境（用户目录下 `.dsh`、外部数据根与正式 DSH 进程）未被修改、停止或重启；开发/测试/备份/恢复均在 `<repo>`、`<test-root>`、`<sandbox-app-root>` 等独立目录与隔离 `DSH_HOME`/Profile/端口中进行。
-- 测试使用的 0.3.0-rc.4 安装来自官方安装目录的只读复制（`<sandbox-app-root>`），不含或复制任何正式用户数据。
-- 备份/恢复测试全部使用合成数据与假凭据（`sk-test-...-FAKE`）。
+## 4. 独立 Agent 自然语言恢复验证
+
+未参与开发的独立 Agent 只读取备份文件夹、其中恢复指南与自然语言指令，在隔离 DSH 0.3.0-rc.4 沙箱（官方安装的独立副本 + 独立 `DSH_HOME`/Profile/端口）完成恢复；没有任何 Packer 恢复 CLI。随后由主 Agent 独立启动沙箱宿主复核。完整记录：`evidence/v0.7.7/nl-restore-scenarios.json`、`nl-restore-verification.json`。
+
+| 场景 | 备份与目标 | 独立 Agent 结果 | 独立宿主复核 |
+|---|---|---|---|
+| A 同版本完整恢复 | v0.7.7 在合成 DSH 0.3.0-rc.4 生成 `A-DSH-Backup-v077`（104 文件，`coverage.complete=true`，`gaps=[]`）→ 全新 `targetA`（0.3.0-rc.4，`targetweb`） | 校验全部 SHA-256；恢复插件、配置、会话、工作区、memory、skills、storages；不兼容 `packer-old-plugin` 保留文件/配置但移出 bundles；`.pre-restore` 快照 | `/plugins/dsh-environment-packer/defaults` 200（0.7.7 / 0.3.0-rc.4）；`/plugins/packer-smoke` 200（marker=source-smoke、model=source-model、apiKey 为空）；`session-host1`、`session-skip2` 均列出且可读；无 `INCOMPATIBLE_OLD_PLUGIN_IMPORTED`；源合成假密钥 0 命中 |
+| B 历史备份跨版本恢复 | 只读 v0.7.6 基线在合成 DSH 0.2.2-rc.5 生成 `B2-DSH-Backup-v076`（25 文件，无 `coverage.complete` 字段）→ 全新 `targetB2`（0.3.0-rc.4） | 按旧格式读取；恢复用户数据/会话/工作区登记/兼容 `plugin-good`（路由插件）；`plugin-old` 保留文件、依赖与配置但 `disabled`；说明旧备份内 `docs/03` 与实际 WorkspaceId 键的差异并按实际数据处理 | `/plugins/legacy-good` 200（label=legacy-good、apiKey 为空）；`session-v076` 列出并可读；`plugin-old` 未加载且配置仍在；工作区 `w-legacy` 正确；源合成假密钥 0 命中 |
+| C 选择性恢复 + 非空目标 | 同 `A-DSH-Backup-v077` → 预置目标数据的 `targetC2`（目标会话/记忆/AGENTS.md/有效 `.credentials.yaml`/目标模型配置与 apiKey） | 仅恢复 `session-host1`（未恢复 `session-skip2`）、预设/统计/内存文档；合并同路径工作区 `sessionIds` 并保留目标标题/会话；保留目标 AGENTS.md（备份副本另存冲突记录）、目标记忆、目标凭据；保留目标 smoke 配置 marker/model/apiKey 并合并备份预设；`packer-old-plugin` 保留不启用 | `/plugins/dsh-environment-packer/defaults` 200；`/plugins/packer-smoke` 200 且 `marker=target-smoke-KEEP`、`model=target-current-model-KEEP`、`apiKey=sk-target-fake-KEEP-DO-NOT-CHANGE` 未被覆盖；会话为 `session-host1` + `session-target-only`（无 `session-skip2`）且均可读；目标文件/凭据保留；源合成假密钥 0 命中 |
+
+补充说明：
+- 场景 C 首次使用 `targetC` 夹具时，夹具中的 `.credentials.yaml` 误写成嵌套映射；DSH 0.3.0-rc.4 的 `dsh-credentials-local` 只接受 `version: 1` + `refs` 映射，因此真实宿主启动被夹具自身阻塞（与 Packer 无关）。Agent 正确原样保留了该凭据文件并临时用隔离凭据路径完成验证。随后把夹具改为合法的 DSH 0.3 凭据文档并新建 `targetC2`，由新的独立 Agent 重新完成全部恢复与验证。此为测试夹具问题，不是 Packer 缺陷。
+- 宿主启动时会自行向目标 `.credentials.yaml` 追加运行时授权记录；这是 DSH 行为。目标原有凭据条目始终保留，源备份中的假密钥未出现在任何目标。
+- 恢复场景验证期间，两份备份文件夹的全部 checksums 保持不变（A 104/104、B2 25/25）。
+
+## 5. 安全边界
+
+- 正式 `<formal-DSH_HOME>`、`<external-DSH-data-root>` 与正式 DSH 进程未被读取、写入、停止或重启；所有测试与恢复验证使用 `<repo>`、`<test-root>`、`<nl-test-root>`、`<sandbox-app-root>`（独立复制的 0.3.0-rc.4 安装）与合成数据。
+- 未修改全局 Git/npm/pnpm/代理/证书配置；未执行清理任务。

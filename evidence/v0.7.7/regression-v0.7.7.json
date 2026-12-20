@@ -1,50 +1,51 @@
 {
   "schema": 1,
   "version": "0.7.7",
-  "generatedAt": "2026-12-20T13:25:41.469Z",
+  "scope": "same-version correction: backup-only product, natural-language restore by an independent Agent",
+  "generatedAt": "2026-12-20T14:46:20.034Z",
   "platform": "win32",
   "node": "22.23.4",
   "baseline": "v0.7.6 0133770",
-  "isolatedRoot": "<test-root>",
+  "isolatedRoot": "E:\\dsh-v077-fix-test-root",
   "syntheticOnly": true,
   "formalDshUntouched": true,
   "tgz": {
     "file": "dsh-environment-packer-0.7.7.tgz",
-    "bytes": 240703,
-    "sha256": "1ff70d50945e54d15bf80949db3cd46aca106b194c4e39419772fef72b227d3c"
+    "bytes": 220871,
+    "sha256": "a10daf0e227bc0478653e63690d5b211ed49f82c37c535c1af6eb17135407098"
   },
-  "passed": 15,
-  "total": 15,
+  "passed": 14,
+  "total": 14,
   "results": [
-    {
-      "test": "credentials-test.mjs",
-      "status": "PASS",
-      "exitCode": 0,
-      "durationMs": 175,
-      "summary": {
-        "status": "PASS",
-        "checks": 7
-      }
-    },
     {
       "test": "folder-backup-test.mjs",
       "status": "PASS",
       "exitCode": 0,
-      "durationMs": 1252,
+      "durationMs": 1566,
       "summary": {
         "status": "PASS",
         "files": 24,
-        "bytes": 32096,
+        "bytes": 35395,
         "sessions": 2,
         "redacted": 2,
         "checks": 10
       }
     },
     {
+      "test": "credentials-test.mjs",
+      "status": "PASS",
+      "exitCode": 0,
+      "durationMs": 210,
+      "summary": {
+        "status": "PASS",
+        "checks": 7
+      }
+    },
+    {
       "test": "session-index-test.mjs",
       "status": "PASS",
       "exitCode": 0,
-      "durationMs": 874,
+      "durationMs": 1113,
       "summary": {
         "status": "PASS",
         "sessions": 4,
@@ -57,7 +58,7 @@
       "test": "ui-overview-test.mjs",
       "status": "PASS",
       "exitCode": 0,
-      "durationMs": 600,
+      "durationMs": 866,
       "summary": {
         "status": "PASS",
         "checks": 22
@@ -67,7 +68,7 @@
       "test": "client-bundle-test.mjs",
       "status": "PASS",
       "exitCode": 0,
-      "durationMs": 145,
+      "durationMs": 228,
       "summary": {
         "status": "PASS",
         "checks": 30,
@@ -78,39 +79,39 @@
       "test": "cold-retention-test.mjs",
       "status": "PASS",
       "exitCode": 0,
-      "durationMs": 11599,
-      "summary": null
+      "durationMs": 14943,
+      "summary": "PASS: 9/10/11 days, startup/24h/dispose, restart, active lock, competing sweep, task lease, interrupted/corrupt/mismatched state, read-only failure and retry, junctions, hard links, ZIP protection and refreshed history"
     },
     {
       "test": "tgz-test.mjs",
       "status": "PASS",
       "exitCode": 0,
-      "durationMs": 328,
-      "summary": null
+      "durationMs": 441,
+      "summary": "PASS tgz 700KiB payload, PAX long path, exact extraction and no-overwrite"
     },
     {
       "test": "v074-inode-precision.cjs",
       "status": "PASS",
       "exitCode": 0,
-      "durationMs": 730,
-      "summary": null
+      "durationMs": 1003,
+      "summary": "PASS exact directory identity: 6 checks"
     },
     {
       "test": "v074-ps1-encoding.cjs",
       "status": "PASS",
       "exitCode": 0,
-      "durationMs": 397,
-      "summary": null
+      "durationMs": 227,
+      "summary": "PASS v074-ps1-encoding 3 checks (9 scripts)"
     },
     {
       "test": "v075-regression-manifest.mjs",
       "status": "PASS",
       "exitCode": 0,
-      "durationMs": 146,
+      "durationMs": 172,
       "summary": {
         "status": "PASS",
-        "formalEntries": 22,
-        "nodeEntries": 16,
+        "formalEntries": 21,
+        "nodeEntries": 15,
         "powerShellEntries": 6,
         "requiresDshClosed": [],
         "classifiedUtilities": 1,
@@ -121,7 +122,7 @@
       "test": "v077-compat-test.mjs",
       "status": "PASS",
       "exitCode": 0,
-      "durationMs": 238,
+      "durationMs": 295,
       "summary": {
         "status": "PASS",
         "checks": 5
@@ -131,57 +132,40 @@
       "test": "v077-backup-integrity-test.mjs",
       "status": "PASS",
       "exitCode": 0,
-      "durationMs": 4281,
+      "durationMs": 5429,
       "summary": {
         "status": "PASS",
         "checks": 3
       }
     },
     {
+      "test": "v077-scope-test.mjs",
+      "status": "PASS",
+      "exitCode": 0,
+      "durationMs": 273,
+      "summary": {
+        "status": "PASS",
+        "checks": 8,
+        "productBoundary": "backup-only / natural-language restore"
+      }
+    },
+    {
       "test": "v077-release-consistency-test.mjs",
       "status": "PASS",
       "exitCode": 0,
-      "durationMs": 1172,
+      "durationMs": 1341,
       "summary": {
         "status": "PASS",
-        "bytes": 240703,
-        "sha256": "1ff70d50945e54d15bf80949db3cd46aca106b194c4e39419772fef72b227d3c",
-        "files": 67,
+        "bytes": 220871,
+        "sha256": "a10daf0e227bc0478653e63690d5b211ed49f82c37c535c1af6eb17135407098",
+        "files": 65,
         "checks": 7
-      }
-    },
-    {
-      "test": "restore-test.mjs",
-      "status": "PASS",
-      "exitCode": 0,
-      "durationMs": 25019,
-      "summary": {
-        "status": "PASS",
-        "scenarios": 13
-      }
-    },
-    {
-      "test": "restore-host-test.mjs",
-      "status": "PASS",
-      "exitCode": 0,
-      "durationMs": 23351,
-      "summary": {
-        "status": "PASS",
-        "restoredFiles": 81,
-        "sessions": [
-          "session-target-only",
-          "session-host1"
-        ],
-        "packerVersion": "0.7.7",
-        "incompatible": [
-          "packer-old-plugin"
-        ]
       }
     }
   ],
   "notes": [
-    "All tests use synthetic data and isolated DSH_HOME/profile/port under <test-root> (E drive).",
-    "restore-host-test uses an isolated copy of the official DSH 0.3.0-rc.4 installation at <sandbox-app-root>; the formal DSH_HOME was not read or modified.",
-    "Real v0.7.6 baseline writer cross-version smoke is recorded separately in evidence/v0.7.7/v076-baseline-cross-version.json."
+    "All tests use synthetic data and an isolated DSH_PACKER_TEST_ROOT; formal DSH data and processes were not touched.",
+    "folder-capacity-test (about 12 minutes, >2 GiB) is not part of this quick evidence run; it was unchanged in v0.7.7.",
+    "Release consistency hashes every file inside the built TGZ against the working tree and dist/SHA256SUMS.txt."
   ]
 }

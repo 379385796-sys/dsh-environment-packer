@@ -37,7 +37,7 @@ const USER_HOME = new Set([
 
 // Runtime state, caches and packer's own task area: reproducible, not user data.
 const OMIT_HOME = new Set([
-  'profiles', 'cache', 'logs', 'telemetry', 'dsh-runtimes', '.packer-cold', '.packer-restore',
+  'profiles', 'cache', 'logs', 'telemetry', 'dsh-runtimes', '.packer-cold',
   'subagent-gc-backup', '.anonymous-user-id', 'dsh-skills-manager.log',
   'PACKER-CLIENT-PREFERENCES.json', 'PACKER-RESTORE-RESULT.json', 'PACKER-TOOL-PROVENANCE.json',
 ]);

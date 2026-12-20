@@ -18,10 +18,7 @@ export const nodeEntries = [
   { file: 'v077-compat-test.mjs' },
   { file: 'v077-backup-integrity-test.mjs' },
   { file: 'v077-release-consistency-test.mjs' },
-  { file: 'restore-test.mjs', timeoutMs: 300000 },
-  // Runs only when an isolated DSH 0.3.0-rc.4 installation copy and built TGZ
-  // are supplied; otherwise it prints SKIP and exits 0.
-  { file: 'restore-host-test.mjs', timeoutMs: 420000 }
+  { file: 'v077-scope-test.mjs' }
 ];
 export const psEntries = [
   { file: 'cold-view-test.ps1', testRoot: true },

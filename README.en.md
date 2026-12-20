@@ -1,51 +1,100 @@
 # DSH Environment Packer
 
-**Environment Backup · Save the current DSH environment as a folder; an Agent restores it in the new environment through natural language.**
+**Back up as completely as possible. Restore on your own terms.**
 
 [![Version 0.7.7](https://img.shields.io/badge/version-0.7.7-4D6BFE)](https://github.com/379385796-sys/dsh-environment-packer/releases/tag/v0.7.7)
 ![Windows x64](https://img.shields.io/badge/platform-Windows_x64-697586)
 [![MIT License](https://img.shields.io/badge/license-MIT-697586)](LICENSE)
 
-[Download v0.7.7](#download-and-install) · [Get started](#back-up-and-restore) · [Documentation](#documentation-and-feedback) · [简体中文](README.md)
+[Download](#download-and-install) · [How it works](#backup-and-restore) · [Documentation](#documentation-and-feedback) · [简体中文](README.md)
 
-Packer does one thing: **it saves your DSH environment completely and accurately.** Restoring is left to the Agent in the target environment, which knows that machine's paths, versions and data differences better than any fixed installer — no restore program, and no need to install this plugin first.
+Environment Packer is an environment backup plugin for DSH (DeepSeek Harness).
 
-## Permanent product specification: natural-language restore
+It does one thing: in the environment you already know, it saves your current DSH environment as completely as possible into a **readable, verifiable structured folder** — the selected Profile, user data, session history, workspace associations, Agent instructions, plugins and configuration, local packages, memory and Skills.
 
-> **Packer backs up; an Agent restores through natural-language instructions.**
->
-> The user only provides the backup location to a capable Agent and describes the restore request in natural language. The Agent reads the backup assets, `manifest.json`, `checksums.sha256`, `index/`, `meta/coverage.json` and the recovery guides, then plans, executes and verifies the restore within the user's authorization.
->
-> Natural-language restore is the **only officially supported** restore method for Packer — not an auxiliary feature and not one option alongside a traditional programmatic restore. A Packer-native restore CLI, built-in restore execution engine, merge/rollback execution system, one-click restore button, automatic restore service, or any other product-level restore mechanism running in parallel with natural-language restore is forbidden. Users must never be asked to learn or call a Packer-specific restore command. See [AGENTS.md](AGENTS.md).
->
-> v0.7.7 briefly exceeded this boundary; the same-version release correction removed it. The correction and the resulting installer hash change are documented in the [v0.7.7 notes](docs/RELEASE-0.7.7.md).
+Restore is left to an AI Agent in the target environment: give it the backup folder and describe what you want in natural language. It reads the backup, manifest and recovery guides, then restores the environment according to your intent and the actual target environment.
 
-v0.7.7 targets **DSH 0.3.0-rc.4** (`engines.dsh: "0.3.0-rc.4"` — only the version actually validated), and safely reads historical v0.7.6 backups created on DSH 0.2.x. Old ZIP environment backups remain incompatible.
+## Design philosophy: separate backup from restore
 
-## What the backup keeps
+**Packer backs up; an Agent restores through natural-language instructions.**
 
-- **Full environment backup**: current Profile, user data, session history, workspace associations, Agent instructions, plugins and dependencies, local packages, memory and skills.
-- **Agent-readable**: one entry document + structured index + raw files; the backup folder stays read-only.
-- **Coverage audit**: declared plugins missing a runtime entry/export file produce a critical gap (`manifest.coverage.complete=false`), so byte verification can no longer be mistaken for complete coverage; exclusions, skips and incomplete backups are explicitly warned about.
-- **Precise credential protection**: credential stores in user/config areas are excluded and JSON/YAML secret fields are cleared; `node_modules` program files and `.md` memory documents are no longer removed by filename keywords, while exact credential stores remain excluded even inside `node_modules`; parseable configs up to 64 MiB are redacted, larger ones are stream-scanned then excluded or recorded opaque. API keys are never stored.
-- **Mnemon native runtime**: captured from the Profile's configured `cliPath` where available; otherwise an explicit reinstall gap is reported.
-- **Session/workspace associations**: the index records the on-disk `projectKey`, header `cwd` and expected directory name; DSH 0.3 WorkspaceId registry shape is understood.
-- **Proven mechanisms retained**: standalone cold-backup assistant, installation/target-scoped process detection, task lock, read leases, interruption handling and per-file SHA-256 checks.
-- **Format unchanged**: `dsh-environment-backup/1` structured folder, same as v0.7.6; original backup UI/configuration and operation flow are preserved.
+Why not have the backup tool restore the environment too? Because every restore faces a different situation:
+
+- Paths, drive letters and existing workspaces differ between machines;
+- Source and target may run different DSH versions, plugin versions and config formats;
+- The target often already has its own sessions, memory, model configuration and credentials that must not be overwritten mechanically;
+- What users actually want is specific: "restore only these sessions", "keep my current model configuration", "disable old incompatible plugins for now" — not a fixed procedure.
+
+A capable AI Agent can inspect the environment, compare differences, ask the few questions that matter and act within your authorization. That is more reliable than hard-coding restore logic into a backup tool. So Packer focuses on making the backup complete, readable and verifiable, and ships clear recovery guides and indexes. **You never need to learn or run a Packer-specific restore command.**
+
+## How it works
+
+```text
+Current DSH environment
+  Profile · user data · sessions · workspaces · plugins · config · memory
+        │
+        │  Packer offline cold backup: collect → credential handling → guides/indexes → per-file verification
+        ▼
+DSH-Backup-YYYYMMDD-HHMMSS/
+  README.md · manifest.json · checksums.sha256 · docs/ · index/ · data/ · meta/
+        │
+        │  Copy to the target machine; hand it to an AI Agent with your natural-language request
+        ▼
+AI Agent
+  verify backup integrity → understand target environment and version differences
+  → confirm key decisions → restore/merge data → handle incompatible plugins and missing runtimes
+  → start DSH and verify
+        ▼
+Target DSH environment (usable on your terms)
+```
+
+## What it does
+
+- **Full environment backup**: saves the selected Profile's plugins and configuration, `DSH_HOME` user data, session history, workspace instructions and Skills, external memory/skill/Agent data, local `file:` packages and the native Mnemon runtime. Files keep their original formats, so both Agents and people can read the folder directly.
+- **Agent-ready indexes and recovery guides**: every backup includes `manifest.json`, session/workspace/plugin indexes, and `docs/01-restore.md` through `05-limits.md`, explaining the folder layout, session/workspace bindings, plugin model, version differences and pitfalls.
+- **Per-file integrity verification**: every file gets a SHA-256 record; after writing, files are re-read and compared one by one. Missing, altered or incomplete output fails loudly.
+- **Coverage audit**: distinguishes "bytes of included files are intact" from "everything that should be backed up is included". A declared plugin missing a runtime entry/export file becomes a critical gap (`manifest.coverage.complete=false`), so a passing checksum is never reported as complete coverage; exclusions, skips, read failures and missing runtimes are recorded and surfaced.
+- **Precise credential protection**: real credential stores (`.credentials.*`, `.env*`, `auth.json`, private key/key-store files, etc.) are excluded and JSON/YAML secret fields are structurally cleared. Program files under `node_modules` and Markdown memory documents are not dropped just because their names contain `token` or `secret`. **API keys are not stored** and must be re-entered on the target.
+- **Session and workspace associations**: the index records the on-disk `projectKey`, header `cwd` and expected directory name, and understands the DSH 0.3 WorkspaceId registry shape, so sessions lost after path changes become visible and manageable.
+- **Familiar backup experience**: standalone cold-backup assistant, process detection, task lock, read leases, interruption handling and settings layout stay as in v0.7.6, with updated version and coverage-gap warnings.
+
+## Natural-language restore examples
+
+Give the backup folder path to the Agent in the target DSH and describe what you want:
+
+**Full restore**
+
+> Read this DSH environment backup folder and restore the whole environment to the target DSH according to this machine's actual setup. If anything is uncertain, pause and ask me.
+
+**Selective restore**
+
+> Restore only session `session-abc` and my writing presets from the backup; leave other sessions and plugins alone, and restore only `writing-notes.md` from memory.
+
+**Cross-version restore**
+
+> This backup was created on DSH 0.2.2-rc.5 and I am now on DSH 0.3.0-rc.4. Restore user data, historical sessions, workspace registry and compatible plugins; keep files and config for incompatible old plugins but do not enable them, and tell me which ones need an upgrade.
+
+**Preserve existing data**
+
+> Merge the backup's historical sessions into my current workspace, but keep my existing sessions, memory documents, `.credentials.yaml` and current model configuration (including the existing API key). Do not write back the blank secrets from the backup.
+
+The Agent verifies `checksums.sha256` first, reads `manifest.json` and coverage gaps, identifies source/target version differences, asks only the few questions that change the outcome, then restores and starts DSH to verify. See the [Agent recovery guide](docs/AGENT-RECOVERY.md) for the full flow, decision points and caveats.
 
 ## Screenshot
 
-<img src="docs/images/packer-assistant-v0.7.6.jpg" width="800" alt="Packer standalone cold-backup assistant success page (v0.7.6 UI; v0.7.7 keeps the same layout and interaction)">
+<img src="docs/images/packer-assistant-v0.7.6.jpg" width="800" alt="Packer standalone cold-backup assistant success page (v0.7.6 UI; v0.7.7 keeps the same layout)">
 
-The screenshot is from the v0.7.6 isolated test environment; v0.7.7 keeps the same settings page and assistant layout and only updates the version, restore-method help and coverage warning.
+Screenshot from the isolated v0.7.6 test environment; v0.7.7 keeps the same layout and only updates the version, restore-method help text and coverage-gap notice. No restore button is added.
 
 ## Download and install
 
-Download from the [v0.7.7 release](https://github.com/379385796-sys/dsh-environment-packer/releases/tag/v0.7.7) and verify SHA-256 against the same page:
+Current version **v0.7.7**, for Windows x64 DSH Desktop, targeting **DSH 0.3.0-rc.4**.
+
+Download from the [v0.7.7 release](https://github.com/379385796-sys/dsh-environment-packer/releases/tag/v0.7.7) and verify the hash against `SHA256SUMS.txt` on the same page:
 
 | Download | Purpose |
 | --- | --- |
-| [Plugin TGZ](https://github.com/379385796-sys/dsh-environment-packer/releases/download/v0.7.7/dsh-environment-packer-0.7.7.tgz) | Install into DSH |
+| [dsh-environment-packer-0.7.7.tgz](https://github.com/379385796-sys/dsh-environment-packer/releases/download/v0.7.7/dsh-environment-packer-0.7.7.tgz) | Plugin package |
 | [SHA256SUMS.txt](https://github.com/379385796-sys/dsh-environment-packer/releases/download/v0.7.7/SHA256SUMS.txt) | Verify downloads |
 
 Save your work, fully quit all DSH instances, then install the TGZ through the Desktop plugin manager. With the CLI configured:
@@ -54,48 +103,44 @@ Save your work, fully quit all DSH instances, then install the TGZ through the D
 dsh plugin --profile desktop add "<TGZ absolute path>" --offline --ignore-scripts
 ```
 
-Restart and confirm **Settings → Environment Backup** shows 0.7.7.
+Restart and confirm **Settings → Environment Backup** shows `0.7.7`.
 
 Market entry: [DSH Market directory](https://github.com/awesome-dsh-plugin/awesome-dsh-plugin/blob/main/data/plugins/379385796-sys__dsh-environment-packer.yml).
 
-## Back up and restore
+## Backup and restore
 
 ### Back up the current environment
 
-1. In **Settings → Environment Backup → Backup**, click “Create full environment backup (offline)”, choose the destination and confirm the private-data notice.
-2. Let the standalone assistant take over, save work and normally quit all DSH instances (including the tray), then confirm in the assistant.
-3. When copying and verification finish you get a `DSH-Backup-YYYYMMDD-HHMMSS` folder. The result page can open the folder or copy the restore instruction.
+1. Open **Settings → Environment Backup → Backup**, click “Create full environment backup (offline)”, choose a destination and confirm the private-data notice.
+2. Let the standalone cold-backup assistant take over, save your work and normally quit all DSH instances (including the tray), then confirm in the assistant.
+3. Wait for copying and per-file verification to finish; you get a `DSH-Backup-YYYYMMDD-HHMMSS` folder. The result page can open the folder or copy the restore instruction.
 
-### Restore in a new environment (the only way: natural language + Agent)
+### Restore in a new environment
 
-1. Copy the backup folder to the target machine.
-2. Open DeepSeek Harness and give the Agent the folder path.
-3. Describe the request in natural language, for example:
+1. Copy the backup folder to the target machine (keep it read-only; do not edit files inside).
+2. Open DeepSeek Harness on the target and give the Agent the folder path.
+3. Describe your request in natural language, for example:
 
    > Read this DSH environment backup folder and restore it according to this machine's actual environment. If anything is uncertain, pause and ask me.
 
-The Agent inspects the backup and target read-only first (verify `checksums.sha256`, read `manifest.json` and coverage gaps, identify source/target DSH version differences), asks only the few questions that change the outcome, then restores and actually verifies within your authorization. Full, selective, cross-version, preserve-existing-data and other personalized requirements are all expressed in natural language; **Packer provides no restore command**.
-
-See the [Agent recovery guide](docs/AGENT-RECOVERY.md) and [Backup format](docs/BACKUP-FORMAT.md).
+The Agent inspects the backup and target read-only first, restores within your authorization, and starts DSH to verify sessions, plugins and data. Historical v0.7.6 folder backups made on DSH 0.2.x remain readable by the Agent; old ZIP environment backups are not compatible and no converter is provided.
 
 ## Scope and important notes
 
-Windows x64 DSH Desktop, target DSH `0.3.0-rc.4`.
+Windows x64 DSH Desktop, target DSH **0.3.0-rc.4**.
 
-- **Backup scope**: current Profile tree (without `.pnpm` virtual store), `DSH_HOME` user data, workspace instructions/skills, plugin files, local `file:` packages and native Mnemon runtime (prefers the Profile's configured `cliPath`). Project source code is not included.
-- **Prepare separately**: DSH installer, workspace project files, external model assets.
-- **Not stored**: API keys and recognized credentials. Session bodies, third-party plugin databases and attachments may contain sensitive content users pasted earlier; keep backups private.
-- **Restore limits**: restore execution, conflict handling, target-environment protection and verification belong to the Agent under natural-language authorization. Incompatible plugins, missing runtimes and third-party API incompatibilities require upgrading the corresponding plugin; API keys must be re-entered; if a historical v0.7.6 backup already lost files to the old filter, missing bytes cannot be recreated.
-
-> **A backup may contain private sessions, user data and plugin data. Do not share it publicly.**
-
-Per-file SHA-256 proves “written bytes match generation time”; the coverage audit proves “no critical coverage gap in the declared scope”. Neither proves the source is trustworthy nor that business data is parseable on a different DSH version. See [Compatibility and acceptance boundaries](docs/COMPATIBILITY.md).
+- **Included**: selected Profile plugins and configuration, `DSH_HOME` user data (sessions, storages, memory, Skills, `AGENTS.md`, attachments, market records, rewind snapshots, model assets, etc.), recognized workspace instructions and Skills, external data roots, local `file:` packages, the native Mnemon runtime, and unclassified home data (stored inert under `data/inbox/`).
+- **Not included**: workspace project source code, the DSH installer/runtime, caches/logs/telemetry, other Profiles, Windows metadata such as ACLs/ownership/timestamps, and recognized credential files/fields.
+- **Backups are unencrypted**: folders may contain private sessions, user data, plugin data and sensitive content pasted into conversation history earlier. Keep them safe; do not share them publicly or upload them to public repositories.
+- **Coverage has limits**: “as completely as possible” is not “absolutely complete”. Custom workspace configuration, caches, unrecognized plugin data or unreadable files may be outside the backup; `manifest.json`, `meta/coverage.json` and `checksums.sha256` record the scope, exclusions, redactions/opaque entries and gaps truthfully. Passing SHA-256 checks only proves included bytes match generation time; it does not prove every expected file was included, nor that restored business data is guaranteed to work.
+- **Restore results depend on the actual environment**: restore is executed by the Agent under your authorization; not every cross-version combination or third-party plugin can be guaranteed to work. Incompatible plugins need upgrading or reinstalling, API keys must be re-entered, and data that cannot be merged safely (e.g. SQLite/binary files) should keep both originals. If a historical v0.7.6 backup already lost files to the old filter, the missing bytes cannot be recreated.
+- **Target DSH version**: only the actually validated `0.3.0-rc.4` is declared (`engines.dsh: "0.3.0-rc.4"`); unvalidated future hosts are not claimed.
 
 ## Documentation and feedback
 
 - **Usage**: [Agent recovery guide](docs/AGENT-RECOVERY.md) · [Backup format](docs/BACKUP-FORMAT.md) · [UI notes](docs/ui-design.md)
-- **Maintenance**: [Compatibility](docs/COMPATIBILITY.md) · [Upgrade and rollback](docs/UPGRADE-ROLLBACK.md) · [Uninstall and cleanup](docs/CLEANUP.md) · [Build and test](docs/BUILD-TEST.md)
-- **Releases**: [CHANGELOG](CHANGELOG.md) · [v0.7.7 notes](docs/RELEASE-0.7.7.md) · [All releases](https://github.com/379385796-sys/dsh-environment-packer/releases)
+- **Maintenance**: [Compatibility and acceptance boundaries](docs/COMPATIBILITY.md) · [Upgrade and rollback](docs/UPGRADE-ROLLBACK.md) · [Uninstall and cleanup](docs/CLEANUP.md) · [Build and test](docs/BUILD-TEST.md)
+- **Releases**: [Changelog](CHANGELOG.md) · [v0.7.7 release notes](docs/RELEASE-0.7.7.md) · [All releases](https://github.com/379385796-sys/dsh-environment-packer/releases)
 - **Issues**: [Open an issue](https://github.com/379385796-sys/dsh-environment-packer/issues)
 
 [MIT License](LICENSE). Do not attach backup contents, credentials or unredacted logs to issues.

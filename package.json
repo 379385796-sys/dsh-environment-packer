@@ -1,12 +1,16 @@
 {
   "name": "dsh-environment-packer",
-  "version": "0.7.6",
+  "version": "0.7.7",
   "private": true,
   "type": "module",
-  "description": "Verified offline full-environment backup for DSH, written as a structured folder that a target Agent can read and restore from; no restore program, no stored API keys.",
+  "description": "Verified offline full-environment backup and safe restore CLI for DSH 0.3.0-rc.4: structured folder, coverage audit, precise credential filtering, conflict-preserving restore and rollback.",
+  "engines": {
+    "dsh": ">=0.3.0-rc.4 <0.4.0-0"
+  },
   "exports": {
     ".": "./index.js",
     "./client": "./client.js",
+    "./package.json": "./package.json",
     "./locale/*.json": "./locale/*.json",
     "./icon": "./icon.svg"
   },

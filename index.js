@@ -3,7 +3,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { spawn } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
-import { readAsarVersion } from './lib/collect-version.js';
+import { resolveDshVersion } from './lib/collect-version.js';
 import { createRequire } from 'node:module';
 import { chooseDirectory, confirmColdBackup } from './lib/dialog.js';
 import { startColdTask } from './lib/cold-task.js';
@@ -67,10 +67,28 @@ function sendJson(response, status, payload) {
 function sameOrigin(request, server) {
   const origin = request.headers.origin;
   if (!origin) return true;
-  let own;
-  try { own = server.getOrigin?.() ?? null; } catch { own = null; }
-  if (!own) return false;
-  try { return new URL(origin).origin === new URL(own).origin; } catch { return false; }
+  let originUrl, own;
+  try { originUrl = new URL(origin); } catch { return false; }
+  try { own = new URL(server.getOrigin?.() ?? ''); } catch { return false; }
+  if (originUrl.protocol !== own.protocol) return false;
+  const ownHost = own.host.toLowerCase();
+  const originHost = originUrl.host.toLowerCase();
+  if (originHost === ownHost) {
+    // If Host is present it must agree with the Origin authority; this blocks
+    // DNS-rebinding requests that carry Origin and Host for an evil domain.
+    const host = typeof request.headers.host === 'string' ? request.headers.host.trim().toLowerCase() : '';
+    return !host || host === originHost;
+  }
+  // DSH 0.3 web profiles may be opened through a loopback alias (for example
+  // http://localhost:<port>) while getOrigin() reports the bound 127.0.0.1
+  // address. Only loopback aliases on the exact bound port are trusted, never
+  // an arbitrary Host equal to Origin (DNS rebinding).
+  const loopback = name => name === 'localhost' || name === '127.0.0.1' || name === '[::1]' || /^127\.\d+\.\d+\.\d+$/.test(name);
+  const ownName = own.hostname.toLowerCase(), originName = originUrl.hostname.toLowerCase();
+  if (!loopback(ownName) || !loopback(originName)) return false;
+  if (originUrl.port !== own.port) return false;
+  const host = typeof request.headers.host === 'string' ? request.headers.host.trim().toLowerCase() : '';
+  return !host || host === originHost;
 }
 
 async function readBody(request) {
@@ -136,8 +154,20 @@ function profileOwningThisModule(dshHome) {
   return null;
 }
 
+/** Resolve DSH_HOME with the same rules as DSH 0.3's resolveDshHome:
+ * empty/whitespace means unset; `~`, `~/x` and `~\x` expand to the user home;
+ * the result is an absolute resolved path. */
+function resolveDshHome() {
+  const raw = process.env.DSH_HOME;
+  let value = typeof raw === 'string' ? raw.trim() : '';
+  if (!value) return path.resolve(path.join(os.homedir(), '.dsh'));
+  if (value === '~') value = os.homedir();
+  else if (value.startsWith('~/') || value.startsWith('~\\')) value = path.join(os.homedir(), value.slice(2));
+  return path.resolve(value);
+}
+
 function profileDirectory() {
-  const dshHome = process.env.DSH_HOME ?? path.join(os.homedir(), '.dsh');
+  const dshHome = resolveDshHome();
   const candidates = [];
   const override = process.env.DSH_ENVIRONMENT_PACKER_PROFILE_DIR;
   if (override) candidates.push(override);
@@ -156,7 +186,7 @@ function profileDirectory() {
 }
 
 function dshHomeDirectory() {
-  return process.env.DSH_HOME ?? path.join(os.homedir(), '.dsh');
+  return resolveDshHome();
 }
 
 /** Open a folder that this profile recorded as a backup destination. */
@@ -171,6 +201,7 @@ function openRecordedFolder(id) {
 
 export function apply(ctx, config = {}) {
   let routeDispose;
+  let routeServer;
   let busy = false;
   // Import only the known, validated preference once per restored origin.
   // The script runs in the index head before client plugins read localStorage.
@@ -188,10 +219,14 @@ export function apply(ctx, config = {}) {
   });
 
   const ensureRoute = () => {
-    if (routeDispose) return;
     const server = ctx.get('webServer') ?? ctx.get('httpServer');
     if (!server || typeof server.register !== 'function') return;
+    // A replaced WebServer is a new route table; dispose the old registration
+    // and register again on the current instance.
+    if (routeDispose && routeServer === server) return;
+    if (routeDispose) { try { routeDispose(); } catch { /* old instance is gone */ } routeDispose = undefined; routeServer = undefined; }
 
+    routeServer = server;
     routeDispose = server.register({
       kind: 'prefix',
       path: PREFIX,
@@ -235,7 +270,7 @@ export function apply(ctx, config = {}) {
             dialog: process.platform === 'win32',
             privateWarning: PRIVATE_WARNING,
             archiveCapacityLimit: null,
-            dshVersion: readAsarVersion(path.join(process.env.DSH_DESKTOP_ROOT || path.dirname(process.execPath), 'resources', 'app.asar')),
+            dshVersion: resolveDshVersion(),
           });
           return;
         }
@@ -268,7 +303,7 @@ export function apply(ctx, config = {}) {
           if (!parent) { sendJson(response, 200, { ok: false, cancelled: true }); return; }
           const target = nextAvailableFolder(parent, safeFolderNameOr(body.folderName));
           if (!await confirmColdBackup()) { sendJson(response, 200, { ok: false, cancelled: true }); return; }
-          const dshVersion = readAsarVersion(path.join(process.env.DSH_DESKTOP_ROOT || path.dirname(process.execPath), 'resources', 'app.asar'));
+          const dshVersion = resolveDshVersion();
           const task = await startColdTask({
             homeDir, profileDir: profileDirectory(), target, dshVersion,
             confirmExternal: true, clientPreferences: body.clientPreferences,
@@ -319,10 +354,12 @@ export function apply(ctx, config = {}) {
       stopRetention();
       off?.();
       try { routeDispose?.(); } catch { /* best effort */ }
-      routeDispose = undefined;
+      routeDispose = undefined; routeServer = undefined;
     };
   });
 }
+
+export const __internals = { resolveDshHome, sameOrigin };
 
 function safeFolderNameOr(value) {
   return typeof value === 'string' && value.trim() ? value.trim() : defaultFolderName();

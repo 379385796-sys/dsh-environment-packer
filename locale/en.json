@@ -1,6 +1,6 @@
 {
   "meta": {
     "title": "Environment Backup",
-    "description": "Offline full environment backup: saves the current DSH environment as a structured folder that a target DSH Agent can restore from natural language. API keys are not stored."
+    "description": "Offline full environment backup and safe restore: a structured folder restorable by a target DSH Agent or the restore CLI after DSH exits; conflicts keep both originals, API keys are not stored."
   }
 }

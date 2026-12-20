@@ -105,11 +105,29 @@ try {
       if ($p.CommandLine.IndexOf($guardScript,[StringComparison]::OrdinalIgnoreCase) -ge 0 -or
           $p.CommandLine.IndexOf($ownerScript,[StringComparison]::OrdinalIgnoreCase) -ge 0) { continue }
     }
-    # Conservative: every Desktop process using this runtime blocks, including another instance.
-    $dsh = $p.Name -ieq [IO.Path]::GetFileName($RuntimePath) -or $p.Name -ieq 'DeepSeek Harness.exe'
-    $database = $p.Name -match '^(postgres|mysqld|mariadbd|mongod|redis-server|sqlservr)\.exe$'
+    # Conservative for the same Desktop installation: every process running this
+    # exact executable (including Electron helpers and another profile hosted by
+    # the same install) blocks. A different installation is only a writer when
+    # its command line references this environment, or when the target is the
+    # env-less default DSH home. This keeps an unrelated DSH instance from
+    # blocking a backup of an isolated environment (and prevents tests from
+    # touching the user's formal DSH).
+    $runtimeExe = ''
+    if ($RuntimePath) { try { $runtimeExe = [IO.Path]::GetFullPath($RuntimePath) } catch { $runtimeExe = $RuntimePath } }
+    $targetIsDefaultHome = $false
+    try {
+      $defaultHome = Join-Path $env:USERPROFILE '.dsh'
+      $targetIsDefaultHome = ([IO.Path]::GetFullPath($HomePath).TrimEnd('\') -ieq [IO.Path]::GetFullPath($defaultHome).TrimEnd('\'))
+    } catch { $targetIsDefaultHome = $false }
     $referencesHome = $false
     if($p.CommandLine){foreach($root in $sourceRoots){if($p.CommandLine.IndexOf($root,[StringComparison]::OrdinalIgnoreCase) -ge 0){$referencesHome=$true;break}}}
+    $sameRuntime = $false
+    if ($runtimeExe -and $p.ExecutablePath) {
+      try { $sameRuntime = ([IO.Path]::GetFullPath($p.ExecutablePath) -ieq $runtimeExe) } catch { $sameRuntime = $false }
+    }
+    $isDesktopName = $p.Name -ieq 'DeepSeek Harness.exe'
+    $database = $p.Name -match '^(postgres|mysqld|mariadbd|mongod|redis-server|sqlservr)\.exe$'
+    $dsh = $sameRuntime -or ($isDesktopName -and ($referencesHome -or $targetIsDefaultHome)) -or $referencesHome
     if ($dsh -or $database -or $referencesHome -or $tracked -contains [int]$p.ProcessId) {
       if (-not $p.CreationDate) { $uncertain = $true; continue }
       $writers += @{ pid = [int]$p.ProcessId; born = $p.CreationDate.ToUniversalTime().ToString('o'); parent = [int]$p.ParentProcessId }

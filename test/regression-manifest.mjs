@@ -14,7 +14,14 @@ export const nodeEntries = [
   { file: 'tgz-test.mjs' },
   { file: 'v074-inode-precision.cjs' },
   { file: 'v074-ps1-encoding.cjs' },
-  { file: 'v075-regression-manifest.mjs' }
+  { file: 'v075-regression-manifest.mjs' },
+  { file: 'v077-compat-test.mjs' },
+  { file: 'v077-backup-integrity-test.mjs' },
+  { file: 'v077-release-consistency-test.mjs' },
+  { file: 'restore-test.mjs', timeoutMs: 300000 },
+  // Runs only when an isolated DSH 0.3.0-rc.4 installation copy and built TGZ
+  // are supplied; otherwise it prints SKIP and exits 0.
+  { file: 'restore-host-test.mjs', timeoutMs: 420000 }
 ];
 export const psEntries = [
   { file: 'cold-view-test.ps1', testRoot: true },

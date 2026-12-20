@@ -1,0 +1,187 @@
+{
+  "schema": 1,
+  "version": "0.7.7",
+  "generatedAt": "2026-12-20T13:25:41.469Z",
+  "platform": "win32",
+  "node": "22.23.4",
+  "baseline": "v0.7.6 0133770",
+  "isolatedRoot": "<test-root>",
+  "syntheticOnly": true,
+  "formalDshUntouched": true,
+  "tgz": {
+    "file": "dsh-environment-packer-0.7.7.tgz",
+    "bytes": 240703,
+    "sha256": "1ff70d50945e54d15bf80949db3cd46aca106b194c4e39419772fef72b227d3c"
+  },
+  "passed": 15,
+  "total": 15,
+  "results": [
+    {
+      "test": "credentials-test.mjs",
+      "status": "PASS",
+      "exitCode": 0,
+      "durationMs": 175,
+      "summary": {
+        "status": "PASS",
+        "checks": 7
+      }
+    },
+    {
+      "test": "folder-backup-test.mjs",
+      "status": "PASS",
+      "exitCode": 0,
+      "durationMs": 1252,
+      "summary": {
+        "status": "PASS",
+        "files": 24,
+        "bytes": 32096,
+        "sessions": 2,
+        "redacted": 2,
+        "checks": 10
+      }
+    },
+    {
+      "test": "session-index-test.mjs",
+      "status": "PASS",
+      "exitCode": 0,
+      "durationMs": 874,
+      "summary": {
+        "status": "PASS",
+        "sessions": 4,
+        "mismatched": 1,
+        "checks": 7,
+        "files": 22
+      }
+    },
+    {
+      "test": "ui-overview-test.mjs",
+      "status": "PASS",
+      "exitCode": 0,
+      "durationMs": 600,
+      "summary": {
+        "status": "PASS",
+        "checks": 22
+      }
+    },
+    {
+      "test": "client-bundle-test.mjs",
+      "status": "PASS",
+      "exitCode": 0,
+      "durationMs": 145,
+      "summary": {
+        "status": "PASS",
+        "checks": 30,
+        "tabs": 3
+      }
+    },
+    {
+      "test": "cold-retention-test.mjs",
+      "status": "PASS",
+      "exitCode": 0,
+      "durationMs": 11599,
+      "summary": null
+    },
+    {
+      "test": "tgz-test.mjs",
+      "status": "PASS",
+      "exitCode": 0,
+      "durationMs": 328,
+      "summary": null
+    },
+    {
+      "test": "v074-inode-precision.cjs",
+      "status": "PASS",
+      "exitCode": 0,
+      "durationMs": 730,
+      "summary": null
+    },
+    {
+      "test": "v074-ps1-encoding.cjs",
+      "status": "PASS",
+      "exitCode": 0,
+      "durationMs": 397,
+      "summary": null
+    },
+    {
+      "test": "v075-regression-manifest.mjs",
+      "status": "PASS",
+      "exitCode": 0,
+      "durationMs": 146,
+      "summary": {
+        "status": "PASS",
+        "formalEntries": 22,
+        "nodeEntries": 16,
+        "powerShellEntries": 6,
+        "requiresDshClosed": [],
+        "classifiedUtilities": 1,
+        "checks": 8
+      }
+    },
+    {
+      "test": "v077-compat-test.mjs",
+      "status": "PASS",
+      "exitCode": 0,
+      "durationMs": 238,
+      "summary": {
+        "status": "PASS",
+        "checks": 5
+      }
+    },
+    {
+      "test": "v077-backup-integrity-test.mjs",
+      "status": "PASS",
+      "exitCode": 0,
+      "durationMs": 4281,
+      "summary": {
+        "status": "PASS",
+        "checks": 3
+      }
+    },
+    {
+      "test": "v077-release-consistency-test.mjs",
+      "status": "PASS",
+      "exitCode": 0,
+      "durationMs": 1172,
+      "summary": {
+        "status": "PASS",
+        "bytes": 240703,
+        "sha256": "1ff70d50945e54d15bf80949db3cd46aca106b194c4e39419772fef72b227d3c",
+        "files": 67,
+        "checks": 7
+      }
+    },
+    {
+      "test": "restore-test.mjs",
+      "status": "PASS",
+      "exitCode": 0,
+      "durationMs": 25019,
+      "summary": {
+        "status": "PASS",
+        "scenarios": 13
+      }
+    },
+    {
+      "test": "restore-host-test.mjs",
+      "status": "PASS",
+      "exitCode": 0,
+      "durationMs": 23351,
+      "summary": {
+        "status": "PASS",
+        "restoredFiles": 81,
+        "sessions": [
+          "session-target-only",
+          "session-host1"
+        ],
+        "packerVersion": "0.7.7",
+        "incompatible": [
+          "packer-old-plugin"
+        ]
+      }
+    }
+  ],
+  "notes": [
+    "All tests use synthetic data and isolated DSH_HOME/profile/port under <test-root> (E drive).",
+    "restore-host-test uses an isolated copy of the official DSH 0.3.0-rc.4 installation at <sandbox-app-root>; the formal DSH_HOME was not read or modified.",
+    "Real v0.7.6 baseline writer cross-version smoke is recorded separately in evidence/v0.7.7/v076-baseline-cross-version.json."
+  ]
+}

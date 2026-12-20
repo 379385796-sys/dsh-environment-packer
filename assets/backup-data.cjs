@@ -84,7 +84,7 @@ async function yaml() {
     class Expression { constructor(value) { this.value = value; } }
     const js = new Y.Type('tag:yaml.org,2002:js', { kind: 'scalar', construct: value => new Expression(value), instanceOf: Expression, represent: value => value.value });
     const schema = Y.DEFAULT_SCHEMA.extend([js]);
-    return { load: text => Y.load(text, { schema }), dump: value => Y.dump(value, { schema, noRefs: true, lineWidth: -1, sortKeys: false }) };
+    return { load: (text, options = {}) => Y.load(text, { schema, ...options }), dump: value => Y.dump(value, { schema, noRefs: true, lineWidth: -1, sortKeys: false }) };
   });
   return yamlPromise;
 }

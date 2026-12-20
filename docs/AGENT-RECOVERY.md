@@ -1,6 +1,12 @@
-# Agent 恢复指南
+# Agent 恢复指南（v0.7.7）
 
 本文件面向**目标 DSH 中的 Agent**，也面向维护 Packer 的人。它说明如何读懂一个备份文件夹、如何判断目标环境、哪些决定必须问用户，以及 Session 与 Workspace 的路径问题该怎么处理。
+
+> **v0.7.7 安全恢复 CLI**：如果目标机已安装 Packer 0.7.7，优先让用户**完全退出 DSH**，再运行
+> `node bin/restore.mjs --backup <备份文件夹> --home <目标 DSH_HOME> --app-root <DSH 安装目录>` 只读预演；
+> 核对报告中的冲突与不兼容插件后加 `--apply`。它会做恢复前快照、结构化合并、冲突保留双方原件、失败/中断回滚，并把报告写到 `<DSH_HOME>/.packer-restore/<run>/restore-report.json`。手工恢复时仍按本指南流程执行。
+>
+> DSH 0.3 起，用户设置位于当前 Profile 的 `cordis.patch.yml` 与 `$DSH_HOME/cordis.patch.yml`；旧的 `$DSH_HOME/settings.yaml` 只在首次启动时被导入一次并重命名为 `settings.yaml.imported`。`storages/workspace.json` 的 `tables.workspaces` 以 WorkspaceId（UUID）为键，路径在记录的 `path` 字段。
 
 备份文件夹里还有一份同源但更贴近本次数据的版本：`docs/01-restore.md` 到 `docs/05-limits.md`。以那份为准，本文件是它的完整背景。
 
@@ -39,8 +45,8 @@
 ## 4. 安全落盘
 
 1. 让用户**完全退出 DSH**（含托盘），确认进程消失。
-2. 将要覆盖的现有文件先复制到 `<目标>/.pre-restore-<时间>/`，不删除用户数据。
-3. 恢复顺序：`data/profile/package.json` 与 `cordis.patch.yml` → `node_modules`（或重装）→ `storages/`、`memory/`、`skills/`、`AGENTS.md` → `sessions/` 与 `workspace.json` 的路径适配 → `data/packages/` → `data/workspaces/`、`data/agents/` → 经用户同意的 `data/inbox/`。
+2. 优先使用 `node bin/restore.mjs ... --apply`（见文首）；手工恢复时把将要覆盖的现有文件先复制到 `<目标>/.pre-restore-<时间>/`，不删除用户数据。
+3. 手工恢复顺序：`data/profile/package.json` 与 `cordis.patch.yml` → `node_modules`（或重装）→ `storages/`、`memory/`、`skills/`、`AGENTS.md` → `sessions/` 与 `workspace.json` 的路径适配 → `data/packages/` → `data/workspaces/`、`data/agents/` → 经用户同意的 `data/inbox/`。
 4. 备份文件夹保持只读；需要试验就在副本上做。
 
 ## 5. Session 与 Workspace（最关键）
@@ -64,7 +70,7 @@
 
 ### 工作区登记表
 
-`storages/workspace.json`：`unit: workspace/v2`，`tables.workspaces` 以规范化路径为键，值含 `path`、`title`、`sessionIds`；`global.workspaceIds / archivedSessionIds / pinnedSessionIds` 决定可见性。`sessionIds` 常带 `session-` 前缀，磁盘目录名不一定带。
+`storages/workspace.json`：`unit: workspace/v2`，DSH 0.3 的 `tables.workspaces` 以 **WorkspaceId（UUID）** 为键，记录含 `path`、`title`、`sessionIds`、`createdAt`、`updatedAt`（旧数据可能以规范化路径为键）；`global.initialized / defaultWorkspaceId / workspaceIds / archivedSessionIds / pinnedSessionIds` 决定可见性。`sessionIds` 常带 `session-` 前缀，磁盘目录名不一定带。更完整的结构见备份内 `docs/03-sessions.md`。
 
 ### 三种策略
 

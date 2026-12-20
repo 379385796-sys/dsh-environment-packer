@@ -37,7 +37,7 @@ const USER_HOME = new Set([
 
 // Runtime state, caches and packer's own task area: reproducible, not user data.
 const OMIT_HOME = new Set([
-  'profiles', 'cache', 'logs', 'telemetry', 'dsh-runtimes', '.packer-cold',
+  'profiles', 'cache', 'logs', 'telemetry', 'dsh-runtimes', '.packer-cold', '.packer-restore',
   'subagent-gc-backup', '.anonymous-user-id', 'dsh-skills-manager.log',
   'PACKER-CLIENT-PREFERENCES.json', 'PACKER-RESTORE-RESULT.json', 'PACKER-TOOL-PROVENANCE.json',
 ]);
@@ -244,8 +244,7 @@ async function inventory(options) {
     seen.add(key);
     const stat = fs.lstatSync(source);
     if (!stat.isFile() || stat.isSymbolicLink()) C.fail('SOURCE_TYPE_OR_SIZE');
-    const base = relative.split('/').pop();
-    if (CR.isCredentialFile(base) || CR.isCredentialFile(relative)) {
+    if (CR.isCredentialFile(relative)) {
       credentials.excluded.push({ path: relative, bytes: stat.size, reason: 'credential-file' });
       return;
     }
@@ -425,11 +424,12 @@ async function inventory(options) {
 
   // Declared plugins: installed manifest, local tgz source, native tools.
   const pkg = sourceJson(path.join(options.profileDir, 'package.json'));
-  const packages = [], tools = [];
+  const packages = [], tools = [], packageManifests = [];
   for (const [name, spec] of Object.entries({ ...pkg.dependencies, ...pkg.optionalDependencies }).sort()) {
     const installed = path.join(options.profileDir, 'node_modules', name, 'package.json');
     if (!fs.existsSync(installed)) C.fail('DECLARED_DEPENDENCY_MISSING');
     const m = sourceJson(installed);
+    packageManifests.push({ name, manifest: m });
     const record = {
       name, version: m.version, spec,
       sourceKind: typeof spec === 'string' && spec.startsWith('file:') ? 'file' : typeof spec === 'string' && !/^[\^~<>=*\d]/.test(spec) ? 'external' : 'registry',
@@ -454,31 +454,114 @@ async function inventory(options) {
     packages.push(record);
   }
 
-  if (pkg.dependencies?.['dsh-mnemon']) {
-    const npmRoot = path.join(process.env.APPDATA || path.join(os.homedir(), 'AppData/Roaming'), 'npm/node_modules/@mnemon-dev/mnemon');
-    const manifest = path.join(npmRoot, 'package.json');
-    if (fs.existsSync(manifest)) {
-      const m = sourceJson(manifest), alias = '@mnemon-dev/mnemon-' + process.platform + '-' + process.arch;
-      const np = path.join(npmRoot, 'node_modules', alias, 'package.json');
-      if (m.name === '@mnemon-dev/mnemon' && fs.existsSync(np)) {
-        const native = sourceJson(np), expected = m.version + '-' + process.platform + '-' + process.arch;
-        const file = path.join(path.dirname(np), 'bin/mnemon.exe');
-        if (native.name === '@mnemon-dev/mnemon' && native.version === expected
-          && m.optionalDependencies?.[alias] === 'npm:@mnemon-dev/mnemon@' + expected && fs.existsSync(file)) {
-          const configured = layout.mnemonCliPaths[0];
-          const actual = configured && path.isAbsolute(configured) && fs.existsSync(configured) ? configured : file;
-          const sha256 = C.sha(C.readStable(file));
-          if (configured && (!path.isAbsolute(configured) || !fs.existsSync(configured) || C.sha(C.readStable(actual)) !== sha256)) {
-            layout.missing.push({ code: 'MNEMON_RUNTIME_SOURCE_UNPROVEN', critical: false });
-          } else {
-            const archivePath = 'data/packages/native-mnemon/mnemon.exe';
-            add(actual, archivePath);
-            tools.push({ name: 'mnemon', version: m.version, platform: process.platform, arch: process.arch, archivePath, sha256, source: 'official-npm-platform-package' });
+  if (pkg.dependencies?.['dsh-mnemon'] || pkg.optionalDependencies?.['dsh-mnemon'] || layout.mnemonCliPaths.length) {
+    let npmInfo = null;
+    try {
+      const npmRoot = path.join(process.env.APPDATA || path.join(os.homedir(), 'AppData/Roaming'), 'npm/node_modules/@mnemon-dev/mnemon');
+      const manifest = path.join(npmRoot, 'package.json');
+      if (fs.existsSync(manifest)) {
+        const m = sourceJson(manifest), alias = '@mnemon-dev/mnemon-' + process.platform + '-' + process.arch;
+        const np = path.join(npmRoot, 'node_modules', alias, 'package.json');
+        if (m.name === '@mnemon-dev/mnemon' && fs.existsSync(np)) {
+          const native = sourceJson(np), expected = m.version + '-' + process.platform + '-' + process.arch;
+          const file = path.join(path.dirname(np), 'bin/mnemon.exe');
+          if (native.name === '@mnemon-dev/mnemon' && native.version === expected
+            && m.optionalDependencies?.[alias] === 'npm:@mnemon-dev/mnemon@' + expected && fs.existsSync(file)) {
+            npmInfo = { version: m.version, file };
           }
         }
       }
+    } catch { npmInfo = null; }
+
+    // The profile's configured cliPath is the runtime actually used by the
+    // source environment (for example an external data root's
+    // packages/native-mnemon/mnemon.exe). Prefer it over guessing the npm
+    // global location, which in a real DSH install was absent and caused the
+    // runtime to be silently omitted from an otherwise successful backup.
+    let configured = null, configuredMissing = false;
+    for (const candidate of layout.mnemonCliPaths) {
+      if (typeof candidate !== 'string' || !path.isAbsolute(candidate)) continue;
+      try {
+        const st = fs.lstatSync(candidate);
+        if (st.isFile() && !st.isSymbolicLink() && /^mnemon(?:\.exe)?$/i.test(path.basename(candidate))) { configured = candidate; break; }
+        configuredMissing = true;
+      } catch { configuredMissing = true; }
     }
-    if (!tools.length) layout.missing.push({ code: 'MNEMON_RUNTIME_NOT_CAPTURED', critical: false });
+    const chosen = configured || npmInfo?.file || null;
+    if (chosen) {
+      const sha256 = C.sha(C.readStable(chosen));
+      const archivePath = 'data/packages/native-mnemon/mnemon.exe';
+      add(chosen, archivePath);
+      tools.push({
+        name: 'mnemon', version: npmInfo?.version ?? null, platform: process.platform, arch: process.arch,
+        archivePath, sha256, source: configured ? 'configured-cli-path' : 'official-npm-platform-package',
+        ...(configured ? { configuredPath: configured } : {}),
+      });
+      if (configured && npmInfo && C.sha(C.readStable(npmInfo.file)) !== sha256) {
+        layout.missing.push({ code: 'MNEMON_RUNTIME_SOURCE_UNPROVEN', critical: false, plugin: 'dsh-mnemon',
+          detail: 'configured cliPath differs from the npm-installed runtime; the configured file actually used by the profile was captured' });
+      }
+    } else {
+      if (configuredMissing) {
+        layout.missing.push({ code: 'MNEMON_RUNTIME_SOURCE_MISSING', critical: false, plugin: 'dsh-mnemon',
+          detail: 'configured mnemon cliPath does not exist; reinstall the mnemon runtime in the target environment' });
+      }
+      layout.missing.push({ code: 'MNEMON_RUNTIME_NOT_CAPTURED', critical: false, plugin: 'dsh-mnemon',
+        detail: 'native runtime not found; memory data is backed up but the target must reinstall the mnemon plugin/runtime' });
+    }
+  }
+
+  // Every declared plugin must have all of its runtime entry files in the
+  // backup. Byte-level verification cannot catch a file omitted by a filename
+  // filter: v0.7.6 shipped a "verified" backup whose own assets/credentials.cjs
+  // was missing, so the plugin could not load after restore.
+  const captured = new Set(files.map(f => f.path.toLowerCase()));
+  for (const { name, manifest: m } of packageManifests) {
+    const prefix = `data/profile/node_modules/${name.toLowerCase()}/`;
+    const exact = new Set(['package.json']);
+    const patterns = [];
+    const addTarget = (value, key = '') => {
+      if (typeof value !== 'string' || !value.startsWith('./')) return;
+      if (key === 'types' || key === 'typings' || key === 'source') return;
+      const rel = value.replace(/^\.\/+/, '').replace(/\\/g, '/');
+      if (!rel || rel.startsWith('../') || rel.includes('/../')) return;
+      if (rel.includes('*')) patterns.push(rel);
+      else exact.add(rel.toLowerCase());
+    };
+    // Node ignores `main`/`module` when `exports` is present; check whichever
+    // resolution rule the host will actually use. Icons are display metadata,
+    // not a runtime entry, so a missing icon is not a critical coverage gap.
+    if (m.exports === undefined) {
+      if (typeof m.main === 'string') addTarget(m.main.startsWith('./') ? m.main : './' + m.main);
+      if (typeof m.module === 'string') addTarget(m.module.startsWith('./') ? m.module : './' + m.module);
+    }
+    const patches = m.dsh?.bundle?.patch;
+    for (const p of Array.isArray(patches) ? patches : [patches]) if (typeof p === 'string') addTarget(p.startsWith('./') ? p : './' + p);
+    const visitExports = (value, key = '') => {
+      if (typeof value === 'string') addTarget(value, key);
+      else if (Array.isArray(value)) value.forEach(item => visitExports(item, key));
+      else if (value && typeof value === 'object') for (const [childKey, child] of Object.entries(value)) visitExports(child, childKey);
+    };
+    if (m.exports !== undefined) visitExports(m.exports);
+    const missingFiles = [];
+    for (const rel of exact) {
+      if (!captured.has(`${prefix}${rel}`)) missingFiles.push(rel);
+    }
+    for (const pattern of patterns) {
+      const re = new RegExp('^' + pattern.split('*').map(part => part.replace(/[.+?^${}()|[\]\\]/g, '\\$&')).join('.*') + '$');
+      let found = false;
+      for (const pathKey of captured) {
+        if (!pathKey.startsWith(prefix)) continue;
+        if (re.test(pathKey.slice(prefix.length))) { found = true; break; }
+      }
+      if (!found) missingFiles.push(pattern);
+    }
+    for (const rel of missingFiles) {
+      const detail = `${name} runtime file is missing from the backup: ${rel}`;
+      if (!layout.missing.some(x => x.code === 'PLUGIN_RUNTIME_FILE_MISSING' && x.plugin === name && x.path === rel)) {
+        layout.missing.push({ code: 'PLUGIN_RUNTIME_FILE_MISSING', plugin: name, path: `data/profile/node_modules/${name}/${rel}`, critical: true, detail });
+      }
+    }
   }
 
   files.sort((a, b) => a.path.localeCompare(b.path, 'en'));

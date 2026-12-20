@@ -1,0 +1,19 @@
+{
+  "schema": 1,
+  "description": "Cross-version restore using a real v0.7.6 baseline writer backup (DSH 0.2.2-rc.5 tag) restored by v0.7.7 into DSH 0.3.0-rc.4 target",
+  "baseline": {
+    "path": "<read-only baseline v0.7.6> (read-only baseline clone, v0.7.6)",
+    "packerVersion": "0.7.6",
+    "manifestHasCoverageComplete": false,
+    "backupFiles": 23
+  },
+  "restore": {
+    "v077RestoredFiles": 9,
+    "addedBundles": ["@deepseek-ai/dsh-base", "plugin-good"],
+    "incompatiblePlugins": ["plugin-old"],
+    "bundles": ["@deepseek-ai/dsh-base", "plugin-good"],
+    "sessionRestored": true
+  },
+  "status": "PASS",
+  "note": "Synthetic fixture only; no formal DSH data, credentials or processes used."
+}

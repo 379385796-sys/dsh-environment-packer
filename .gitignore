@@ -11,3 +11,5 @@ test/tmp-*/
 .env*
 .credentials.*
 .DS_Store
+.research/
+# Keep release checksums/notes tracked, but not locally built archives.

@@ -1,6 +1,6 @@
-# 备份格式
+# 备份格式（v0.7.7）
 
-v0.7.6 的环境备份是一个独立文件夹，不是归档文件。目标 Agent 读它，人也可以直接看。
+v0.7.7 的环境备份是一个独立文件夹，不是归档文件，格式与 v0.7.6 相同（`dsh-environment-backup/1`）。目标 Agent 读它，人也可以直接看；已安装 v0.7.7 时也可用恢复 CLI 安全合并回目标环境。
 
 ## 目录结构
 
@@ -62,8 +62,8 @@ Get-Content checksums.sha256 | ForEach-Object {
 | `counts` | 文件数与字节数，**不含** `manifest.json` 与 `checksums.sha256` |
 | `domains` | 各数据域的文件数与字节数 |
 | `gaps` | `{code, critical}` 列表；`SESSION_NOT_INDEXED` 表示过大未解析的会话 |
-| `coverage` | 数据根、被排除项、未归类项、插件数据、本地源、历史快照 |
-| `credentials` | 凭据策略与排除/清空的数目（不含任何值） |
+| `coverage` | 数据根、被排除项、未归类项、插件数据、本地源、历史快照；`complete`/`audit` 给出覆盖完整性结论（声明插件入口文件缺失等关键缺口时为 `false`）；`meta/coverage.json` 同步包含 `complete`/`audit` |
+| `credentials` | 凭据策略与排除/清空的数目（不含任何值）；完整逐文件排除/脱敏/opaque 记录在 `meta/coverage.json` 的 `credentials` |
 | `verification` | 校验方式（逐文件重算 SHA-256）与结果 |
 | `limits` | 明确声明：不含工程源码、不含安装程序、无归档容量上限、不兼容旧 ZIP |
 
@@ -72,6 +72,18 @@ Get-Content checksums.sha256 | ForEach-Object {
 不再有单文件 128 MiB、总载荷 2 GiB、60,000 条目的限制。文件按 1 MiB 分块流式复制并边复制边计算哈希，单个大文件不会进入内存。
 
 仍受真实条件约束：磁盘剩余空间、文件系统限制、路径长度、权限、占用、重解析点。目标物理路径超过 240 字符时明确失败（`TARGET_PATH_TOO_LONG`）。
+
+## 恢复 CLI 生成的运行目录
+
+安全恢复不会修改备份文件夹。运行时在目标创建 `<DSH_HOME>/.packer-restore/<时间>-<随机>/`：
+
+- `restore-journal.json` + `ops.ndjson`：事务状态与逐项变更日志；
+- `snapshot/`：被覆盖/合并文件的恢复前快照；
+- `conflicts/<备份相对路径>`：与目标冲突时保留的备份副本（目标原件仍在原处）；
+- `disabled-plugins.json` / `disabled-plugins.yml`：因不兼容当前 DSH 版本而未启用的插件与补丁条目；
+- `restore-report.json`（或失败时的 `restore-failed.json`/`rollback-report.json`）。
+
+完整写入后逐文件重算 SHA-256；本引擎合并/改写的 `package.json`、`cordis.patch.yml`、`workspace.json` 必须能严格解析，否则中止并回滚。从备份原样复制且哈希一致的第三方 JSON/YAML/会话若源文件自身无法严格解析，只记录 warning，不改写字节。失败或中断由下次运行自动回滚。
 
 ## 写入与提交
 

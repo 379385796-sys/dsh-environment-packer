@@ -1,0 +1,10 @@
+{
+  "schema": 1,
+  "description": "Differential comparison of lib/semver-lite.js range semantics against the official semver 7.8.6 bundled in DSH 0.3.0-rc.4 with includePrerelease: true",
+  "officialSemver": "7.8.6 (extracted read-only from DSH 0.3.0-rc.4 resources/app.asar for research)",
+  "versionsTested": 13,
+  "rangesTested": 27,
+  "checks": 351,
+  "mismatches": 0,
+  "notes": "Ranges include engines.dsh/peer ranges used by real DSH plugins, caret/tilde/wildcard/hyphen ranges, partial versions, empty alternatives and prerelease boundaries. Empty whole range is rejected by DSH itself before satisfies."
+}

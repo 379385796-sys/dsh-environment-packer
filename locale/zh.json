@@ -1,6 +1,6 @@
 {
   "meta": {
     "title": "环境备份",
-    "description": "离线完整环境备份：将当前 DSH 环境保存为结构化文件夹，可在目标 DSH 中通过自然语言由 Agent 完成恢复。不保存 API Key。"
+    "description": "离线完整环境备份与安全恢复：结构化文件夹可由目标 Agent 或退出 DSH 后的 restore CLI 恢复；冲突保留双方原件，不保存 API Key。"
   }
 }

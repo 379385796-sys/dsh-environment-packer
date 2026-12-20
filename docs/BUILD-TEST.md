@@ -1,4 +1,4 @@
-# 构建与测试
+# 构建与测试（v0.7.7）
 
 ## 构建
 
@@ -10,10 +10,10 @@
 node bin/build-tgz.mjs      # 或使用 lib/tgz.js#packToTgz
 ```
 
-产物 `dsh-environment-packer-0.7.6.tgz`，含 `package.json#files` 白名单内的文件。检查 TGZ 内容而不是只检查源码目录：
+产物 `dsh-environment-packer-0.7.7.tgz`，含 `package.json#files` 白名单内的文件（含 `bin/restore.mjs`、`lib/restore.js`、`lib/semver-lite.js`）。检查 TGZ 内容而不是只检查源码目录：
 
 ```powershell
-tar -tzf dsh-environment-packer-0.7.6.tgz | Sort-Object
+tar -tzf dsh-environment-packer-0.7.7.tgz | Sort-Object
 ```
 
 必须**不含**：`bin/*.exe`、恢复器脚本、Sandbox 数据、测试备份、真实密钥、私人日志。
@@ -45,7 +45,22 @@ node test\tgz-test.mjs               # 发布打包
 node test\v074-inode-precision.cjs   # NTFS 64 位文件编号
 node test\v074-ps1-encoding.cjs      # 所有 .ps1 必须是 UTF-8 BOM
 node test\v075-regression-manifest.mjs  # 清单自检
+node test\v077-compat-test.mjs       # 0.3.0 兼容：exports/DSH_HOME/sameOrigin/webServer/版本解析
+node test\v077-backup-integrity-test.mjs # 凭据误伤、Mnemon 运行时、插件入口缺口、覆盖完整性
+node test\restore-test.mjs           # 恢复：同版本/历史备份、合并、冲突、映射、回滚、崩溃恢复、占用
 ```
+
+### 真实沙箱宿主链路（v0.7.7）
+
+需要一份**独立复制的** DSH 0.3.0-rc.4 安装目录（绝不能用正式安装目录，也不要读取正式 `DSH_HOME`）和构建好的 TGZ：
+
+```powershell
+$env:DSH_PACKER_TEST_APP_ROOT='<isolated copy of DSH 0.3.0-rc.4 install root>'
+$env:DSH_PACKER_TEST_TGZ='<repo>\dist\dsh-environment-packer-0.7.7.tgz'
+node test\restore-host-test.mjs
+```
+
+测试在独立 `DSH_HOME`/Profile/端口下安装 TGZ、备份合成环境、用 `bin/restore.mjs` 恢复到非空目标、启动沙箱宿主并验证恢复的 Packer 路由、客户端 boot 条目、烟雾插件、会话 `listSessions`/`readSession`、旧不兼容插件未被导入、进程检测不把无关正式 DSH 当作写入者。缺少上述环境变量时该测试打印 `SKIP` 并以 0 退出。
 
 ### 助手 UI（WPF）
 
@@ -76,7 +91,7 @@ node test\run-regressions.mjs
 ## 真实宿主验证
 
 1. 用隔离 `DSH_HOME`（如 `E:\DSH-Test-Home`）启动 DeepSeek Harness，安装 TGZ。
-2. 确认 **设置 → 环境备份** 显示 0.7.6，三个选项卡、卡片与文案符合 [ui-design.md](ui-design.md)。
+2. 确认 **设置 → 环境备份** 显示 0.7.7，三个选项卡、卡片与文案符合 v0.7.7 说明。
 3. 走一次完整冷备份：选择文件夹 → 助手接管 → 正常退出 → 完成 → 打开备份文件夹 / 复制恢复指令。
 4. 在**另一个**隔离 DSH 中，只给 Agent 备份文件夹路径与自然语言指令，观察它是否先只读检查、是否集中提问、是否实际验证。
 5. 截图必须来自真实运行界面，且不含真实私人数据、路径或密钥。

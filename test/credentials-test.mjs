@@ -15,6 +15,40 @@ for (const name of ['environment.json', 'data/home/storages/workspace.json', 'pa
   'tokens.json', 'statistics.json']) {
   assert.equal(CR.isCredentialFile(name), false, `must be kept: ${name}`);
 }
+// 2b. Program code, installed packages and memory documents are not credential stores,
+// even when their path or filename contains secret/token/cookie/credentials.
+for (const name of [
+  'data/profile/node_modules/dsh-environment-packer/assets/credentials.cjs',
+  'data/profile/node_modules/dshmarket/lib/webdav-secret.js',
+  'data/profile/node_modules/markdown-it/lib/token.mjs',
+  'data/profile/node_modules/puppeteer-core/lib/cjs/puppeteer/common/Cookie.js',
+  'data/profile/node_modules/chromium-bidi/lib/cjs/protocol/cookies.js',
+  'data/profile/node_modules/mysql2/lib/auth_plugins/token.js',
+  'data/profile/node_modules/dsh-cost-meter/token.json',
+  'data/profile/node_modules/dsh-cost-meter/tokens.json',
+  'data/home/memory/dsh-auth-cookie-guard-dsh-0-2-1-rc-5-2026-12-01.md',
+  'data/workspaces/memory-abc/data/note-secret-recipe.md',
+  'data/home/skills/cookie-helper/SKILL.md',
+  'plugins-local/my-plugin/lib/token-secret.js',
+]) assert.equal(CR.isCredentialFile(name), false, `program/doc file must be kept: ${name}`);
+// 2c. Real credential stores outside program code stay excluded.
+for (const name of [
+  'data/home/.credentials.yaml',
+  'data/home/profiles/desktop/.env.local',
+  'data/home/storages/dsh-market/credentials.json',
+  'data/home/storages/plugin/session-cookie.json',
+  'data/profile/local-packages/my-secret.txt',
+  'data/home/profiles/desktop/auth.json',
+  'data/profile/node_modules/pkg/.env',
+  'data/home/node_modules/pkg/.credentials.yaml',
+  'data/home/node_modules/pkg/id_rsa',
+]) assert.equal(CR.isCredentialFile(name), true, `credential store must be excluded: ${name}`);
+// 2d. Unknown/other extensions and keyword-named binary data are user files, not credential stores.
+for (const name of [
+  'data/home/memory/cookie-dough.bin', 'data/home/memory/secret-recipe.xyz',
+  'data/home/memory/token-notes.dat', 'data/home/memory/cookie-pattern.canvas',
+  'data/home/memory/token-log.jsonl', 'data/home/memory/secret.bak',
+]) assert.equal(CR.isCredentialFile(name), false, `non-config file must be kept: ${name}`);
 
 // 3. Secret key names: exact and suffixed only; near-misses are not secrets.
 for (const key of ['apiKey', 'api_key', 'apikey', 'token', 'accessToken', 'refresh_token', 'clientSecret',
@@ -92,8 +126,50 @@ assert.ok(!changed.text.includes('sk-test-1'));
 assert.equal(CR.redactConfig('docs/readme.md', Buffer.from('apiKey: sk-test-1')).status, 'unchanged', 'only JSON/YAML are parsed');
 assert.equal(CR.redactConfig('data/home/x/broken.json', Buffer.from('{"apiKey": ')).status, 'opaque');
 assert.equal(CR.isRewritableConfig('data/profile/node_modules/pkg/package.json', 100), false, 'installed packages are never rewritten');
-assert.equal(CR.isRewritableConfig('data/home/storages/a.json', 5 * 1024 * 1024), false, 'large blobs are not silently rewritten');
-assert.equal(CR.isRewritableConfig('data/home/storages/a.json', 1024), true);
+assert.equal(CR.isRewritableConfig('data/home/storages/a.json', 5 * 1024 * 1024), true, 'ordinary multi-MiB configs are redacted, not skipped');
+assert.equal(CR.isRewritableConfig('data/home/storages/a.json', 65 * 1024 * 1024), false, 'oversize blobs are scanned/excluded or marked opaque');
+assert.equal(CR.isRewritableConfig('data/home/storages/a.bin', 1024), false, 'non-config data is never parsed');
+
+// Quoted keys and flow mappings are redacted too (v0.7.7 regression).
+const quotedYaml = [
+  '- id: demo',
+  '  config:',
+  '    "apiKey": "sk-test-quoted-0123456789"',
+  "    'clientSecret': 'sk-test-single-0123456789'",
+  '    flow: { token: "sk-test-flow-0123456789", model: "keep-me" }',
+  '    keep: visible',
+  '',
+].join('\n');
+const quotedResult = CR.redactLineText(quotedYaml);
+assert.ok(!quotedResult.text.includes('sk-test'), 'quoted/flow YAML secrets must be removed');
+assert.deepEqual(quotedResult.removed.sort(), ['"apiKey"', "'clientSecret'", 'token']);
+assert.ok(quotedResult.text.includes('model: "keep-me"'), 'non-secret flow field survives');
+assert.ok(quotedResult.text.includes('keep: visible'));
+assert.equal(CR.looksLikeSecretAssignment('config: { token: "sk-test-flow-0123456789" }'), true);
+assert.equal(CR.looksLikeSecretAssignment('"apiKey": "sk-test-quoted-0123456789"'), true);
+const quotedConfig = CR.redactConfig('data/profile/cordis.patch.yml', Buffer.from(quotedYaml));
+assert.equal(quotedConfig.status, 'redacted');
+assert.ok(!quotedConfig.text.includes('sk-test'));
+
+// 7. A hint used to detect secrets inside otherwise opaque files.
+assert.equal(CR.looksLikeSecretAssignment('{"openaiApiKey":"sk-test-abc"}'), true);
+assert.equal(CR.looksLikeSecretAssignment('{"theme":"dark","count":3}'), false);
+assert.equal(CR.looksLikeSecretAssignment('apiKey: ""\n'), false, 'an already-empty value is not a finding');
+assert.equal(CR.looksLikeSecretAssignment('token: sk-test-x\n'), true);
+
+// 8. Streaming scan for oversize configs.
+{
+  const fs = await import('node:fs');
+  const os = await import('node:os');
+  const path = await import('node:path');
+  const dir = fs.mkdtempSync(path.join(process.env.DSH_PACKER_TEST_ROOT || os.tmpdir(), 'packer-cred-scan-'));
+  const secretFile = path.join(dir, 'big-secret.json');
+  const cleanFile = path.join(dir, 'big-clean.json');
+  fs.writeFileSync(secretFile, JSON.stringify({ pad: 'x'.repeat(20000), nested: { apiKey: 'sk-test-big-0123456789' } }));
+  fs.writeFileSync(cleanFile, JSON.stringify({ pad: 'x'.repeat(20000), theme: 'dark', count: 3 }));
+  assert.equal(CR.fileMayContainSecret(secretFile), true);
+  assert.equal(CR.fileMayContainSecret(cleanFile), false);
+}
 
 // 7. A hint used to detect secrets inside otherwise opaque files.
 assert.equal(CR.looksLikeSecretAssignment('{"openaiApiKey":"sk-test-abc"}'), true);

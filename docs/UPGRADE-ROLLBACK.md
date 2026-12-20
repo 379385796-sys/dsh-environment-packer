@@ -1,5 +1,25 @@
 # 升级与回退 / Upgrade and rollback
 
+## v0.7.7
+
+**升级**
+
+1. 保存工作，正常退出全部 DSH 实例（含托盘）。
+2. 用官方插件路径安装 `dsh-environment-packer-0.7.7.tgz`：
+
+   ```text
+   dsh plugin --profile desktop add "<TGZ 绝对路径>" --offline --ignore-scripts
+   ```
+
+3. 重启后确认 **设置 → 环境备份** 显示 `0.7.7`，宿主为 DSH `0.3.0-rc.4`。
+4. 旧 v0.7.6 备份文件夹不需要转换：`node bin/restore.mjs` 可以直接预演/恢复它们。升级不会修改已有备份、`.packer-cold` 任务记录与其他插件配置。
+
+**回退**
+
+1. 正常退出 DSH，重新安装保留的旧 TGZ 即可（v0.7.7 未改变备份格式、任务锁或 Profile 布局）。
+2. v0.7.7 的恢复运行目录位于 `<DSH_HOME>/.packer-restore/`；回退旧版前可按需保留或手动清理，旧版不会读取它。
+3. 不要覆盖 Profile、删除备份或删除 `.packer-restore` 中仍需追溯的报告/快照。
+
 ## v0.7.6
 
 **升级**

@@ -58,6 +58,13 @@ const NOT_CREDENTIAL_FILES = new Set(['token_total_history.json']);
 /** Extensions whose content can be parsed and rewritten safely. */
 const TEXT_CONFIG = /\.(json|yml|yaml)$/i;
 
+/** Key/certificate stores inside node_modules are hidden by keyword-free
+ * extension rules: private key material is a credential even when bundled in a
+ * package. Public certificates (public/cert/ca/chain/root prefixed names) are
+ * ordinary data and stay. */
+const KEY_STORE_EXTENSION = /\.(?:pem|key|p12|pfx|jks|keystore)$/i;
+const PUBLIC_KEY_FILE = /^(?:public|pub|cert|certificate|ca|chain|root)([._-]|$)/i;
+
 /**
  * Key names whose value is a secret. Matching is exact after normalising
  * separators, plus a suffix rule for names such as `openaiApiKey` or
@@ -104,9 +111,14 @@ function isCredentialFile(relative) {
   // `lib/webdav-secret.js`, `markdown-it/lib/token.mjs` and
   // `puppeteer-core/.../cookies.js` are code that plugins import at runtime.
   // Excluding them by keyword broke imports after a real restore. Exact
-  // credential stores above and field redaction still apply.
+  // credential stores above still apply, and private key material shipped
+  // inside a package is still excluded as a real secret (public certificates
+  // such as public.pem/ca.pem/cert.pem are kept). Field redaction still applies.
   const inNodeModules = normalized.split('/').some(part => part.toLowerCase() === 'node_modules');
-  if (inNodeModules) return false;
+  if (inNodeModules) {
+    if (KEY_STORE_EXTENSION.test(base) && !PUBLIC_KEY_FILE.test(base)) return true;
+    return false;
+  }
   // Program code, documentation, media and binary data are never credential
   // stores by keyword. This protects memory documents and runtime modules
   // whose names happen to contain `token`, `secret`, `cookie` or `credentials`.

@@ -52,7 +52,7 @@
 
 ### 3. 覆盖完整性
 
-- 插件运行时审计：检查声明插件的 `package.json`、`main`/`module`/`icon`/`dsh.bundle.patch`/`exports` 目标（含 `locale/*.json` 通配）；缺失产生关键缺口 `PLUGIN_RUNTIME_FILE_MISSING`，`coverage.complete=false`。
+- 插件运行时审计：检查声明插件的 `package.json`、`main`/`module`/`dsh.bundle.patch`/`exports` 目标（含 `locale/*.json` 通配；顶层 `icon` 展示元数据不参与关键缺口判定，仅当通过 `exports` 导出图标时检查）；缺失产生关键缺口 `PLUGIN_RUNTIME_FILE_MISSING`，`coverage.complete=false`。
 - Mnemon 原生运行时优先从 Profile 配置的 `cliPath` 收录（`source: configured-cli-path`），回退官方 npm 平台包；缺失报告 `MNEMON_RUNTIME_NOT_CAPTURED` 及重装说明。
 - `manifest.json` / `meta/coverage.json` 增加 `coverage.complete`、`coverage.audit`；设置页对关键缺口显示警示，不再把字节校验通过当作覆盖完整。
 

@@ -10,8 +10,9 @@
       "producedBy": "Packer v0.7.7 createFolderBackup on a synthetic DSH 0.3.0-rc.4 profile with v0.7.7 TGZ installed (host template web)",
       "packerVersion": "0.7.7",
       "sourceDshVersion": "0.3.0-rc.4",
-      "files": 104,
-      "bytes": 901904,
+      "checksumEntries": 104,
+      "contentBytes": 901904,
+      "bytesBasis": "contentBytes is manifest content totals of data files before generated docs/index/meta; checksumEntries includes manifest.json",
       "verified": true,
       "coverageComplete": true,
       "gaps": [],
@@ -30,7 +31,7 @@
       "producedBy": "read-only v0.7.6 baseline createFolderBackup on a synthetic DSH 0.2.2-rc.5 profile (legacy format, no coverage.complete)",
       "packerVersion": "0.7.6",
       "sourceDshVersion": "0.2.2-rc.5",
-      "files": 25,
+      "checksumEntries": 25,
       "verified": true,
       "checks": [
         "credential file excluded; fake key redacted",
@@ -61,6 +62,8 @@
       "independentVerification": {
         "source": "evidence/v0.7.7/nl-restore-verification.json#A",
         "packerDefaults": { "status": 200, "version": "0.7.7", "dshVersion": "0.3.0-rc.4" },
+        "clientBootEntry": true,
+        "clientBundleStatus": 200,
         "smokeRoute": 200,
         "sessionsListedAndRead": ["session-host1", "session-skip2"],
         "oldPluginImported": false,
@@ -126,6 +129,8 @@
       "independentVerification": {
         "source": "evidence/v0.7.7/nl-restore-verification.json#C",
         "packerDefaults": { "status": 200, "version": "0.7.7", "dshVersion": "0.3.0-rc.4" },
+        "clientBootEntry": true,
+        "clientBundleStatus": 200,
         "smokeRoute": 200,
         "sessionsListedAndRead": ["session-host1", "session-target-only"],
         "sessionSkip2Absent": true,
@@ -139,5 +144,6 @@
       "verdict": "PASS"
     }
   },
-  "conclusion": "All three natural-language restore scenarios completed by independent Agents using only the backup folder, its recovery guides and natural-language instructions; no Packer restore CLI exists or was used. Independent host restarts confirmed restored Packer, compatible plugins, sessions and preserved target data."
+  "conclusion": "All three natural-language restore scenarios completed by independent Agents using only the backup folder, its recovery guides and natural-language instructions; no Packer restore CLI exists or was used. Independent host restarts confirmed restored Packer (defaults route, client boot entry and client bundle 200), compatible plugins, sessions and preserved target data.",
+  "candidateNote": "Natural-language restore scenarios were executed with the first corrected v0.7.7 candidate TGZ (a10daf0e..., 220,871 bytes). Reviewer-driven follow-up fixes are backup-side only (coverage.audit counts, node_modules private-key file rule, docs wording) and do not change restore-guide instructions or restored plugin loading; the final TGZ rebuild is verified separately by regression-v0.7.7.json and v077-release-consistency-test."
 }

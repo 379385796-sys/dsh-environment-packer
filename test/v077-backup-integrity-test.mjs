@@ -51,6 +51,14 @@ function makeSource(tag, { brokenEntry = false, mnemonRuntime = true, mnemonMiss
     }
     if (!info.manifest) put(path.join(dir, 'index.js'), '// entry\n');
   }
+  // Private key material bundled inside a package stays excluded; public certs stay.
+  put(path.join(profile, 'node_modules', 'dshmarket', 'private-key.pem'), 'SYNTHETIC-KEY-MATERIAL\n');
+  put(path.join(profile, 'node_modules', 'dshmarket', 'server.key'), 'SYNTHETIC-KEY-MATERIAL\n');
+  put(path.join(profile, 'node_modules', 'dshmarket', 'public.pem'), 'SYNTHETIC-PUBLIC-CERT\n');
+  // Private key material bundled inside a package stays excluded; public certs stay.
+  put(path.join(profile, 'node_modules', 'dshmarket', 'private-key.pem'), '-----BEGIN PRIVATE KEY-----\nFAKE\n-----END PRIVATE KEY-----\n');
+  put(path.join(profile, 'node_modules', 'dshmarket', 'server.key'), 'FAKE-KEY-BYTES');
+  put(path.join(profile, 'node_modules', 'dshmarket', 'public.pem'), '-----BEGIN PUBLIC KEY-----\nPUBLIC\n-----END PUBLIC KEY-----\n');
   if (brokenEntry) {
     const p = path.join(profile, 'node_modules', 'dshmarket', 'package.json');
     const m = JSON.parse(fs.readFileSync(p, 'utf8'));
@@ -132,6 +140,18 @@ function makeSource(tag, { brokenEntry = false, mnemonRuntime = true, mnemonMiss
   const cov = JSON.parse(fs.readFileSync(path.join(src.target, 'meta', 'coverage.json'), 'utf8'));
   assert.equal(cov.complete, true);
   assert.ok(cov.audit && typeof cov.audit === 'object');
+  assert.deepEqual(cov.audit, manifest.coverage.audit, 'meta/coverage.json audit must equal manifest.coverage.audit');
+  assert.equal(manifest.coverage.audit.writtenFiles, manifest.counts.files, 'writtenFiles matches final content-file count');
+  assert.equal(manifest.coverage.audit.excludedCredentialFiles, manifest.credentials.excludedFiles);
+  assert.equal(manifest.coverage.audit.redactedConfigFiles, manifest.credentials.redactedFiles);
+  assert.equal(manifest.coverage.audit.opaqueConfigFiles, manifest.credentials.opaqueFiles);
+  assert.equal(cov.audit.excludedCredentialFiles, cov.credentials.excluded.length);
+  assert.equal(cov.audit.redactedConfigFiles, cov.credentials.redacted.length);
+  assert.equal(cov.audit.opaqueConfigFiles, cov.credentials.opaque.length);
+  assert.ok(cov.audit.excludedCredentialFiles >= 5, 'write-loop exclusions are reflected in the audit counts');
+  assert.ok(cov.audit.redactedConfigFiles >= 2, 'redacted files are reflected in the audit counts');
+  assert.equal(cov.audit.opaqueConfigFiles, 1, 'one opaque oversize config is reflected in the audit counts');
+  assert.ok(cov.credentials.excluded.some(e => e.path.endsWith('private-key.pem') && e.reason === 'credential-file'));
   assert.ok(cov.credentials.excluded.some(e => e.path.endsWith('oversize-key.json') && e.reason === 'large-config-with-secret'));
   assert.ok(cov.credentials.opaque.some(e => e.path.endsWith('oversize-clean.json') && e.reason === 'large-config-not-redacted'));
   assert.equal(fs.readFileSync(p('data/profile/cordis.patch.yml'), 'utf8').includes(FAKE), false);

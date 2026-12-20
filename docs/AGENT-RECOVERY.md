@@ -107,7 +107,7 @@
 
 - `data/profile/package.json`：`dependencies` 决定装什么，`dsh.profile.bundles` 决定**加载顺序**；合并时不要整体替换目标文件。
 - `data/profile/cordis.patch.yml`：每个条目的 `id`/`name`/`config` 是运行时配置与启用状态来源；合并并保留目标已有配置。
-- **不兼容插件**：按 `engines.dsh` / DSH peer 范围与目标宿主版本判断。不要修改第三方插件的 engines、不要创建豁免、不要强制加载；可在用户同意下暂时从 `dsh.profile.bundles` 移除并标 `disabled: true`，同时**保留依赖、文件与原始配置**，明确报告"需升级到兼容版本后重新启用"。运行时 API 不兼容（宿主不再导出子路径）同理，只能升级插件。
+- **不兼容插件**：按 `engines.dsh` / DSH peer 范围与目标宿主版本判断。不要修改第三方插件的 engines、不要创建豁免、不要强制加载；可在用户同意下暂时不启用（普通行插件在 `cordis.patch.yml` 对应条目设 `disabled: true` 或移除其行；bundle 层才从 `dsh.profile.bundles` 移除），同时**保留依赖、文件与原始配置**，明确报告"需升级到兼容版本后重新启用"。运行时 API 不兼容（宿主不再导出子路径）同理，只能升级插件。
 - **缺失运行时**：`index/plugins.json` 的 `nativeTools` 与 `manifest.gaps` 中的 `MNEMON_RUNTIME_NOT_CAPTURED` 表明原生运行时需要按目标平台重新安装；`data/packages/native-mnemon/` 若存在可按目标路径部署，否则不要跨平台强行复制。
 - **凭据与模型配置**：`.credentials.yaml`、`.env*`、私钥等被排除，备份里清空的字段（`apiKey` 等）为空；恢复时**保留目标现有凭据**，需要时请用户重新填写密钥。现有模型配置（如 `agent-default-model`、`llm-pi-ai`）与作者指定的自定义预设优先保留；用户明确不要的条目不要恢复。
 - `data/packages/`：`file:` 依赖的原始 tgz（带 sha256）与原生工具，恢复前校验哈希再交给安装流程。

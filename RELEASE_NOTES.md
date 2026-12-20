@@ -5,7 +5,7 @@
 > v0.7.7 曾于 2026-12-20 短暂发布过一个范围错误的候选：未经授权新增原生恢复 CLI、恢复引擎、数据合并与回滚执行体系。现已按作者要求**同版本纠偏重发**，完整撤销未授权恢复执行功能，仅保留宿主兼容修复与备份缺陷修复。
 >
 > - 旧错误候选 TGZ：240,703 字节，SHA-256 `1ff70d50945e54d15bf80949db3cd46aca106b194c4e39419772fef72b227d3c`（已撤回）。
-> - 纠偏后 TGZ：`dsh-environment-packer-0.7.7.tgz`，**220,871 字节**，SHA-256 `a10daf0e227bc0478653e63690d5b211ed49f82c37c535c1af6eb17135407098`（与 Release 页 `SHA256SUMS.txt` 一致）。
+> - 纠偏后 TGZ：`dsh-environment-packer-0.7.7.tgz`，**221,675 字节**，SHA-256 `0629e5145335ce38cff337e387f099f1fd41019856df8fa4dcf027bb4394a271`（与 Release 页 `SHA256SUMS.txt` 一致）。
 > - 旧 Release/Tag 已撤回并基于纠偏提交重建；v0.7.6 及更早版本不变。
 
 ## 中文
@@ -62,7 +62,7 @@
 > v0.7.7 briefly published a wrongly scoped candidate on 2026-12-20 that had added an unauthorized native restore CLI, restore engine, merge and rollback execution system. It was withdrawn and re-released as the same version after removing all unauthorized restore functionality and keeping only host-compatibility and backup-defect fixes.
 >
 > - Superseded incorrect candidate TGZ: 240,703 bytes, SHA-256 `1ff70d50945e54d15bf80949db3cd46aca106b194c4e39419772fef72b227d3c` (withdrawn).
-> - Corrected TGZ: `dsh-environment-packer-0.7.7.tgz`, **220,871 bytes**, SHA-256 `a10daf0e227bc0478653e63690d5b211ed49f82c37c535c1af6eb17135407098` (matches `SHA256SUMS.txt` on the release page).
+> - Corrected TGZ: `dsh-environment-packer-0.7.7.tgz`, **221,675 bytes**, SHA-256 `0629e5145335ce38cff337e387f099f1fd41019856df8fa4dcf027bb4394a271` (matches `SHA256SUMS.txt` on the release page).
 > - The old release/tag were withdrawn and rebuilt from the correction commit; v0.7.6 and earlier are unchanged.
 
 ### Permanent product specification

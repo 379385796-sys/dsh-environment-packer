@@ -9,7 +9,8 @@
       "tokensData": true,
       "presetsData": true,
       "stateData": true,
-      "credentialFileNotRestored": false
+      "hostGeneratedCredentialsFile": true,
+      "sourceFakeKeyHitsInTargetHome": 0
     },
     "pkgBundles": [
       "@deepseek-ai/dsh-base",
@@ -51,6 +52,12 @@
       "version": "0.7.7",
       "dshVersion": "0.3.0-rc.4"
     },
+    "clientBoot": {
+      "pageStatus": 200,
+      "clientBootEntry": true,
+      "clientBundleStatus": 200,
+      "clientBundleHasModuleLoader": true
+    },
     "smokeRoute": 200,
     "smoke": {
       "ok": true,
@@ -90,7 +97,7 @@
       ]
     },
     "oldPluginImported": false,
-    "hostLogTail": "dsh web: http://127.0.0.1:5947/?token=<ephemeral>\n\n"
+    "hostLogTail": "dsh web: http://127.0.0.1:5165/?token=<ephemeral>\n\n"
   },
   "B": {
     "work": {
@@ -98,7 +105,8 @@
       "pluginOldFilesKept": true,
       "memoryDoc": true,
       "legacyState": true,
-      "credentialFileNotRestored": false,
+      "hostGeneratedCredentialsFile": true,
+      "sourceFakeKeyHitsInTargetHome": 0,
       "oldConfigKept": true
     },
     "pkgBundles": [
@@ -151,7 +159,7 @@
       ]
     },
     "oldPluginImported": false,
-    "hostLogTail": "dsh web: http://127.0.0.1:2489/?token=<ephemeral>\n\n"
+    "hostLogTail": "dsh web: http://127.0.0.1:5582/?token=<ephemeral>\n\n"
   },
   "C": {
     "work": {
@@ -164,7 +172,8 @@
       "presetsData": true,
       "tokensData": true,
       "stateData": true,
-      "stateHasNoFakeSourceKey": true
+      "stateHasNoFakeSourceKey": true,
+      "sourceFakeKeyHitsInTargetHome": 0
     },
     "pkgBundles": [
       "@deepseek-ai/dsh-base",
@@ -201,6 +210,12 @@
       "ok": true,
       "version": "0.7.7",
       "dshVersion": "0.3.0-rc.4"
+    },
+    "clientBoot": {
+      "pageStatus": 200,
+      "clientBootEntry": true,
+      "clientBundleStatus": 200,
+      "clientBundleHasModuleLoader": true
     },
     "smokeRoute": 200,
     "smoke": {
@@ -241,6 +256,6 @@
       ]
     },
     "oldPluginImported": false,
-    "hostLogTail": "dsh web: http://127.0.0.1:2493/?token=<ephemeral>\n\n"
+    "hostLogTail": "dsh web: http://127.0.0.1:5590/?token=<ephemeral>\n\n"
   }
 }

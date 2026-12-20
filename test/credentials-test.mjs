@@ -26,6 +26,9 @@ for (const name of [
   'data/profile/node_modules/mysql2/lib/auth_plugins/token.js',
   'data/profile/node_modules/dsh-cost-meter/token.json',
   'data/profile/node_modules/dsh-cost-meter/tokens.json',
+  'data/profile/node_modules/pkg/public.pem',
+  'data/profile/node_modules/pkg/ca-cert.pem',
+  'data/profile/node_modules/pkg/cert.pem',
   'data/home/memory/dsh-auth-cookie-guard-dsh-0-2-1-rc-5-2026-12-01.md',
   'data/workspaces/memory-abc/data/note-secret-recipe.md',
   'data/home/skills/cookie-helper/SKILL.md',
@@ -42,6 +45,9 @@ for (const name of [
   'data/profile/node_modules/pkg/.env',
   'data/home/node_modules/pkg/.credentials.yaml',
   'data/home/node_modules/pkg/id_rsa',
+  'data/profile/node_modules/pkg/private-key.pem',
+  'data/profile/node_modules/pkg/server.key',
+  'data/profile/node_modules/pkg/certs/client.p12',
 ]) assert.equal(CR.isCredentialFile(name), true, `credential store must be excluded: ${name}`);
 // 2d. Unknown/other extensions and keyword-named binary data are user files, not credential stores.
 for (const name of [

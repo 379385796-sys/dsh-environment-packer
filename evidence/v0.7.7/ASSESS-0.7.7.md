@@ -7,11 +7,11 @@
 
 | # | 事故现象 | 归类 | 根因 | v0.7.7 修复 | 验证 | 结果 |
 |---|---|---|---|---|---|---|
-| 1 | `dshmarket/lib/webdav-secret.js`、`dsh-environment-packer/assets/credentials.cjs`、`markdown-it/lib/token.mjs`、chromium-bidi / puppeteer-core / mysql2 / dsh-cost-meter 部分程序文件被排除 | Packer 缺陷 | 凭据过滤对任意路径的文件名关键词做整文件排除（`CREDENTIAL_PATTERN`） | `assets/credentials.cjs` 仅在配置/数据扩展名区域按文件名识别凭据存储；`node_modules` 程序文件、代码/文档/媒体/二进制扩展名及未知扩展名数据不因关键词误删；真实凭据存储（`.credentials.*`、`.env*`、`auth.json`、私钥、`secrets.json` 等）即使位于 `node_modules` 下仍排除 | `test/credentials-test.mjs`、`test/v077-backup-integrity-test.mjs`（含上述真实文件路径与合成凭据正/反向断言） | 通过 |
+| 1 | `dshmarket/lib/webdav-secret.js`、`dsh-environment-packer/assets/credentials.cjs`、`markdown-it/lib/token.mjs`、chromium-bidi / puppeteer-core / mysql2 / dsh-cost-meter 部分程序文件被排除 | Packer 缺陷 | 凭据过滤对任意路径的文件名关键词做整文件排除（`CREDENTIAL_PATTERN`） | `assets/credentials.cjs` 仅在配置/数据扩展名区域按文件名识别凭据存储；`node_modules` 程序文件、代码/文档/媒体/二进制扩展名及未知扩展名数据不因关键词误删；真实凭据存储（`.credentials.*`、`.env*`、`auth.json`、`secrets.json`、`id_rsa` 等）及 `node_modules` 内的私钥/密钥库扩展名（`.pem`/`.key`/`.p12`/`.pfx`/`.jks`/`.keystore`，公开证书 `public/cert/ca/chain/root` 前缀除外）仍排除 | `test/credentials-test.mjs`（含 node_modules 内 `private-key.pem`、`server.key`、`client.p12` 排除与 `public.pem`/`ca-cert.pem` 保留）、`test/v077-backup-integrity-test.mjs`（含上述真实文件路径与合成凭据正/反向断言） | 通过 |
 | 2 | Packer 自身因缺少 `assets/credentials.cjs` 无法加载 | Packer 缺陷（#1 的后果） | 同上 | 同上；`test/v077-backup-integrity-test.mjs` 以 Packer 安装树为夹具断言其 `assets/credentials.cjs`、`client.js`、`index.js`、`icon.svg`、`locale/*.json` 全部收录 | 备份夹具 / 真实沙箱宿主 | 通过 |
 | 3 | 正常 Mnemon 记忆 `.md` 文档被排除 | Packer 缺陷 | 文件名含 `token`/`cookie` 等关键词即整文件排除，未区分文档与凭据 | `.md` 等文档扩展名不按关键词排除；仅精确凭据文件名与配置扩展名规则命中 | `test/credentials-test.mjs`、`test/v077-backup-integrity-test.mjs` | 通过 |
 | 4 | Mnemon 原生运行时未收录 | Packer 缺陷（覆盖遗漏） | 只查 `%APPDATA%/npm/node_modules/@mnemon-dev/mnemon` 全局目录，忽略 Profile 配置的 `cliPath` 与其他真实安装位置 | 扫描优先从 `layout.mnemonCliPaths`（Profile `cordis.patch.yml` 配置）收录并计算 SHA-256、校验来源；回退官方 npm 平台包；缺失写 `MNEMON_RUNTIME_NOT_CAPTURED`（附重装说明） | `test/v077-backup-integrity-test.mjs`（cliPath 路径与缺失缺口）；自然语言恢复夹具 Backup A 检查 | 通过 |
-| 5 | 25,670 条 SHA-256 全通过但备份覆盖有缺口 | 机制缺陷（验收语义） | SHA-256 只覆盖已写入文件；v0.7.6 无插件运行时入口审计，`coverage` 无完整结论 | `assets/backup-scan.cjs` 增加插件运行时审计（`package.json`、`main`/`module`/`icon`/`dsh.bundle.patch`/`exports` 目标含通配）；缺失产生关键缺口 `PLUGIN_RUNTIME_FILE_MISSING` 并令 `manifest.coverage.complete=false`；`meta/coverage.json` 同步 `complete`/`audit`；UI 对关键缺口警示 | `test/v077-backup-integrity-test.mjs`、`test/folder-backup-test.mjs`、`test/v077-scope-test.mjs` | 通过 |
+| 5 | 25,670 条 SHA-256 全通过但备份覆盖有缺口 | 机制缺陷（验收语义） | SHA-256 只覆盖已写入文件；v0.7.6 无插件运行时入口审计，`coverage` 无完整结论 | `assets/backup-scan.cjs` 增加插件运行时审计（`package.json`、`main`/`module`/`dsh.bundle.patch`/`exports` 目标含通配；顶层 `icon` 为展示元数据，不参与关键缺口判定，仅当经 `exports` 导出时检查）；缺失产生关键缺口 `PLUGIN_RUNTIME_FILE_MISSING` 并令 `manifest.coverage.complete=false`；`meta/coverage.json` 同步 `complete`/`audit`，`coverage.audit` 的排除/脱敏/opaque/writtenFiles 在写入后按最终 `credentials` 结果回填；UI 对关键缺口警示 | `test/v077-backup-integrity-test.mjs`（含 `audit` 计数与 `manifest.credentials`/`meta/coverage.json` 一致性断言）、`test/folder-backup-test.mjs`、`test/v077-scope-test.mjs` | 通过 |
 | 6 | 凭据脱敏可能破坏配置结构 / 回写空密钥 | 风险（需验证） | JSON/YAML 行式脱敏后不再解析校验；合并目标配置时可能用空值覆盖有效值 | 脱敏后重新解析 JSON/YAML，失败即中止（`CREDENTIAL_REDACTION_INVALID`）；脱敏覆盖带引号键、单行流式映射、≤64 MiB 配置；>64 MiB 先流式扫描：命中则排除，未命中记 opaque；全部记录在 `meta/coverage.json`。目标已有凭据保留由恢复 Agent 按指南执行 | `test/credentials-test.mjs`、`test/v077-backup-integrity-test.mjs`；自然语言恢复场景 C（保留目标 apiKey/.credentials.yaml） | 通过 |
 | 7 | 旧 v0.7.6 备份跨版本恢复到 DSH 0.3.0-rc.4 | 产品能力（原有设计） | v0.7.6 备份格式未变；缺新字段需容错；DSH 0.3 设置迁移到 `cordis.patch.yml`、`workspace.json` 以 WorkspaceId 为键 | 备份索引/文档适配 0.3 数据模型；v0.7.7 读取旧备份按旧格式容错；恢复指南说明版本差异与插件兼容判断。恢复执行由 Agent 完成 | 自然语言恢复场景 B（真实 v0.7.6 基线写出合成历史备份，独立 Agent 恢复到 0.3.0-rc.4） | 见第 4 节 |
 | 8 | 跨宿主版本不兼容插件需要人工处理 | 第三方兼容 / 产品边界 | 旧插件 `engines.dsh` 不接受 0.3；个别运行时 API 被移除 | Packer 只提供 `index/plugins.json` 与版本事实；恢复指南要求 Agent 保留文件与配置但不启用、不修改第三方 `engines`、不创建豁免，并报告升级要求 | 自然语言恢复场景 A/B/C（不兼容插件未加载、文件保留） | 见第 4 节 |
@@ -19,8 +19,16 @@
 | 10 | 客户端设置页在 0.3.0 不出现 | Packer 兼容缺陷（开发中确认） | `exports` 缺 `./package.json`，0.3.0 `dsh-client-modules` 无法定位包清单 | 增加 `"./package.json": "./package.json"` | `test/v077-compat-test.mjs`；真实沙箱宿主页面 boot 条目（自然语言恢复后复验） | 通过 |
 | 11 | 真实事故中的恢复执行本身 | 产品边界（非缺陷） | 原产品设计即由 Agent 自然语言恢复，且事故报告证明该方式有效（25,670 校验、26 会话、22 依赖、工作区合并、按用户意图保留模型配置等） | 撤销初始 v0.7.7 擅自新增的恢复 CLI/引擎/合并/回滚；恢复永久产品规范写入 `AGENTS.md`、README、恢复指南 | `test/v077-scope-test.mjs`、`test/v077-release-consistency-test.mjs`、独立审查 | 通过 |
 
-### 不属于 Packer 缺陷的项
+### 独立审查发现并已修复（同版本纠偏内）
 
+独立 Reviewer 对首个纠偏提交 `e964391` 给出 CHANGES_REQUESTED；以下问题已修复并重新回归：
+
+1. `manifest.coverage.audit` 的 `excludedCredentialFiles`/`redactedConfigFiles`/`opaqueConfigFiles` 原先取自写入前为空的 inventory 数组，且 `meta/coverage.json` 写出早于 `writtenFiles` 赋值。已改为写入循环结束后按最终 `credentials` 回填并在 `meta/coverage.json` 写出前确定，二者完全一致；`writtenFiles` 等于 `manifest.counts.files`；测试增加数值/一致性断言。
+2. `node_modules` 内的私钥/密钥库文件（`.pem`/`.key`/`.p12`/`.pfx`/`.jks`/`.keystore`，公开证书前缀除外）恢复排除，保持与文档"私钥即使位于 node_modules 下仍排除"一致；`test/credentials-test.mjs` 增加 `node_modules/pkg/private-key.pem`、`server.key`、`certs/client.p12` 排除与 `public.pem`/`ca-cert.pem`/`cert.pem` 保留断言。
+3. 覆盖审计文档移除"顶层 `icon` 缺失产生关键缺口"的夸大表述：顶层 `icon` 是展示元数据，不参与关键缺口判定；仅当通过 `exports` 显式导出图标路径时检查。
+4. 其他审查建议：恢复验证增加真实宿主页面客户端 boot 条目与客户端 bundle 200 的实测记录；恢复证据明确 `checksumEntries` 与 `contentBytes` 口径、记录目标不应出现源合成假密钥；恢复指南修正 DSH 0.3 不兼容插件停用措辞（行插件 `cordis.patch.yml` 设 `disabled: true`，bundle 层才从 `dsh.profile.bundles` 移除）。
+
+### 不属于 Packer 缺陷的项
 - 第三方插件运行时 API 不兼容（宿主移除导出子路径）与 `engines.dsh` 范围过窄：由插件升级解决；Packer 不修改第三方清单。
 - 工作区工程源码、DSH 安装程序、缓存/日志/遥测、其他 Profile 不在备份范围（既定边界，已在 `manifest.limits` 与文档声明）。
 - 旧 v0.7.6 备份中已被旧过滤器删掉的字节无法由 v0.7.7 补回（只能重装备份或重新生成）。

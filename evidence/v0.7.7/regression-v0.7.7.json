@@ -2,7 +2,7 @@
   "schema": 1,
   "version": "0.7.7",
   "scope": "same-version correction: backup-only product, natural-language restore by an independent Agent",
-  "generatedAt": "2026-12-20T14:46:20.034Z",
+  "generatedAt": "2026-12-20T15:17:27.044Z",
   "platform": "win32",
   "node": "22.23.4",
   "baseline": "v0.7.6 0133770",
@@ -11,8 +11,8 @@
   "formalDshUntouched": true,
   "tgz": {
     "file": "dsh-environment-packer-0.7.7.tgz",
-    "bytes": 220871,
-    "sha256": "a10daf0e227bc0478653e63690d5b211ed49f82c37c535c1af6eb17135407098"
+    "bytes": 221675,
+    "sha256": "0629e5145335ce38cff337e387f099f1fd41019856df8fa4dcf027bb4394a271"
   },
   "passed": 14,
   "total": 14,
@@ -21,11 +21,11 @@
       "test": "folder-backup-test.mjs",
       "status": "PASS",
       "exitCode": 0,
-      "durationMs": 1566,
+      "durationMs": 1185,
       "summary": {
         "status": "PASS",
         "files": 24,
-        "bytes": 35395,
+        "bytes": 35693,
         "sessions": 2,
         "redacted": 2,
         "checks": 10
@@ -35,7 +35,7 @@
       "test": "credentials-test.mjs",
       "status": "PASS",
       "exitCode": 0,
-      "durationMs": 210,
+      "durationMs": 140,
       "summary": {
         "status": "PASS",
         "checks": 7
@@ -45,7 +45,7 @@
       "test": "session-index-test.mjs",
       "status": "PASS",
       "exitCode": 0,
-      "durationMs": 1113,
+      "durationMs": 810,
       "summary": {
         "status": "PASS",
         "sessions": 4,
@@ -58,7 +58,7 @@
       "test": "ui-overview-test.mjs",
       "status": "PASS",
       "exitCode": 0,
-      "durationMs": 866,
+      "durationMs": 607,
       "summary": {
         "status": "PASS",
         "checks": 22
@@ -68,7 +68,7 @@
       "test": "client-bundle-test.mjs",
       "status": "PASS",
       "exitCode": 0,
-      "durationMs": 228,
+      "durationMs": 165,
       "summary": {
         "status": "PASS",
         "checks": 30,
@@ -79,35 +79,35 @@
       "test": "cold-retention-test.mjs",
       "status": "PASS",
       "exitCode": 0,
-      "durationMs": 14943,
+      "durationMs": 10138,
       "summary": "PASS: 9/10/11 days, startup/24h/dispose, restart, active lock, competing sweep, task lease, interrupted/corrupt/mismatched state, read-only failure and retry, junctions, hard links, ZIP protection and refreshed history"
     },
     {
       "test": "tgz-test.mjs",
       "status": "PASS",
       "exitCode": 0,
-      "durationMs": 441,
+      "durationMs": 296,
       "summary": "PASS tgz 700KiB payload, PAX long path, exact extraction and no-overwrite"
     },
     {
       "test": "v074-inode-precision.cjs",
       "status": "PASS",
       "exitCode": 0,
-      "durationMs": 1003,
+      "durationMs": 690,
       "summary": "PASS exact directory identity: 6 checks"
     },
     {
       "test": "v074-ps1-encoding.cjs",
       "status": "PASS",
       "exitCode": 0,
-      "durationMs": 227,
+      "durationMs": 182,
       "summary": "PASS v074-ps1-encoding 3 checks (9 scripts)"
     },
     {
       "test": "v075-regression-manifest.mjs",
       "status": "PASS",
       "exitCode": 0,
-      "durationMs": 172,
+      "durationMs": 136,
       "summary": {
         "status": "PASS",
         "formalEntries": 21,
@@ -122,7 +122,7 @@
       "test": "v077-compat-test.mjs",
       "status": "PASS",
       "exitCode": 0,
-      "durationMs": 295,
+      "durationMs": 204,
       "summary": {
         "status": "PASS",
         "checks": 5
@@ -132,7 +132,7 @@
       "test": "v077-backup-integrity-test.mjs",
       "status": "PASS",
       "exitCode": 0,
-      "durationMs": 5429,
+      "durationMs": 3860,
       "summary": {
         "status": "PASS",
         "checks": 3
@@ -142,7 +142,7 @@
       "test": "v077-scope-test.mjs",
       "status": "PASS",
       "exitCode": 0,
-      "durationMs": 273,
+      "durationMs": 168,
       "summary": {
         "status": "PASS",
         "checks": 8,
@@ -153,11 +153,11 @@
       "test": "v077-release-consistency-test.mjs",
       "status": "PASS",
       "exitCode": 0,
-      "durationMs": 1341,
+      "durationMs": 985,
       "summary": {
         "status": "PASS",
-        "bytes": 220871,
-        "sha256": "a10daf0e227bc0478653e63690d5b211ed49f82c37c535c1af6eb17135407098",
+        "bytes": 221675,
+        "sha256": "0629e5145335ce38cff337e387f099f1fd41019856df8fa4dcf027bb4394a271",
         "files": 65,
         "checks": 7
       }

@@ -26,7 +26,7 @@
 
 - **DSH 0.3.0-rc.4 宿主兼容**：`exports` 增加 `./package.json`，真实宿主页面出现 `dsh-environment-packer` 客户端 boot 条目与可加载的客户端 bundle；设置路由 `/plugins/dsh-environment-packer/defaults` 返回 200 且 `version=0.7.7`、`dshVersion=0.3.0-rc.4`；`DSH_HOME` 规范化（空白/`~`）、`sameOrigin`（仅信任绑定地址或同端口回环别名，拒绝 DNS rebinding）、`webServer` 实例替换重注册、安装版本解析（Desktop / argv 内嵌 `app.asar` / 非 Desktop）均有回归测试或在隔离 0.3.0-rc.4 沙箱宿主中实测。
 - **真实事故缺陷回归**：`node_modules` 中 `assets/credentials.cjs`、`lib/webdav-secret.js`、`token.mjs`、cookies/token 相关程序文件及 `.md` 记忆文档不再被凭据过滤误排除；Packer 自身备份后可完整还原并加载；Mnemon 原生运行时从配置 `cliPath` 收录。
-- **覆盖完整性**：声明插件的 `main`/`module`/`exports`/图标/`dsh.bundle.patch` 入口文件缺失会产生关键缺口 `PLUGIN_RUNTIME_FILE_MISSING` 并令 `manifest.coverage.complete=false`；读取/跳过/凭据排除/脱敏/opaque 均有记录；脱敏后的 YAML/JSON 重新解析校验，失败即中止备份。
+- **覆盖完整性**：声明插件的 `main`/`module`/`exports`/`dsh.bundle.patch` 入口文件缺失（以及通过 `exports` 导出的图标路径缺失）会产生关键缺口 `PLUGIN_RUNTIME_FILE_MISSING` 并令 `manifest.coverage.complete=false`；顶层 `icon` 元数据仅用于展示，不参与关键缺口判定。读取/跳过/凭据排除/脱敏/opaque 均有记录；脱敏后的 YAML/JSON 重新解析校验，失败即中止备份。
 - **凭据保护**（合成数据）：真实凭据存储即使位于 `node_modules` 下仍排除；普通程序文件、文档、未知扩展名数据不被关键词误删；合成假 Key 不进入备份；脱敏后的配置结构有效；`meta/coverage.json` 记录每一处排除、脱敏与 opaque。
 - **备份可靠性**（合成故障注入）：中断清理、目标已存在不覆盖、路径越界/重解析点拒绝、读取失败/占用报告、磁盘不足明确失败、Manifest/checksums 重算一致、插件的运行时缺口明确警告。
 - **历史备份格式**：可读取 v0.7.6 在 DSH 0.2.2-rc.5 生成的 `dsh-environment-backup/1`（缺少 `coverage.complete` 等新字段时按旧格式容错读取）。

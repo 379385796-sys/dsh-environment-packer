@@ -339,7 +339,7 @@ window.__ModuleLoader__.load({
         h('section',{className:'ep-card'},h('h3',null,'重要说明'),
           h('p',null,'工作区工程文件需要另外准备。'),
           h('p',null,'API Key 需要在目标环境重新配置。'),
-          h('p',null,'v0.7.7 不兼容旧版 ZIP 环境备份。'),
+          h('p',null,'v0.8.0 不兼容旧版 ZIP 环境备份。'),
           h('p',null,'恢复只通过自然语言交给目标 DSH 中的 Agent：提供备份文件夹路径并说明需求，由 Agent 读取备份与恢复指南后执行；Packer 不提供恢复命令。'),
           h('p',null,'请妥善保存完整备份文件夹，其中可能包含私人会话与插件数据。')),
         h('section',{className:'ep-card'},h('details',null,h('summary',null,'备份范围与限制'),
@@ -362,7 +362,7 @@ window.__ModuleLoader__.load({
 
       return h('section',{className:'ep','aria-label':'环境备份'},
         h('style',null,css),
-        h('header',null,h('h2',null,'环境备份',h('span',{className:'ep-version'},defaults?.version||'0.7.7')),
+        h('header',null,h('h2',null,'环境备份',h('span',{className:'ep-version'},defaults?.version||'0.8.0')),
           h('p',{className:'ep-sub'},'备份当前环境，通过自然语言在新的 DSH 中恢复。')),
         h('div',{className:'ep-tabs',role:'tablist','aria-label':'环境备份功能'},
           tabs.map(([name,label],i)=>h('button',{key:name,id:`ep-tab-${name}`,type:'button',role:'tab','aria-selected':tab===name,

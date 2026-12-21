@@ -1,4 +1,4 @@
-# 构建与测试（v0.7.7）
+# 构建与测试（v0.8.0）
 
 ## 构建
 
@@ -10,10 +10,10 @@
 node bin/build-tgz.mjs      # 或使用 lib/tgz.js#packToTgz
 ```
 
-产物 `dsh-environment-packer-0.7.7.tgz`，含 `package.json#files` 白名单内的文件（备份写入、凭据过滤、冷备份助手与宿主兼容修复；**不含任何恢复 CLI 或恢复引擎**）。检查 TGZ 内容而不是只检查源码目录：
+产物 `dsh-environment-packer-0.8.0.tgz`，含 `package.json#files` 白名单内的文件（备份写入、凭据过滤、冷备份助手与宿主兼容修复；**不含任何恢复 CLI 或恢复引擎**）。检查 TGZ 内容而不是只检查源码目录：
 
 ```powershell
-tar -tzf dsh-environment-packer-0.7.7.tgz | Sort-Object
+tar -tzf dsh-environment-packer-0.8.0.tgz | Sort-Object
 ```
 
 必须**不含**：`bin/*.exe`、恢复器或恢复 CLI 脚本、Sandbox 数据、测试备份、真实密钥、私人日志。
@@ -49,16 +49,19 @@ node test\v077-compat-test.mjs       # 0.3.0 兼容：exports/DSH_HOME/sameOrigi
 node test\v077-backup-integrity-test.mjs # 凭据误伤、Mnemon 运行时、插件入口缺口、覆盖完整性
 node test\v077-scope-test.mjs        # 产品边界：只负责备份、无恢复 CLI/引擎残留
 node test\v077-release-consistency-test.mjs # TGZ 与工作树一致、字段与 SHA256SUMS
+node test\v080-compat-test.mjs      # semver 范围与声明级兼容判定
+node test\v080-agent-layer-test.mjs # 数据专用 README、增强索引、关系与验证契约
+node test\v080-hardening-test.mjs   # bundle patch 路径边界、.bak 凭据、启用状态契约
 ```
 
-### 真实沙箱宿主与自然语言恢复验证（v0.7.7）
+### 真实沙箱宿主与自然语言恢复验证（v0.8.0）
 
 自然语言恢复是唯一正式恢复方式，测试分两步：
 
 1. **备份链路**（隔离宿主）：在一份**独立复制的** DSH 0.3.0-rc.4 安装目录中初始化隔离 Profile、安装 TGZ、生成合成环境并用 Packer 自身的文件夹写入器生成备份；也可用只读的 v0.7.6 基线写出合成历史备份。绝不能用正式安装目录，也不要读取正式 `DSH_HOME`。
 2. **恢复链路**（独立恢复 Agent）：只把备份文件夹路径、隔离目标 `DSH_HOME` 与自然语言恢复需求交给一个未参与开发的独立 Agent；由它读取备份与恢复指南、校验 `checksums.sha256`、判断版本差异与冲突并完成恢复。之后重新启动沙箱宿主验证 Packer 路由与客户端 boot 条目、兼容插件路由、会话列表与实际读取、不兼容插件未被加载、目标已有数据与凭据保留。
 
-恢复 Agent 可以为本次测试使用普通文件操作或临时脚本，但这些脚本只属于测试证据（`evidence/v0.7.7/`），不作为 Packer 产品功能发行。
+恢复 Agent 可以为本次测试使用普通文件操作或临时脚本，但这些脚本只属于测试证据，不作为 Packer 产品功能发行。
 
 ### 助手 UI（WPF）
 
@@ -89,7 +92,7 @@ node test\run-regressions.mjs
 ## 真实宿主验证
 
 1. 用隔离 `DSH_HOME`（如 `E:\DSH-Test-Home`）启动 DeepSeek Harness，安装 TGZ。
-2. 确认 **设置 → 环境备份** 显示 0.7.7，三个选项卡、卡片与文案符合 v0.7.7 说明。
+2. 确认 **设置 → 环境备份** 显示 0.8.0，三个选项卡、卡片与文案符合 v0.8.0 说明。
 3. 走一次完整冷备份：选择文件夹 → 助手接管 → 正常退出 → 完成 → 打开备份文件夹 / 复制恢复指令。
 4. 在**另一个**隔离 DSH 中，只给 Agent 备份文件夹路径与自然语言指令，观察它是否先只读检查、是否集中提问、是否实际验证。
 5. 截图必须来自真实运行界面，且不含真实私人数据、路径或密钥。

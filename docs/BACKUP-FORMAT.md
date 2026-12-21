@@ -1,6 +1,6 @@
-# 备份格式（v0.7.7）
+# 备份格式（v0.8.0）
 
-v0.7.7 的环境备份是一个独立文件夹，不是归档文件，格式与 v0.7.6 相同（`dsh-environment-backup/1`）。目标 Agent 读它，人也可以直接看。**Packer 只生成备份；恢复由目标环境中的 Agent 按用户的自然语言指令读取本文件夹与恢复指南后执行，Packer 不提供恢复程序或恢复命令。**
+v0.8.0 的环境备份是一个独立文件夹，不是归档文件，格式与 v0.7.6 / v0.7.7 相同（`dsh-environment-backup/1`）。目标 Agent 读它，人也可以直接看。**Packer 只生成备份；恢复由目标环境中的 Agent 按用户的自然语言指令读取本文件夹与恢复指南后执行，Packer 不提供恢复程序或恢复命令。**
 
 ## 目录结构
 
@@ -17,9 +17,11 @@ DSH-Backup-YYYYMMDD-HHMMSS/
 │   └── 05-limits.md          # 排除项、已知缺口、校验能/不能证明什么
 ├── index/
 │   ├── summary.json          # 域摘要与关键事实（KB 级）
-│   ├── sessions.json         # 每会话一行：路径、projectKey、cwd、字节
-│   ├── workspaces.json       # 工作区登记表内容 + 发现的根目录
-│   └── plugins.json          # 声明依赖、安装版本、本地安装包、原生工具
+│   ├── sessions.json         # 每会话一行：路径、projectKey、cwd、标题/来源（projcache/header/none）、工作区、归档/固定、事件数、字节
+│   ├── workspaces.json       # 工作区登记表 + 根目录 + keyKind/归档固定 ID/源路径存在性
+│   ├── plugins.json          # 声明依赖、安装版本、engines/peer、inSourceBundles/sourceActivation、disabled、兼容判定（与宿主同规则）、运行时缺口、本地 tgz、未声明 patch 条目
+│   ├── relationships.json    # 会话/工作区/插件关联范围：计数/目录/样本（v0.8.0 新增）
+│   └── verification.json     # 恢复后验证断言、目标同名候选、scopeHints（v0.8.0 新增）
 ├── data/
 │   ├── profile/              # 选定 Profile 全树（无 .pnpm、无凭据文件）
 │   ├── home/                 # DSH_HOME 用户数据（sessions/storages/memory/skills/…）
@@ -34,12 +36,20 @@ DSH-Backup-YYYYMMDD-HHMMSS/
 
 ## 设计依据
 
-1. **一个入口**：`README.md` 一次读完就能定向，细节按需展开，不重复。
+1. **一个入口**：`README.md` 是数据专用一页入口，一次读完即可定向；细节在 `index/` 按需展开，不重复大 JSON。
 2. **不重复大 JSON**：完整文件清单只有 `checksums.sha256` 一份；`index/*.json` 只放任务导向的摘要，不复制文件列表。
 3. **原始格式不改写**：数据文件按原样复制，Agent 用自己熟悉的方式读取；只有配置文件里的凭据字段被清空。
 4. **不聚合会话**：会话仍是一文件一会话，不塞进巨型 JSON。
 5. **索引可直接信任**：`sessions.json` 的 `projectKey` 与 `expectedProjectKey` 来自真实文件头，不是推测。
 6. **缺口显式**：无法采集、不支持、被排除的内容写在 `manifest.gaps` 与 `meta/coverage.json`，不静默省略。
+
+## 插件启用状态与凭据副本（v0.8.0）
+
+- `index/plugins.json` 的 `inSourceBundles` 表示包名是否出现在源 `data/profile/package.json` 的 `dsh.profile.bundles` 中；无法读取 bundles 时为 `null`。
+- `sourceActivation` 由 `inSourceBundles` 与 `disabledInSourceConfig` 推导：`enabled`（在 bundles 且未被配置 disabled）、`disabled`（在 bundles 但源配置 disabled）、`not-bundled`（已声明安装但不在 bundles）、`unknown`（bundles 不可读）。它只描述源 Profile 的加载状态，不代表兼容、运行时可用或授权启用。
+- `disabledInSourceConfig` 只看 profile 级条目（顶层与 `insert`）；预设在 `config.plugins` 内嵌的条目不算全局禁用。
+- `compatibility.verdict` 仅对照 `testedAgainst`（源 DSH 版本）作声明级判断；目标版本需用 `enginesDsh` / `dshPeers` 重新判断，并在宿主启动后验证运行时 API。
+- 凭据副本：`.bak`、`.bak-<后缀>`、`.bak.<后缀>` 与原名同等处理；`.credentials.yaml.bak` 整文件排除，`cordis.patch.yml.bak` 参与 YAML 脱敏并校验结构。字段名按路径段匹配；`@scope/name` 形式的 npm 包名键只在确认的 lockfile（`pnpm-lock.yaml`、`package-lock.json` 等，含 `.bak`）或 `package.json` 依赖声明中，且标量值是依赖版本/说明符（或嵌套依赖映射）时才保留，其余上下文的 scoped 密钥形键照常清空。流式大配置扫描与普通配置遵循相同的 lockfile/非 lockfile 规则。
 
 ## checksums.sha256
 
@@ -59,13 +69,14 @@ Get-Content checksums.sha256 | ForEach-Object {
 | 字段 | 含义 |
 | --- | --- |
 | `format` | 固定 `dsh-environment-backup/1`；不兼容 v0.7.5 的 ZIP 归档 |
-| `counts` | 文件数与字节数，**不含** `manifest.json` 与 `checksums.sha256` |
+| `counts` | `files`/`bytes` 不含 `manifest.json` 与 `checksums.sha256`；`checksumEntries = files + 1`（含 manifest.json）；`totalFiles = files + 2` |
 | `domains` | 各数据域的文件数与字节数 |
-| `gaps` | `{code, critical}` 列表；`SESSION_NOT_INDEXED` 表示过大未解析的会话 |
+| `gaps` | `{code, critical}` 列表；`SESSION_NOT_INDEXED` 表示过大未解析的会话；`gapsSummary` 汇总关键/非关键数量 |
 | `coverage` | 数据根、被排除项、未归类项、插件数据、本地源、历史快照；`complete`/`audit` 给出覆盖完整性结论（声明插件入口文件缺失等关键缺口时为 `false`）；`meta/coverage.json` 同步包含 `complete`/`audit` |
 | `credentials` | 凭据策略与排除/清空的数目（不含任何值）；完整逐文件排除/脱敏/opaque 记录在 `meta/coverage.json` 的 `credentials` |
 | `verification` | 校验方式（逐文件重算 SHA-256）与结果 |
 | `limits` | 明确声明：不含工程源码、不含安装程序、无归档容量上限、不兼容旧 ZIP |
+| `agentInterface` / `entryPoints` | v0.8.0 指向数据专用 README、增强索引、`index/relationships.json` 与 `index/verification.json` |
 
 ## 容量
 

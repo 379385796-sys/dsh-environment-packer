@@ -1,5 +1,27 @@
 # Changelog
 
+## 0.8.0 — 2026-12-21（Agent 可读性升级，向后兼容）
+
+- **数据专用入口**：根 `README.md` 由扫描结果生成，一页给出版本、计数口径、缺口分级、插件兼容表、工作区/会话异常、下一步索引与验证要点；过长时自动收敛为摘要。
+- **索引补全**：`index/plugins.json` 增加 `enginesDsh`、`dshPeers`、`disabledInSourceConfig`、`compatibility`（对照源版本，声明级）、`runtimeGap`、`localTgz` 与 `compatibilitySummary`；`index/workspaces.json` 增加 `keyKind`、`pathExistsAtSource`、完整 `archivedSessionIds`/`pinnedSessionIds`，UUID 键不再误报路径不一致；`index/sessions.json` 增加 `title`/`titleSource`、`workspaceId`/`workspaceTitle`、`archived`/`pinned`、`eventCount`、`updatedAt`。
+- **新增索引**：`index/relationships.json`（会话/工作区/插件关联文件与范围提示）、`index/verification.json`（恢复后验证断言、目标同名候选、scopeHints）；`manifest.counts` 增加 `checksumEntries`/`totalFiles` 与说明，新增 `gapsSummary`、`entryPoints.verification/relationships`、`agentInterface`。
+- **修复**：`lib/local-package.js` 不再把 npm-pack 归档的 `package/` 目录项判为 `tar-entry-path-unsafe`/`tar-entry-outside-package`；`configFiles` 不再把本地 tgz 当配置文件。
+- **新增模块/测试**：`lib/compat.js`（声明级兼容判定，范围求值使用内置 vendored node-semver 7.8.5 `vendor/semver.mjs`，MIT）；`v080-compat-test`、`v080-agent-layer-test`；更新既有回归的版本断言。
+- **Phase III 真实环境审计修复（0.8.0 候选内）**：
+  - 兼容判定改为与 DSH 0.3 宿主一致：`semver.satisfies(..., {includePrerelease:true})`、`engines.dsh` 存在时单独决定（peer 作为 `enforcedByHost:false` 参考）、`workspace:^/~/*` 视为运行时版本、空/非法范围按不满足；新增 `enginesNode`、`declaredDshCompatibility`、`bundleEntryIds`、`configEntryIds`、`unresolvedPatchEntries`；预设内嵌条目不再误报为全局 disabled。
+  - 会话标题只取 DSH 保存的标题（`session_projcache` v7 `record.rows.title.val` 或旧版顶层 `title` → header → `none`），**不再用首条用户消息生成标题**；`readProjcache` 校验会话 id 为单一路径段，阻止越界读取；Windows 仅大小写不同的 `projectKey` 记为匹配并标记 `projectKeyCaseOnlyDifference`。
+  - `index/relationships.json` 对大目录改为 `*Count`/`*Dir`/`relatedDirs` 汇总 + 文件样本（最多 12），并增加插件↔storages/Home 的词元匹配提示；`index/verification.json` 候选优先保留 profile/workspace/插件状态并限制数量。
+  - 修复发行打包缺陷：`lib/tgz.js` 写入 tar 头的 mtime 使用毫秒而非 Unix 秒，导致解包显示 2860 年并产生 tar 警告；现按秒写入并加入回归断言。
+  - 修复真实环境误报：包声明但未发布的通配导出（如 `./src/*`）不再触发关键缺口 `PLUGIN_RUNTIME_FILE_MISSING`；`.bak-*` 配置副本纳入脱敏/整文件排除；lockfile 中 `@scope/token` 形式的包名不再被当作密钥字段；已为空的密钥值不再计入脱敏；带 BOM 的 JSON 配置可正常解析；README 表格转义保留 semver `||`。
+- **Phase III-B 发布前硬化（0.8.0 最终候选）**：
+  - P0：插件 `dsh.bundle.patch` 路径按不可信输入处理——仅允许插件包目录内的普通 `.yml/.yaml`，`..` 穿越、绝对路径、包外路径、符号链接与超过 4 MiB 的文件一律忽略；依赖包名校验为 npm 包名格式，非法名称失败于 `DECLARED_DEPENDENCY_NAME_INVALID`；索引生成其余读取路径复核（`readProjcache` 仍限单路径段）。
+  - P0：凭据保护修复普通 `.bak` 副本——`.credentials.yaml.bak` 整文件排除，`cordis.patch.yml.bak` 参与 YAML 脱敏与结构校验；移除 `@`/`/`/`\` 字段名的宽泛豁免，路径式字段名按段匹配；`@scope/name` 包名键的豁免在 Final Security Patch 中收紧为仅依赖声明/lockfile 上下文（见下条）。
+  - P1：插件启用状态显式化——`index/plugins.json` 新增 `inSourceBundles` 与 `sourceActivation`（`enabled` / `disabled` / `not-bundled` / `unknown`），`compatibilitySummary` 新增 `enabledInSource` / `notInBundles` / `bundlesKnown`；`index/verification.json` 的 `plugins-active` 增加 `sourceState`，不在 bundles 的插件期望 `installed-not-enabled` 并新增 `not-bundled-not-enabled`；README/恢复指南/插件指南明确不得默认启用源环境未启用的插件。
+  - README 表格中 semver `>=`/`<` 改为 HTML 实体保留，不再失真；新增 `v080-hardening-test` 覆盖三项问题、非法包名与缺失 bundles 回退。
+  - 提交阶段错误归类与重试：仅当目标目录确实存在时才报 `TARGET_EXISTS`；Windows 上瞬时 `EPERM/EACCES/EBUSY` 重命名失败会重试 5 次（250–1000ms 退避），仍失败则以 `TARGET_COMMIT_FAILED` 失败（底层错误码写入内部消息），不再误报为目标已存在。
+- **Final Security Patch（0.8.0 最终候选内）**：`@scope/name` 包名键豁免改为上下文判定——只有确认的 lockfile（`pnpm-lock.yaml`/`package-lock.json` 等，含 `.bak`）或 `package.json` 依赖声明，且值为依赖版本/说明符（或嵌套依赖映射）时才保留；通用 JSON/YAML 配置中的 `@evil/token` 无论值为短口令、带注释标量还是多行块标量都清空；流式扫描修正 YAML 换行 key 漏匹配并与普通脱敏规则对齐；新增对应凭据/备份回归（含整备份模拟密钥零命中扫描）。
+- **兼容性**：仍为 `dsh-environment-backup/1`，`data/`、`checksums.sha256` 与既有字段语义不变；v0.7.6/v0.7.7 备份无需转换；不新增恢复 CLI/引擎/合并/回滚。
+
 ## 0.7.7 — 2026-12-20（同版本纠偏后重新发行）
 
 - **产品边界纠偏**：撤销此前同版本候选未经授权新增的原生恢复 CLI、恢复引擎、数据合并/回滚执行体系（`lib/restore.js`、`bin/restore.mjs`、`lib/semver-lite.js`、恢复专用测试与文档/界面文案）。Packer 只负责备份；恢复通过自然语言交给目标环境中的 Agent 完成，是唯一正式恢复方式。永久规范写入 `AGENTS.md`、README/README.en 与恢复指南。旧错误候选的资产身份记录在 `evidence/v0.7.7/RELEASE-IDENTITY-initial.json`，历史记录保留不清理；旧 Release/Tag 已按同版本纠偏流程撤回并重建。

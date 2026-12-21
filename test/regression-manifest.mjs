@@ -18,7 +18,10 @@ export const nodeEntries = [
   { file: 'v077-compat-test.mjs' },
   { file: 'v077-backup-integrity-test.mjs' },
   { file: 'v077-release-consistency-test.mjs' },
-  { file: 'v077-scope-test.mjs' }
+  { file: 'v077-scope-test.mjs' },
+  { file: 'v080-compat-test.mjs' },
+  { file: 'v080-agent-layer-test.mjs' },
+  { file: 'v080-hardening-test.mjs' }
 ];
 export const psEntries = [
   { file: 'cold-view-test.ps1', testRoot: true },

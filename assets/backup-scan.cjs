@@ -21,6 +21,9 @@ const A = require('./backup-data.cjs');
 const CR = require('./credentials.cjs');
 
 const FORMAT = 'dsh-environment-backup/1';
+// npm package name (optionally scoped); dependency keys come from an untrusted
+// profile package.json and are used to build node_modules paths.
+const PACKAGE_NAME = /^(?:@[a-z0-9][a-z0-9._-]{0,63}\/)?[a-z0-9][a-z0-9._-]{0,63}$/i;
 
 // Home entries that are user data and are captured in full.
 // `.credentials.yaml/.yml` and `.env` are deliberately absent: v0.7.6 does not
@@ -412,11 +415,24 @@ async function inventory(options) {
       if (A.inside(options.homeDir, r.path) && USER_HOME.has(path.relative(options.homeDir, r.path).split(path.sep)[0])) continue;
       addTree(r.path, `data/workspaces/${r.id}/data`);
     } else if (r.kind === 'workspace') {
-      // No generic recursion into a project workspace: only the instruction and
-      // skill files DSH itself reads. Project sources are never backed up.
-      for (const n of ['AGENTS.md', '.dsh/skills', '.agents/skills']) {
+      // No generic recursion into a project workspace: only DSH-owned
+      // instruction/skill data. `.dsh` is DSH's workspace data directory (it
+      // holds skills and plugin workspace data such as dsh-memory); project
+      // sources are never backed up. Other `.dsh*` siblings in the workspace
+      // root are plugin/legacy data outside that contract: disclose them as a
+      // non-critical gap instead of silently dropping or blindly capturing them.
+      for (const n of ['AGENTS.md', '.dsh', '.agents/skills']) {
         if (fs.existsSync(path.join(r.path, n))) addTree(path.join(r.path, n), `data/workspaces/${r.id}/config/${n}`);
       }
+      try {
+        const siblings = fs.readdirSync(r.path).filter(name => name.startsWith('.dsh') && name !== '.dsh').sort();
+        if (siblings.length) {
+          layout.missing.push({
+            code: 'WORKSPACE_PLUGIN_DATA_NOT_CAPTURED', path: r.path, critical: false,
+            detail: `workspace root contains DSH-related entries outside the captured scope: ${siblings.join(', ')} (only AGENTS.md, .dsh/ and .agents/skills/ are captured)`,
+          });
+        }
+      } catch { /* an unreadable workspace root is already reported elsewhere */ }
     } else if (r.kind === 'agents') {
       addTree(path.join(r.path, 'skills'), `data/agents/${r.id}/skills`);
     }
@@ -426,6 +442,7 @@ async function inventory(options) {
   const pkg = sourceJson(path.join(options.profileDir, 'package.json'));
   const packages = [], tools = [], packageManifests = [];
   for (const [name, spec] of Object.entries({ ...pkg.dependencies, ...pkg.optionalDependencies }).sort()) {
+    if (!PACKAGE_NAME.test(name)) C.fail('DECLARED_DEPENDENCY_NAME_INVALID');
     const installed = path.join(options.profileDir, 'node_modules', name, 'package.json');
     if (!fs.existsSync(installed)) C.fail('DECLARED_DEPENDENCY_MISSING');
     const m = sourceJson(installed);
@@ -543,6 +560,28 @@ async function inventory(options) {
       else if (value && typeof value === 'object') for (const [childKey, child] of Object.entries(value)) visitExports(child, childKey);
     };
     if (m.exports !== undefined) visitExports(m.exports);
+    // A wildcard export pattern that the installed package does not ship at
+    // all (for example `"./src/*": "./src/*"` on an npm-packed bundle) is not a
+    // Packer omission and must not turn a complete backup into a critical gap.
+    // Exact entry points (main/exports/bundle patch) stay critical when absent:
+    // a plugin that cannot resolve a declared entry point is not fully covered.
+    const packageDir = path.join(options.profileDir, 'node_modules', name);
+    let packageFiles = null;
+    const listPackageFiles = () => {
+      if (packageFiles) return packageFiles;
+      packageFiles = [];
+      try {
+        const walk = (dir, rel) => {
+          for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+            const next = rel ? `${rel}/${entry.name}` : entry.name;
+            if (entry.isDirectory()) walk(path.join(dir, entry.name), next);
+            else if (entry.isFile()) packageFiles.push(next.toLowerCase());
+          }
+        };
+        walk(packageDir, '');
+      } catch { packageFiles = []; }
+      return packageFiles;
+    };
     const missingFiles = [];
     for (const rel of exact) {
       if (!captured.has(`${prefix}${rel}`)) missingFiles.push(rel);
@@ -554,7 +593,9 @@ async function inventory(options) {
         if (!pathKey.startsWith(prefix)) continue;
         if (re.test(pathKey.slice(prefix.length))) { found = true; break; }
       }
-      if (!found) missingFiles.push(pattern);
+      if (found) continue;
+      const shipped = listPackageFiles().some(file => re.test(file));
+      if (shipped) missingFiles.push(pattern);
     }
     for (const rel of missingFiles) {
       const detail = `${name} runtime file is missing from the backup: ${rel}`;

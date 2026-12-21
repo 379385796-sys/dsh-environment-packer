@@ -2,7 +2,7 @@
 
 **尽可能完整地备份，按你的意愿恢复。**
 
-[![版本 0.7.7](https://img.shields.io/badge/version-0.7.7-4D6BFE)](https://github.com/379385796-sys/dsh-environment-packer/releases/tag/v0.7.7)
+[![版本 0.8.0](https://img.shields.io/badge/version-0.8.0-4D6BFE)](https://github.com/379385796-sys/dsh-environment-packer/releases/tag/v0.8.0)
 ![Windows x64](https://img.shields.io/badge/platform-Windows_x64-697586)
 [![MIT License](https://img.shields.io/badge/license-MIT-697586)](LICENSE)
 
@@ -50,12 +50,12 @@ AI Agent
 ## 主要功能
 
 - **完整环境备份**：保存选定 Profile 的插件与配置、`DSH_HOME` 用户数据、历史 Session、工作区指令与 Skills、外部记忆/技能/Agent 数据、本地 `file:` 安装包与原生 Mnemon 运行时。备份文件夹保持原始文件格式，Agent 和人都可以直接阅读。
-- **Agent 可用的索引与恢复指南**：每个备份自带 `manifest.json`、会话/工作区/插件索引，以及 `docs/01-restore.md` 到 `05-limits.md`，说明目录结构、Session/Workspace 关联、插件模型、版本差异和恢复注意事项。
+- **数据专用入口与增强索引（v0.8.0）**：每个备份的根 `README.md` 由扫描结果生成，一页给出版本、计数口径、缺口分级、插件兼容表与恢复要点；`index/plugins.json` 给出声明级兼容性、源启用状态（`inSourceBundles` / `sourceActivation`）与运行时缺口；`index/sessions.json` 给出会话标题（只取 DSH 保存的标题）、归属、归档与固定状态及事件数；`index/workspaces.json` 修正 UUID 键误报并给出归档/固定 ID；新增 `index/relationships.json`（关联范围：计数/目录/样本）与 `index/verification.json`（恢复后验证断言，含 `not-bundled-not-enabled`），并保留 `docs/01-restore.md` 到 `05-limits.md`。
 - **逐文件完整性校验**：所有文件都记录 SHA-256，写入完成后重新读取并逐一比对；任何缺失、篡改或半成品都会明确失败。
 - **覆盖完整性审计**：区分"已收录文件字节完整"与"应备份内容是否齐全"。声明插件的运行时入口/导出文件缺失会产生关键缺口（`manifest.coverage.complete=false`），不会把校验通过当作备份完整；排除项、跳过项、读取失败与缺失运行时都会记录并提示。
-- **精确的凭据保护**：识别并排除真实凭据存储（`.credentials.*`、`.env*`、`auth.json`、私钥/密钥库等），并对 JSON/YAML 配置中的密钥字段做结构化清空；`node_modules` 中的程序文件与 Markdown 记忆文档不会因文件名包含 `token`/`secret` 等词而被误删。**不保存 API Key**，目标环境需重新填写。
+- **精确的凭据保护**：识别并排除真实凭据存储（`.credentials.*`、`.env*`、`auth.json`、私钥/密钥库等，含 `.bak`、`.bak-*`、`.bak.*` 副本），并对 JSON/YAML 配置中的密钥字段做结构化清空；`node_modules` 中的程序文件与 Markdown 记忆文档不会因文件名包含 `token`/`secret` 等词而被误删。路径式字段名（如 `auth/token`、`env/OPENAI_API_KEY`）按路径段匹配；`@scope/name` 形式的包名键只在确认的 lockfile（`pnpm-lock.yaml`、`package-lock.json` 等，含 `.bak`）或 `package.json` 依赖声明中、且值为依赖版本/说明符或嵌套依赖映射时保留，通用配置中的同名键照常清空。可解析配置 ≤64 MiB 脱敏，更大的配置流式扫描后排除或记为 opaque。**不保存 API Key**，目标环境需重新填写。
 - **Session 与工作区关联**：索引记录磁盘 `projectKey`、会话头 `cwd` 与期望目录名，适配 DSH 0.3 的 WorkspaceId 工作区登记格式，让路径迁移导致的"会话消失"可见、可处理。
-- **原有备份体验**：独立冷备份助手、进程检测、任务锁、读租约、中断处理与设置页布局沿用 v0.7.6，仅更新版本与覆盖缺口提示。
+- **原有备份体验**：独立冷备份助手、进程检测、任务锁、读租约、中断处理与设置页布局沿用 v0.7.6，不新增恢复按钮或恢复命令。
 
 ## 自然语言恢复示例
 
@@ -83,18 +83,18 @@ Agent 会先校验 `checksums.sha256`、读取 `manifest.json` 与覆盖缺口�
 
 <img src="docs/images/packer-assistant-v0.7.6.jpg" width="800" alt="Packer 独立冷备份助手成功页：真实备份文件夹路径、文件数与逐文件校验结论">
 
-截图来自 v0.7.6 隔离测试环境；v0.7.7 保持相同布局，仅更新版本、恢复方式说明与覆盖缺口提示，不新增恢复按钮。
+截图来自 v0.7.6 隔离测试环境；v0.7.7 起保持相同布局与交互，v0.8.0 沿用并仅更新版本号与功能说明，不新增恢复按钮。
 
 ## 下载与安装
 
-当前版本 **v0.7.7**，面向 Windows x64 的 DSH Desktop，目标宿主为 **DSH 0.3.0-rc.4**。
+当前版本 **v0.8.0**，面向 Windows x64 的 DSH Desktop，目标宿主为 **DSH 0.3.0-rc.4**。
 
-从 [v0.7.7 Release](https://github.com/379385796-sys/dsh-environment-packer/releases/tag/v0.7.7) 下载，并用同页的 `SHA256SUMS.txt` 核对哈希：
+从 [v0.8.0 Release](https://github.com/379385796-sys/dsh-environment-packer/releases/tag/v0.8.0) 下载，并用同页的 `SHA256SUMS.txt` 核对哈希：
 
 | 下载 | 用途 |
 | --- | --- |
-| [dsh-environment-packer-0.7.7.tgz](https://github.com/379385796-sys/dsh-environment-packer/releases/download/v0.7.7/dsh-environment-packer-0.7.7.tgz) | 插件安装包 |
-| [SHA256SUMS.txt](https://github.com/379385796-sys/dsh-environment-packer/releases/download/v0.7.7/SHA256SUMS.txt) | 校验下载文件 |
+| [dsh-environment-packer-0.8.0.tgz](https://github.com/379385796-sys/dsh-environment-packer/releases/download/v0.8.0/dsh-environment-packer-0.8.0.tgz) | 插件安装包 |
+| [SHA256SUMS.txt](https://github.com/379385796-sys/dsh-environment-packer/releases/download/v0.8.0/SHA256SUMS.txt) | 校验下载文件 |
 
 保存工作并正常退出全部 DSH 实例后，通过 Desktop 的官方插件管理流程安装 TGZ；已配置 CLI 时也可以使用：
 
@@ -102,7 +102,7 @@ Agent 会先校验 `checksums.sha256`、读取 `manifest.json` 与覆盖缺口�
 dsh plugin --profile desktop add "<TGZ 绝对路径>" --offline --ignore-scripts
 ```
 
-重启后，在 **设置 → 环境备份** 确认版本为 `0.7.7`。
+重启后，在 **设置 → 环境备份** 确认版本为 `0.8.0`。
 
 Market 条目：[DSH Market 目录](https://github.com/awesome-dsh-plugin/awesome-dsh-plugin/blob/main/data/plugins/379385796-sys__dsh-environment-packer.yml)。
 
@@ -122,24 +122,25 @@ Market 条目：[DSH Market 目录](https://github.com/awesome-dsh-plugin/awesom
 
    > 请读取这个 DSH 环境备份文件夹，并根据本机实际环境完成恢复。遇到无法确定的事项，请暂停并询问我。
 
-Agent 会先只读检查备份与目标环境，再按你的授权执行恢复，并在完成后启动 DSH 验证会话、插件与数据。历史 v0.7.6 在 DSH 0.2.x 生成的文件夹备份仍可由 Agent 读取；旧版 ZIP 环境备份不兼容，也不提供转换器。
+Agent 会先只读检查备份与目标环境，再按你的授权执行恢复，并在完成后启动 DSH 验证会话、插件与数据。备份根目录的数据专用 `README.md`、`index/relationships.json` 与 `index/verification.json` 用于确认选择性恢复范围和恢复后验证项；历史 v0.7.6 / v0.7.7 文件夹备份仍可由 Agent 读取；旧版 ZIP 环境备份不兼容，也不提供转换器。
 
 ## 支持范围与重要提醒
 
 当前面向 **Windows x64** 的 DSH Desktop，目标宿主 **DSH 0.3.0-rc.4**。
 
-- **备份包含**：选定 Profile 的插件与配置、`DSH_HOME` 用户数据（会话、存储、记忆、Skills、`AGENTS.md`、附件、市场记录、回滚快照、模型资源等）、已识别的工作区指令与 Skills、外部数据根、本地 `file:` 安装包、原生 Mnemon 运行时、未归类 Home 数据（放在惰性的 `data/inbox/`）。
-- **不包含**：工作区工程源码、DSH 安装程序与运行时、缓存/日志/遥测、其他 Profile、Windows ACL/所有者/时间戳等元数据，以及已识别凭据文件与字段。
+- **备份包含**：选定 Profile 的插件与配置、`DSH_HOME` 用户数据（会话、存储、记忆、Skills、`AGENTS.md`、附件、市场记录、回滚快照、模型资源等）、已识别的工作区指令与 Skills（含工作区 `.dsh/` 数据）、外部数据根、本地 `file:` 安装包、原生 Mnemon 运行时、未归类 Home 数据（放在惰性的 `data/inbox/`）。
+- **不包含**：工作区工程源码、DSH 安装程序与运行时、缓存/日志/遥测、其他 Profile、Windows ACL/所有者/时间戳等元数据、已识别凭据文件与字段（含 `.bak` 副本），以及工作区根目录下 `.dsh/` 之外的 `.dsh*` 兄弟目录（仅以非关键缺口披露）。
 - **备份未加密**：文件夹可能包含私人会话、用户资料、插件数据与历史中粘贴过的敏感内容，请妥善保管，不要公开分享或上传到公共仓库。
 - **覆盖有边界**："尽可能完整"不等于"绝对完整"。工作区自定义配置、缓存、未识别插件数据或读取失败的文件都可能不在备份内；`manifest.json`、`meta/coverage.json` 与 `checksums.sha256` 会如实记录收录范围、排除项、脱敏/原样保留项与缺口。SHA-256 校验通过只证明已收录文件的字节与生成时一致，不证明应备份的数据全部收录，也不保证恢复后业务数据必然可用。
 - **恢复效果取决于实际环境**：恢复由 Agent 按你的授权执行，无法保证所有跨版本组合或第三方插件都可用；不兼容插件需要升级或重装，API Key 需要重新填写，SQLite/二进制等无法安全合并的数据应保留双方原件。旧版 v0.7.6 备份若在生成时已被旧过滤器误删文件，缺失的字节无法凭空补回。
 - **目标 DSH 版本**：只声明实际验证过的 `0.3.0-rc.4`（`engines.dsh: "0.3.0-rc.4"`），不宣称支持未验证的宿主版本。
+- **v0.8.0 已知限制**：导航层体积在真实复杂环境可能明显增加（20 插件真实环境实测索引与文档合计约 67.8KB → 140.0KB，+106.6%），不保证所有 Agent 都更快完成恢复；插件兼容性只是声明级检查（`engines.dsh` / DSH peer 范围对照源 DSH 版本），不是运行时 API 保证，也不代表目标 DSH 版本兼容，`enginesNode` 需在目标侧核对；`relationships.json` 是启发式关联范围提示，不表示应默认恢复；凭据保护只覆盖已识别凭据文件/副本与 JSON/YAML 配置字段，不承诺任意会话正文、附件、二进制或第三方私有数据中绝不存在敏感字符串。
 
 ## 文档与反馈
 
 - **使用**：[Agent 恢复指南](docs/AGENT-RECOVERY.md) · [备份格式](docs/BACKUP-FORMAT.md) · [界面说明](docs/ui-design.md)
 - **维护**：[兼容性与验收边界](docs/COMPATIBILITY.md) · [升级与回退](docs/UPGRADE-ROLLBACK.md) · [卸载与清理](docs/CLEANUP.md) · [构建与测试](docs/BUILD-TEST.md)
-- **版本**：[更新记录](CHANGELOG.md) · [v0.7.7 发行说明](docs/RELEASE-0.7.7.md) · [全部 Releases](https://github.com/379385796-sys/dsh-environment-packer/releases)
+- **版本**：[更新记录](CHANGELOG.md) · [v0.8.0 发行说明](docs/RELEASE-0.8.0.md) · [v0.7.7 发行说明](docs/RELEASE-0.7.7.md) · [全部 Releases](https://github.com/379385796-sys/dsh-environment-packer/releases)
 - **问题与建议**：[提交 Issue](https://github.com/379385796-sys/dsh-environment-packer/issues)
 
 采用 [MIT License](LICENSE)。反馈时请勿附上备份文件夹内容、凭据或未脱敏日志。

@@ -8,7 +8,9 @@ import path from 'node:path';
 import { spawnSync } from 'node:child_process';
 
 const root = path.resolve(import.meta.dirname, '..');
-const tgz = path.join(root, 'dist', 'dsh-environment-packer-0.7.7.tgz');
+const pkgMeta = JSON.parse(fs.readFileSync(path.join(root, 'package.json'), 'utf8'));
+const version = pkgMeta.version;
+const tgz = path.join(root, 'dist', `dsh-environment-packer-${version}.tgz`);
 if (!fs.existsSync(tgz)) {
   console.log(JSON.stringify({ status: 'SKIP', reason: 'dist tgz not built' }));
   process.exit(0);
@@ -17,7 +19,7 @@ const sha = file => crypto.createHash('sha256').update(fs.readFileSync(file)).di
 const tgzBuf = fs.readFileSync(tgz);
 const tgzSha = sha(tgz);
 const sums = fs.readFileSync(path.join(root, 'dist', 'SHA256SUMS.txt'), 'utf8').trim();
-assert.ok(sums.startsWith(`${tgzSha}  dsh-environment-packer-0.7.7.tgz`), 'SHA256SUMS.txt must match built TGZ');
+assert.ok(sums.startsWith(`${tgzSha}  dsh-environment-packer-${version}.tgz`), 'SHA256SUMS.txt must match built TGZ');
 
 const tar = path.join(process.env.SystemRoot || 'C:\\Windows', 'System32', 'tar.exe');
 const list = spawnSync(tar, ['-tzf', tgz], { encoding: 'utf8' });
@@ -27,7 +29,7 @@ const files = entries.filter(e => !e.endsWith('/'));
 assert.ok(files.every(e => e.startsWith('package/')), 'all entries under package/');
 assert.equal(files.filter(e => /^package\/(test|evidence|dist|\.research|\.git|private-audit|artifacts)\//.test(e)).length, 0, 'no non-release files');
 assert.equal(files.filter(e => /\.(tgz|zip|log|exe|dll|node)$/i.test(e)).length, 0, 'no archives/binaries/logs in package');
-for (const req of ['package/AGENTS.md', 'package/package.json', 'package/index.js', 'package/client.js', 'package/bin/build-tgz.mjs', 'package/lib/folder-backup.js', 'package/lib/backup-docs.js', 'package/assets/credentials.cjs', 'package/assets/backup-scan.cjs', 'package/docs/AGENT-RECOVERY.md', 'package/docs/RELEASE-0.7.7.md']) {
+for (const req of ['package/AGENTS.md', 'package/package.json', 'package/index.js', 'package/client.js', 'package/bin/build-tgz.mjs', 'package/lib/folder-backup.js', 'package/lib/backup-docs.js', 'package/lib/compat.js', 'package/vendor/semver.mjs', 'package/vendor/semver.LICENSE', 'package/assets/credentials.cjs', 'package/assets/backup-scan.cjs', 'package/docs/AGENT-RECOVERY.md', 'package/docs/RELEASE-0.8.0.md']) {
   assert.ok(files.includes(req), `missing required file in TGZ: ${req}`);
 }
 for (const forbidden of ['package/bin/restore.mjs', 'package/lib/restore.js', 'package/lib/semver-lite.js']) {
@@ -45,7 +47,7 @@ try {
     assert.equal(sha(inTgz), sha(inRepo), `TGZ differs from worktree source: ${rel}`);
   }
   const pkg = JSON.parse(fs.readFileSync(path.join(temp, 'package', 'package.json'), 'utf8'));
-  assert.equal(pkg.version, '0.7.7');
+  assert.equal(pkg.version, version);
   assert.equal(pkg.engines?.dsh, '0.3.0-rc.4');
   assert.equal(pkg.exports?.['./package.json'], './package.json');
   assert.equal(pkg.exports?.['./client'], './client.js');

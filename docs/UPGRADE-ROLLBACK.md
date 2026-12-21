@@ -1,5 +1,24 @@
 # 升级与回退 / Upgrade and rollback
 
+## v0.8.0
+
+**升级**
+
+1. 保存工作，正常退出全部 DSH 实例（含托盘）。
+2. 用官方插件路径安装 `dsh-environment-packer-0.8.0.tgz`：
+
+   ```text
+   dsh plugin --profile desktop add "<TGZ 绝对路径>" --offline --ignore-scripts
+   ```
+
+3. 重启后确认 **设置 → 环境备份** 显示 `0.8.0`，宿主为 DSH `0.3.0-rc.4`。
+4. 历史 v0.7.6 / v0.7.7 备份文件夹不需要转换：仍是 `dsh-environment-backup/1` 格式；v0.8.0 仅增加数据专用 README、增强索引、`relationships.json` 与 `verification.json` 等附加信息。升级不会修改已有备份、`.packer-cold` 任务记录与其他插件配置。
+
+**回退**
+
+1. 正常退出 DSH，重新安装保留的 v0.7.7 TGZ 即可（v0.8.0 未改变备份格式、任务锁或 Profile 布局）。
+2. 不要覆盖 Profile 或删除备份；v0.8.0 生成的备份仍可被按旧字段读取的 Agent 使用。
+
 ## v0.7.7
 
 **升级**

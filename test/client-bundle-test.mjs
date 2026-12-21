@@ -74,7 +74,7 @@ assert.deepEqual(buttons().filter(n => n.props.role === 'tab').map(text), ['备�
 assert.equal(tab('备份').props['aria-selected'], true);
 // Frozen copy from the task book chapter 5.
 const initialText = text(render());
-for (const phrase of ['环境备份', '0.7.7', '备份当前环境，通过自然语言在新的 DSH 中恢复。', '完整环境备份',
+for (const phrase of ['环境备份', '0.8.0', '备份当前环境，通过自然语言在新的 DSH 中恢复。', '完整环境备份',
   '创建完整环境备份（离线）', '选择备份文件夹保存位置', '选择位置', '助手接管', '正常退出后备份',
   '本次备份尚未开始', '开始后，进度与结果将在独立备份助手中显示。', '备份记录']) {
   assert.ok(initialText.includes(phrase), `missing frozen copy: ${phrase}`);
@@ -144,7 +144,7 @@ try {
       },
     }],
   };
-  responses.push(reply({ ok: true, version: '0.7.7', profileDirectory: 'D:\\Synthetic\\profiles\\desktop', taskOverview: overview }));
+  responses.push(reply({ ok: true, version: '0.8.0', profileDirectory: 'D:\\Synthetic\\profiles\\desktop', taskOverview: overview }));
   await byText('刷新记录').props.onClick();
   const afterRefresh = text(render());
   assert.ok(afterRefresh.includes('备份完成'), 'records show the outcome');
@@ -152,7 +152,7 @@ try {
   assert.ok(afterRefresh.includes('3 个会话'), 'records show the session count');
 
   // Success card on the backup tab only appears for the current task.
-  responses.push(reply({ ok: true, version: '0.7.7', profileDirectory: 'D:////Synthetic////profiles////desktop', taskOverview: { ...overview, current: overview.history[0], history: [] } }));
+  responses.push(reply({ ok: true, version: '0.8.0', profileDirectory: 'D:////Synthetic////profiles////desktop', taskOverview: { ...overview, current: overview.history[0], history: [] } }));
   tab('备份记录').props.onClick();
   await byText('刷新记录').props.onClick();
   tab('备份').props.onClick();
@@ -193,7 +193,7 @@ try {
   tab('使用帮助').props.onClick();
   const help = text(render());
   for (const phrase of ['重要说明', '工作区工程文件需要另外准备。', 'API Key 需要在目标环境重新配置。',
-    'v0.7.7 不兼容旧版 ZIP 环境备份。', '恢复只通过自然语言交给目标 DSH 中的 Agent', '请妥善保存完整备份文件夹', '备份范围与限制', '当前 Profile 位置']) {
+    'v0.8.0 不兼容旧版 ZIP 环境备份。', '恢复只通过自然语言交给目标 DSH 中的 Agent', '请妥善保存完整备份文件夹', '备份范围与限制', '当前 Profile 位置']) {
     assert.ok(help.includes(phrase), `help page missing: ${phrase}`);
   }
   // The shared guide is a component, so it is checked structurally here and by

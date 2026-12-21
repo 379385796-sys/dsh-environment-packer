@@ -1,4 +1,4 @@
-# 设计说明（v0.7.7）
+# 设计说明（v0.8.0）
 
 > 0.4.2 的冷备份协调设计已归档到 [history/DESIGN-0.4.2.md](history/DESIGN-0.4.2.md)。本文件描述当前架构。
 
@@ -27,7 +27,9 @@ lib/cold-retention.js    退役任务保留期清理
 lib/dialog.js            原生文件夹选择与确认窗口
 lib/target.js            目标父目录、唯一文件夹名
 lib/folder-backup.js     文件夹写入：复制、索引、文档、校验、提交
-lib/backup-docs.js       备份内的 README / docs / index / manifest 文案
+lib/backup-docs.js       备份内的数据专用 README / docs / index（含 relationships、verification）
+lib/compat.js            备份时声明级兼容性（vendored node-semver，与宿主同规则）求值，不执行恢复
+vendor/semver.mjs        node-semver 7.8.5 范围求值子集（MIT，附 LICENSE）
 lib/ui-overview.js       任务记录的有界投影 + 可打开的备份目录解析
 lib/local-package.js     file: 依赖 tgz 审计
 bin/cold-window.ps1      独立助手（WPF），持有读租约与 UI 归属
@@ -63,11 +65,12 @@ AGENTS.md                永久产品规范：Packer 负责备份，Agent 通过
 
 ## 安全设计
 
-- 路径：目标必须是绝对路径、父目录存在、拒绝重解析点、禁止写入源树内部。
+- 路径：目标必须是绝对路径、父目录存在、拒绝重解析点、禁止写入源树内部。插件元数据同样按不可信输入处理：依赖包名须符合 npm 包名格式；`dsh.bundle.patch` 只读取插件包目录内的普通 `.yml/.yaml` 文件，拒绝 `..` 穿越、绝对路径、包外路径、符号链接与超大文件。
 - 提交：临时目录 + 重命名；目标已存在即失败，从不覆盖。
 - 数据：拒绝符号链接（`node_modules` 包根链接除外，物化后记录）；拒绝循环链接；源文件在复制前后比对身份、大小与时间戳。
-- 凭据：文件级排除仅针对配置/数据区的凭据存储，`node_modules` 程序与 `.md` 记忆文档不按关键词误删；字段级清空并重新解析校验；无法安全改写的文件记录为 gap。
+- 凭据：文件级排除仅针对配置/数据区的凭据存储（含 `.bak` 副本），`node_modules` 程序与 `.md` 记忆文档不按关键词误删；字段级清空时路径式字段名按段匹配；`@scope/name` 包名键仅在确认的 lockfile 或 `package.json` 依赖声明上下文中且值为依赖说明符/嵌套依赖映射时保留；配置副本与原件一样脱敏并重新解析校验；无法安全改写的文件记录为 gap。
 - 恢复：不属于 Packer 职责。备份内的 `docs/` 恢复指南、Manifest/coverage 与索引供目标 Agent 按自然语言授权自行分析、保护目标、处理冲突并验证。
+- Agent 层（v0.8.0）：根 README 是数据专用入口；`index/plugins.json`、`workspaces.json`、`sessions.json` 提供兼容性/源启用状态（`inSourceBundles`/`sourceActivation`）/归属/异常等事实；`index/relationships.json` 给出可选关联文件范围；`index/verification.json` 给出恢复后验证断言。它们只是备份数据与断言，不执行恢复。
 - 进程：按目标安装 exe 与引用目标根判定写入者，无关安装的 DSH 不阻塞；同安装实例仍保守阻塞。
 - 任务：唯一锁 + 进程身份 + owner 文件；异常退出只能由受保护的恢复流程退役。
 

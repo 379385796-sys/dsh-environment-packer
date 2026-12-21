@@ -183,4 +183,71 @@ assert.equal(CR.looksLikeSecretAssignment('{"theme":"dark","count":3}'), false);
 assert.equal(CR.looksLikeSecretAssignment('apiKey: ""\n'), false, 'an already-empty value is not a finding');
 assert.equal(CR.looksLikeSecretAssignment('token: sk-test-x\n'), true);
 
+// 9. Scoped package-shaped keys are only dependency identities in a confirmed
+// lockfile or package.json dependency map; generic config keeps them secret.
+{
+  const S = 'sk-FAKE-0123456789abcdef';
+  const jsonShort = CR.redactConfig('data/home/storages/demo/state.json', Buffer.from('{"@evil/token":"short-password"}'));
+  assert.equal(jsonShort.status, 'redacted');
+  assert.ok(!jsonShort.text.includes('short-password'));
+  const block = CR.redactConfig('data/home/storages/demo/state.yaml', Buffer.from(`'@evil/token': |\n  ${S}\nmodel: keep\n`));
+  assert.equal(block.status, 'redacted');
+  assert.ok(!block.text.includes(S));
+  assert.ok(block.text.includes('model: keep'));
+  const commented = CR.redactConfig('data/home/storages/demo/comment.yaml', Buffer.from(`'@evil/token': '${S}' # comment\nmodel: keep\n`));
+  assert.equal(commented.status, 'redacted');
+  assert.ok(!commented.text.includes(S));
+  assert.ok(commented.text.includes('model: keep'));
+  const lockText = ["lockfileVersion: '9.0'", 'importers:', '  .:', '    dependencies:', "      '@tokenizer/token':", '        specifier: 0.3.0', '        version: 0.3.0', "      '@types/node': '^20.0.0' # keep comment", ''].join('\n');
+  const lock = CR.redactConfig('data/profile/pnpm-lock.yaml', Buffer.from(lockText));
+  assert.equal(lock.status, 'unchanged', 'normal pnpm lockfile package keys/specs are preserved');
+  assert.equal(lock.text, lockText);
+  const lockBak = CR.redactConfig('data/profile/pnpm-lock.yaml.bak', Buffer.from(lockText));
+  assert.equal(lockBak.status, 'unchanged', '.bak lockfile copy uses the same dependency context');
+  const badLock = CR.redactConfig('data/profile/pnpm-lock.yaml', Buffer.from(lockText.replace("      '@types/node': '^20.0.0' # keep comment", "      '@evil/token': short-password")));
+  assert.equal(badLock.status, 'redacted', 'a non-spec scalar under a package key in a lockfile is redacted');
+  assert.ok(!badLock.text.includes('short-password'));
+  const pkgText = JSON.stringify({ name: 'demo', dependencies: { '@tokenizer/token': '^0.3.0', '@types/node': '20.0.0' }, config: { '@evil/token': 'short-password' } }, null, 2);
+  const pkg = CR.redactConfig('data/profile/package.json', Buffer.from(pkgText));
+  assert.equal(pkg.status, 'redacted');
+  const pkgValue = JSON.parse(pkg.text);
+  assert.equal(pkgValue.dependencies['@tokenizer/token'], '^0.3.0');
+  assert.equal(pkgValue.dependencies['@types/node'], '20.0.0');
+  assert.equal(pkgValue.config['@evil/token'], '');
+  const pkgBak = CR.redactConfig('data/profile/package.json.bak', Buffer.from(pkgText));
+  assert.equal(JSON.parse(pkgBak.text).dependencies['@tokenizer/token'], '^0.3.0');
+  const plainScoped = CR.redactConfig('data/home/storages/demo/state.json', Buffer.from('{"@types/node":"20.0.0","theme":"dark"}'));
+  assert.equal(plainScoped.status, 'unchanged', 'non-secret scoped package names are not redacted');
+  assert.equal(CR.isSecretKey('@types/node'), false);
+  assert.equal(CR.isSecretKey('@evil/token'), true);
+  assert.equal(CR.isSecretField('@tokenizer/token', '0.3.0'), true, 'generic context treats scoped token-shaped key as secret');
+  assert.equal(CR.isSecretField('@tokenizer/token', '0.3.0', { allowPackageKey: true }), false);
+  assert.equal(CR.isSecretField('@evil/token', 'short-password', { allowPackageKey: true }), true);
+}
+
+// 10. Streaming scan uses the same generic vs lockfile rules.
+{
+  const fs = await import('node:fs');
+  const os = await import('node:os');
+  const path = await import('node:path');
+  const dir = fs.mkdtempSync(path.join(process.env.DSH_PACKER_TEST_ROOT || os.tmpdir(), 'packer-cred-stream-'));
+  const bigGeneric = path.join(dir, 'big-state.json');
+  fs.writeFileSync(bigGeneric, JSON.stringify({ pad: 'x'.repeat(70000), '@evil/token': 'short-password' }));
+  assert.equal(CR.fileMayContainSecret(bigGeneric), true, 'oversize generic JSON with package-shaped secret is detected');
+  const lockClean = path.join(dir, 'pnpm-lock.yaml');
+  fs.writeFileSync(lockClean, `lockfileVersion: '9.0'\n# ${'x'.repeat(70000)}\nimporters:\n  .:\n    dependencies:\n      '@tokenizer/token': '0.3.0'\n`);
+  assert.equal(CR.fileMayContainSecret(lockClean), false, 'normal lockfile package key/spec is not treated as a secret while streaming');
+  const lockSecret = path.join(dir, 'pnpm-lock.yaml.bak');
+  fs.writeFileSync(lockSecret, `lockfileVersion: '9.0'\nimporters:\n  .:\n    dependencies:\n      '@evil/token': short-password\n`);
+  assert.equal(CR.fileMayContainSecret(lockSecret), true, '.bak lockfile non-spec scalar under package key is detected');
+  const bigPkg = path.join(dir, 'package.json');
+  fs.writeFileSync(bigPkg, JSON.stringify({ name: 'p', pad: 'x'.repeat(70000), dependencies: { '@tokenizer/token': '^0.3.0' } }));
+  assert.equal(CR.fileMayContainSecret(bigPkg), false, 'oversize package.json dependency declaration is preserved');
+  fs.writeFileSync(bigPkg, JSON.stringify({ name: 'p', pad: 'x'.repeat(70000), config: { '@evil/token': 'short-password' } }));
+  assert.equal(CR.fileMayContainSecret(bigPkg), true, 'oversize package.json non-dependency package-shaped secret is detected');
+  const lockBlock = path.join(dir, 'pnpm-lock.yml');
+  fs.writeFileSync(lockBlock, `lockfileVersion: '9.0'\nimporters:\n  .:\n    dependencies:\n      '@evil/token': |\n        sk-FAKE-stream-block\n`);
+  assert.equal(CR.fileMayContainSecret(lockBlock), true, 'lockfile package key with block scalar is detected');
+}
+
 console.log(JSON.stringify({ status: 'PASS', checks: 7 }));

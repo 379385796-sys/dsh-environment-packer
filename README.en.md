@@ -2,7 +2,7 @@
 
 **Back up as completely as possible. Restore on your own terms.**
 
-[![Version 0.7.7](https://img.shields.io/badge/version-0.7.7-4D6BFE)](https://github.com/379385796-sys/dsh-environment-packer/releases/tag/v0.7.7)
+[![Version 0.8.0](https://img.shields.io/badge/version-0.8.0-4D6BFE)](https://github.com/379385796-sys/dsh-environment-packer/releases/tag/v0.8.0)
 ![Windows x64](https://img.shields.io/badge/platform-Windows_x64-697586)
 [![MIT License](https://img.shields.io/badge/license-MIT-697586)](LICENSE)
 
@@ -51,12 +51,12 @@ Target DSH environment (usable on your terms)
 ## What it does
 
 - **Full environment backup**: saves the selected Profile's plugins and configuration, `DSH_HOME` user data, session history, workspace instructions and Skills, external memory/skill/Agent data, local `file:` packages and the native Mnemon runtime. Files keep their original formats, so both Agents and people can read the folder directly.
-- **Agent-ready indexes and recovery guides**: every backup includes `manifest.json`, session/workspace/plugin indexes, and `docs/01-restore.md` through `05-limits.md`, explaining the folder layout, session/workspace bindings, plugin model, version differences and pitfalls.
+- **Data-specific entry and enriched indexes (v0.8.0)**: the root `README.md` of every backup is generated from the scan and gives version, counting rules, gap severity, a plugin compatibility table and restore points on one page; `index/plugins.json` records declaration-level compatibility, source activation (`inSourceBundles` / `sourceActivation`) and runtime gaps; `index/sessions.json` adds the session title (only the title DSH itself stored), workspace, archived/pinned state and event count; `index/workspaces.json` fixes the UUID-key false mismatch and exposes archived/pinned IDs; new `index/relationships.json` (related scope: counts/dirs/samples) and `index/verification.json` (post-restore assertions, including `not-bundled-not-enabled`) complement `docs/01-restore.md` through `05-limits.md`.
 - **Per-file integrity verification**: every file gets a SHA-256 record; after writing, files are re-read and compared one by one. Missing, altered or incomplete output fails loudly.
 - **Coverage audit**: distinguishes "bytes of included files are intact" from "everything that should be backed up is included". A declared plugin missing a runtime entry/export file becomes a critical gap (`manifest.coverage.complete=false`), so a passing checksum is never reported as complete coverage; exclusions, skips, read failures and missing runtimes are recorded and surfaced.
-- **Precise credential protection**: real credential stores (`.credentials.*`, `.env*`, `auth.json`, private key/key-store files, etc.) are excluded and JSON/YAML secret fields are structurally cleared. Program files under `node_modules` and Markdown memory documents are not dropped just because their names contain `token` or `secret`. **API keys are not stored** and must be re-entered on the target.
+- **Precise credential protection**: real credential stores (`.credentials.*`, `.env*`, `auth.json`, private key/key-store files, etc., including `.bak`, `.bak-*` and `.bak.*` copies) are excluded and JSON/YAML secret fields are structurally cleared. Program files under `node_modules` and Markdown memory documents are not dropped just because their names contain `token` or `secret`. Path-style field names (such as `auth/token`, `env/OPENAI_API_KEY`) are matched per segment; `@scope/name` package keys are preserved only in a confirmed lockfile (`pnpm-lock.yaml`, `package-lock.json`, etc., including `.bak` copies) or a `package.json` dependency declaration, and only when the value is a dependency version/specifier or nested dependency mapping; the same key in general configuration is still cleared. Parseable configs up to 64 MiB are redacted, larger ones are stream-scanned then excluded or recorded opaque. **API keys are not stored** and must be re-entered on the target.
 - **Session and workspace associations**: the index records the on-disk `projectKey`, header `cwd` and expected directory name, and understands the DSH 0.3 WorkspaceId registry shape, so sessions lost after path changes become visible and manageable.
-- **Familiar backup experience**: standalone cold-backup assistant, process detection, task lock, read leases, interruption handling and settings layout stay as in v0.7.6, with updated version and coverage-gap warnings.
+- **Familiar backup experience**: standalone cold-backup assistant, process detection, task lock, read leases, interruption handling and settings layout stay as in v0.7.6; no restore button or restore command is added.
 
 ## Natural-language restore examples
 
@@ -82,20 +82,20 @@ The Agent verifies `checksums.sha256` first, reads `manifest.json` and coverage 
 
 ## Screenshot
 
-<img src="docs/images/packer-assistant-v0.7.6.jpg" width="800" alt="Packer standalone cold-backup assistant success page (v0.7.6 UI; v0.7.7 keeps the same layout)">
+<img src="docs/images/packer-assistant-v0.7.6.jpg" width="800" alt="Packer standalone cold-backup assistant success page (v0.7.6 UI; v0.7.7 and v0.8.0 keep the same layout)">
 
-Screenshot from the isolated v0.7.6 test environment; v0.7.7 keeps the same layout and only updates the version, restore-method help text and coverage-gap notice. No restore button is added.
+Screenshot from the isolated v0.7.6 test environment; v0.7.7 kept the same layout and interaction, and v0.8.0 keeps the same layout while only updating the version and feature descriptions. No restore button is added.
 
 ## Download and install
 
-Current version **v0.7.7**, for Windows x64 DSH Desktop, targeting **DSH 0.3.0-rc.4**.
+Current version **v0.8.0**, for Windows x64 DSH Desktop, targeting **DSH 0.3.0-rc.4**.
 
-Download from the [v0.7.7 release](https://github.com/379385796-sys/dsh-environment-packer/releases/tag/v0.7.7) and verify the hash against `SHA256SUMS.txt` on the same page:
+Download from the [v0.8.0 release](https://github.com/379385796-sys/dsh-environment-packer/releases/tag/v0.8.0) and verify the hash against `SHA256SUMS.txt` on the same page:
 
 | Download | Purpose |
 | --- | --- |
-| [dsh-environment-packer-0.7.7.tgz](https://github.com/379385796-sys/dsh-environment-packer/releases/download/v0.7.7/dsh-environment-packer-0.7.7.tgz) | Plugin package |
-| [SHA256SUMS.txt](https://github.com/379385796-sys/dsh-environment-packer/releases/download/v0.7.7/SHA256SUMS.txt) | Verify downloads |
+| [dsh-environment-packer-0.8.0.tgz](https://github.com/379385796-sys/dsh-environment-packer/releases/download/v0.8.0/dsh-environment-packer-0.8.0.tgz) | Plugin package |
+| [SHA256SUMS.txt](https://github.com/379385796-sys/dsh-environment-packer/releases/download/v0.8.0/SHA256SUMS.txt) | Verify downloads |
 
 Save your work, fully quit all DSH instances, then install the TGZ through the Desktop plugin manager. With the CLI configured:
 
@@ -103,7 +103,7 @@ Save your work, fully quit all DSH instances, then install the TGZ through the D
 dsh plugin --profile desktop add "<TGZ absolute path>" --offline --ignore-scripts
 ```
 
-Restart and confirm **Settings → Environment Backup** shows `0.7.7`.
+Restart and confirm **Settings → Environment Backup** shows `0.8.0`.
 
 Market entry: [DSH Market directory](https://github.com/awesome-dsh-plugin/awesome-dsh-plugin/blob/main/data/plugins/379385796-sys__dsh-environment-packer.yml).
 
@@ -123,24 +123,25 @@ Market entry: [DSH Market directory](https://github.com/awesome-dsh-plugin/aweso
 
    > Read this DSH environment backup folder and restore it according to this machine's actual environment. If anything is uncertain, pause and ask me.
 
-The Agent inspects the backup and target read-only first, restores within your authorization, and starts DSH to verify sessions, plugins and data. Historical v0.7.6 folder backups made on DSH 0.2.x remain readable by the Agent; old ZIP environment backups are not compatible and no converter is provided.
+The Agent inspects the backup and target read-only first, restores within your authorization, and starts DSH to verify sessions, plugins and data. The data-specific `README.md` at the backup root, `index/relationships.json` and `index/verification.json` define related-file scope and post-restore checks; historical v0.7.6 / v0.7.7 folder backups remain readable by the Agent; old ZIP environment backups are not compatible and no converter is provided.
 
 ## Scope and important notes
 
 Windows x64 DSH Desktop, target DSH **0.3.0-rc.4**.
 
-- **Included**: selected Profile plugins and configuration, `DSH_HOME` user data (sessions, storages, memory, Skills, `AGENTS.md`, attachments, market records, rewind snapshots, model assets, etc.), recognized workspace instructions and Skills, external data roots, local `file:` packages, the native Mnemon runtime, and unclassified home data (stored inert under `data/inbox/`).
-- **Not included**: workspace project source code, the DSH installer/runtime, caches/logs/telemetry, other Profiles, Windows metadata such as ACLs/ownership/timestamps, and recognized credential files/fields.
+- **Included**: selected Profile plugins and configuration, `DSH_HOME` user data (sessions, storages, memory, Skills, `AGENTS.md`, attachments, market records, rewind snapshots, model assets, etc.), recognized workspace instructions and Skills (including workspace `.dsh/` data), external data roots, local `file:` packages, the native Mnemon runtime, and unclassified home data (stored inert under `data/inbox/`).
+- **Not included**: workspace project source code, the DSH installer/runtime, caches/logs/telemetry, other Profiles, Windows metadata such as ACLs/ownership/timestamps, recognized credential files/fields (including `.bak` copies), and `.dsh*` sibling directories next to workspace `.dsh/` (disclosed only as a non-critical gap).
 - **Backups are unencrypted**: folders may contain private sessions, user data, plugin data and sensitive content pasted into conversation history earlier. Keep them safe; do not share them publicly or upload them to public repositories.
 - **Coverage has limits**: “as completely as possible” is not “absolutely complete”. Custom workspace configuration, caches, unrecognized plugin data or unreadable files may be outside the backup; `manifest.json`, `meta/coverage.json` and `checksums.sha256` record the scope, exclusions, redactions/opaque entries and gaps truthfully. Passing SHA-256 checks only proves included bytes match generation time; it does not prove every expected file was included, nor that restored business data is guaranteed to work.
 - **Restore results depend on the actual environment**: restore is executed by the Agent under your authorization; not every cross-version combination or third-party plugin can be guaranteed to work. Incompatible plugins need upgrading or reinstalling, API keys must be re-entered, and data that cannot be merged safely (e.g. SQLite/binary files) should keep both originals. If a historical v0.7.6 backup already lost files to the old filter, the missing bytes cannot be recreated.
 - **Target DSH version**: only the actually validated `0.3.0-rc.4` is declared (`engines.dsh: "0.3.0-rc.4"`); unvalidated future hosts are not claimed.
+- **Known limits (v0.8.0)**: the navigation layer can grow noticeably in real complex environments (measured in a real 20-plugin environment: indexes and docs grew from about 67.8KB to 140.0KB, +106.6%), and existing research does not show that every Agent restores faster; plugin compatibility is declaration-level only (`engines.dsh` / DSH peer ranges against the source DSH version), not a runtime API guarantee and not a prediction for the target DSH version, and `enginesNode` must be checked on the target; `relationships.json` is a heuristic scope hint, not a default restore set; credential protection covers only recognized credential files/copies and JSON/YAML config fields and does not promise that arbitrary session text, attachments, binaries or third-party private data contains no sensitive strings.
 
 ## Documentation and feedback
 
 - **Usage**: [Agent recovery guide](docs/AGENT-RECOVERY.md) · [Backup format](docs/BACKUP-FORMAT.md) · [UI notes](docs/ui-design.md)
 - **Maintenance**: [Compatibility and acceptance boundaries](docs/COMPATIBILITY.md) · [Upgrade and rollback](docs/UPGRADE-ROLLBACK.md) · [Uninstall and cleanup](docs/CLEANUP.md) · [Build and test](docs/BUILD-TEST.md)
-- **Releases**: [Changelog](CHANGELOG.md) · [v0.7.7 release notes](docs/RELEASE-0.7.7.md) · [All releases](https://github.com/379385796-sys/dsh-environment-packer/releases)
+- **Releases**: [Changelog](CHANGELOG.md) · [v0.8.0 release notes](docs/RELEASE-0.8.0.md) · [v0.7.7 release notes](docs/RELEASE-0.7.7.md) · [All releases](https://github.com/379385796-sys/dsh-environment-packer/releases)
 - **Issues**: [Open an issue](https://github.com/379385796-sys/dsh-environment-packer/issues)
 
 [MIT License](LICENSE). Do not attach backup contents, credentials or unredacted logs to issues.

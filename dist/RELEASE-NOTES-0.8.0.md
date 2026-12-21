@@ -3,13 +3,13 @@
 发布日期：2026-12-21  
 宿主：DSH 0.3.0-rc.4（Windows x64）  
 备份格式：`dsh-environment-backup/1`（与 v0.7.6 / v0.7.7 兼容）  
-发行资产：`dsh-environment-packer-0.8.0.tgz`，**269,747 字节**，SHA-256 `b07a0c47a0b43730b51c3f2aa8334d064ea3e6b608fada2911d4d6133c8a0fe6`；同页 `SHA256SUMS.txt` 与之匹配。
+发行资产：`dsh-environment-packer-0.8.0.tgz`，**269,843 字节**，SHA-256 `3dd002418b5c2fe54d4aae3c6b0811447138d7f8b1330c4b25a5d5544f5a3a42`；同页 `SHA256SUMS.txt` 与之匹配。
 
 > **产品边界不变：Packer 只负责备份；理解、恢复、迁移、部署和验证由目标环境中的 Agent 按用户的自然语言指令完成。**
 > v0.8.0 没有新增恢复 CLI、恢复引擎、数据合并或回滚执行系统，也没有一键恢复按钮。备份文件夹仍是 `dsh-environment-backup/1` 结构化文件夹，原始数据、界面布局、冷备份助手与既有操作方式保持不变。
 
 > **发行资产哈希说明（透明记录）**
-> 最终审查通过的候选安装包为 265,401 字节、SHA-256 `dda2ae1e100467f371ad99401d84f53e0ae6a5e51eb8191be2d505c85446a7d1`。正式发行前，按发行要求对包内的 `README.md`、`README.en.md` 与 `docs/` 发行文档进行了版本号、下载地址、兼容性与已知限制的适配，导致安装包内 9 个文档文件变化并重新打包；**源代码、测试、依赖与 `package.json` 未变**，新旧包逐文件比对仅这 9 个文档不同。正式发行资产为 **269,747 字节**、SHA-256 `b07a0c47a0b43730b51c3f2aa8334d064ea3e6b608fada2911d4d6133c8a0fe6`，包内仍为 69 个普通文件、7 个目录。旧候选保留用于审计追溯，不再用于安装。
+> 最终审查通过的候选安装包为 265,401 字节、SHA-256 `dda2ae1e100467f371ad99401d84f53e0ae6a5e51eb8191be2d505c85446a7d1`。正式发行前，按发行要求对包内的 `README.md`、`README.en.md` 与 `docs/` 发行文档进行了版本号、下载地址、兼容性与已知限制的适配，导致安装包内 9 个文档文件变化并重新打包；**源代码、测试、依赖与 `package.json` 未变**，新旧包逐文件比对仅这 9 个文档不同。正式发行资产为 **269,843 字节**、SHA-256 `3dd002418b5c2fe54d4aae3c6b0811447138d7f8b1330c4b25a5d5544f5a3a42`，包内仍为 69 个普通文件、7 个目录。旧候选保留用于审计追溯，不再用于安装。
 
 ---
 
@@ -162,14 +162,14 @@ v0.8.0 的目标是**只升级 Agent 导航层与备份事实的准确性**：
 
 | 下载 | 用途 |
 | --- | --- |
-| [dsh-environment-packer-0.8.0.tgz](https://github.com/379385796-sys/dsh-environment-packer/releases/download/v0.8.0/dsh-environment-packer-0.8.0.tgz) | 插件安装包（269,747 字节） |
+| [dsh-environment-packer-0.8.0.tgz](https://github.com/379385796-sys/dsh-environment-packer/releases/download/v0.8.0/dsh-environment-packer-0.8.0.tgz) | 插件安装包（269,843 字节） |
 | [SHA256SUMS.txt](https://github.com/379385796-sys/dsh-environment-packer/releases/download/v0.8.0/SHA256SUMS.txt) | 校验下载文件 |
 
 校验哈希：
 
 ```powershell
 Get-FileHash .\dsh-environment-packer-0.8.0.tgz -Algorithm SHA256
-# 应为 B07A0C47A0B43730B51C3F2AA8334D064EA3E6B608FADA2911D4D6133C8A0FE6
+# 应为 3DD002418B5C2FE54D4AAE3C6B0811447138D7F8B1330C4B25A5D5544F5A3A42
 ```
 
 安装（保存工作并正常退出全部 DSH 实例，包括托盘）：

@@ -2,7 +2,7 @@
 
 **Back up as completely as possible. Restore on your own terms.**
 
-[![Version 0.8.0](https://img.shields.io/badge/version-0.8.0-4D6BFE)](https://github.com/379385796-sys/dsh-environment-packer/releases/tag/v0.8.0)
+[![Version 0.8.1](https://img.shields.io/badge/version-0.8.1-4D6BFE)](https://github.com/379385796-sys/dsh-environment-packer/releases)
 ![Windows x64](https://img.shields.io/badge/platform-Windows_x64-697586)
 [![MIT License](https://img.shields.io/badge/license-MIT-697586)](LICENSE)
 
@@ -88,13 +88,11 @@ Screenshot from the isolated v0.7.6 test environment; v0.7.7 kept the same layou
 
 ## Download and install
 
-Current version **v0.8.0**, for Windows x64 DSH Desktop, targeting **DSH 0.3.0-rc.4**.
-
-Download from the [v0.8.0 release](https://github.com/379385796-sys/dsh-environment-packer/releases/tag/v0.8.0) and verify the hash against `SHA256SUMS.txt` on the same page:
+Current candidate version **v0.8.1** (not yet published; final assets and SHA-256 will be recorded after R2 release), for Windows x64 DSH Desktop, targeting **DSH 0.3.0-rc.4**. The published version **v0.8.0** is available from the [v0.8.0 release](https://github.com/379385796-sys/dsh-environment-packer/releases/tag/v0.8.0):
 
 | Download | Purpose |
 | --- | --- |
-| [dsh-environment-packer-0.8.0.tgz](https://github.com/379385796-sys/dsh-environment-packer/releases/download/v0.8.0/dsh-environment-packer-0.8.0.tgz) | Plugin package |
+| [dsh-environment-packer-0.8.0.tgz](https://github.com/379385796-sys/dsh-environment-packer/releases/download/v0.8.0/dsh-environment-packer-0.8.0.tgz) | Plugin package (published) |
 | [SHA256SUMS.txt](https://github.com/379385796-sys/dsh-environment-packer/releases/download/v0.8.0/SHA256SUMS.txt) | Verify downloads |
 
 Save your work, fully quit all DSH instances, then install the TGZ through the Desktop plugin manager. With the CLI configured:
@@ -103,7 +101,7 @@ Save your work, fully quit all DSH instances, then install the TGZ through the D
 dsh plugin --profile desktop add "<TGZ absolute path>" --offline --ignore-scripts
 ```
 
-Restart and confirm **Settings → Environment Backup** shows `0.8.0`.
+Restart and confirm **Settings → Environment Backup** shows `0.8.1`.
 
 Market entry: [DSH Market directory](https://github.com/awesome-dsh-plugin/awesome-dsh-plugin/blob/main/data/plugins/379385796-sys__dsh-environment-packer.yml).
 
@@ -141,7 +139,7 @@ Windows x64 DSH Desktop, target DSH **0.3.0-rc.4**.
 
 - **Usage**: [Agent recovery guide](docs/AGENT-RECOVERY.md) · [Backup format](docs/BACKUP-FORMAT.md) · [UI notes](docs/ui-design.md)
 - **Maintenance**: [Compatibility and acceptance boundaries](docs/COMPATIBILITY.md) · [Upgrade and rollback](docs/UPGRADE-ROLLBACK.md) · [Uninstall and cleanup](docs/CLEANUP.md) · [Build and test](docs/BUILD-TEST.md)
-- **Releases**: [Changelog](CHANGELOG.md) · [v0.8.0 release notes](docs/RELEASE-0.8.0.md) · [v0.7.7 release notes](docs/RELEASE-0.7.7.md) · [All releases](https://github.com/379385796-sys/dsh-environment-packer/releases)
+- **Releases**: [Changelog](CHANGELOG.md) · [v0.8.1 release notes](docs/RELEASE-0.8.1.md) · [v0.8.0 release notes](docs/RELEASE-0.8.0.md) · [All releases](https://github.com/379385796-sys/dsh-environment-packer/releases)
 - **Issues**: [Open an issue](https://github.com/379385796-sys/dsh-environment-packer/issues)
 
 [MIT License](LICENSE). Do not attach backup contents, credentials or unredacted logs to issues.

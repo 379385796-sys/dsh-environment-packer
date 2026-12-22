@@ -57,7 +57,7 @@ check('the scan is not vacuous', () => {
   // assistant view are the scripts that must remain covered.
   assert.ok(files.length >= 8, 'expected the shipped scripts, found ' + files.length);
   for (const name of ['cold-window.ps1', 'cold-window-view.ps1', 'cold-processes.ps1', 'task-guard.ps1',
-    'task-owners.ps1', 'start-cold.ps1', 'confirm-cold.ps1', 'pick-folder.ps1', 'cold-retention.ps1']) {
+    'task-owners.ps1', 'start-cold.ps1', 'pick-folder.ps1', 'cold-retention.ps1']) {
     assert.ok(files.some(file => path.basename(file) === name), 'missing shipped script: ' + name);
   }
 });

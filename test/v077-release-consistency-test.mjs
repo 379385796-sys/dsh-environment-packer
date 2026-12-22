@@ -29,7 +29,7 @@ const files = entries.filter(e => !e.endsWith('/'));
 assert.ok(files.every(e => e.startsWith('package/')), 'all entries under package/');
 assert.equal(files.filter(e => /^package\/(test|evidence|dist|\.research|\.git|private-audit|artifacts)\//.test(e)).length, 0, 'no non-release files');
 assert.equal(files.filter(e => /\.(tgz|zip|log|exe|dll|node)$/i.test(e)).length, 0, 'no archives/binaries/logs in package');
-for (const req of ['package/AGENTS.md', 'package/package.json', 'package/index.js', 'package/client.js', 'package/bin/build-tgz.mjs', 'package/lib/folder-backup.js', 'package/lib/backup-docs.js', 'package/lib/compat.js', 'package/vendor/semver.mjs', 'package/vendor/semver.LICENSE', 'package/assets/credentials.cjs', 'package/assets/backup-scan.cjs', 'package/docs/AGENT-RECOVERY.md', 'package/docs/RELEASE-0.8.0.md']) {
+for (const req of ['package/AGENTS.md', 'package/package.json', 'package/index.js', 'package/client.js', 'package/bin/build-tgz.mjs', 'package/lib/folder-backup.js', 'package/lib/backup-docs.js', 'package/lib/compat.js', 'package/vendor/semver.mjs', 'package/vendor/semver.LICENSE', 'package/assets/credentials.cjs', 'package/assets/backup-scan.cjs', 'package/docs/AGENT-RECOVERY.md', 'package/docs/RELEASE-0.8.1.md', 'package/lib/preflight.js', 'package/bin/pick-folder.ps1']) {
   assert.ok(files.includes(req), `missing required file in TGZ: ${req}`);
 }
 for (const forbidden of ['package/bin/restore.mjs', 'package/lib/restore.js', 'package/lib/semver-lite.js']) {

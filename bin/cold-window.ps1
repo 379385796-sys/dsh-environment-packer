@@ -48,25 +48,20 @@ function Complete-AssistantView([string]$Outcome,[int]$Delay,[string]$Code) {
   $record=@{id=$job.id;outcome=$Outcome;code=$Code;result=if($Outcome -eq 'success'){'folder-verified'}else{'unconfirmed'};phase=if($state){[string]$state.phase}else{'unknown'};target=$job.target;bytes=if($state -and $null -ne $state.bytes){[long]$state.bytes}else{$null};files=if($state -and $null -ne $state.files){[long]$state.files}else{$null};sessions=if($state -and $null -ne $state.sessions){[long]$state.sessions}else{$null};verified=($state -and $state.verified -eq $true);cleanup=($state -and $state.cleanup -eq $true);integrity=if($Outcome -eq 'success'){'folder-hash-verified'}else{'unconfirmed'};folderPresent=$folderPresent;completedAt=$completedAt;workerExited=$true;workerExitCode=$script:worker.ExitCode;sourceLeasesReleased=$true;at=$completedAt}
   $durable=$false
   try { Write-NewTaskRecord 'ui-result.json' ($record|ConvertTo-Json -Compress);$durable=$true } catch {}
-  $script:finished=$true;$confirmExit.Enabled=$false;$cancel.Enabled=$true;$cancel.Text='关闭窗口'
-  $progress.MarqueeAnimationSpeed=0;$progress.Style='Continuous'
+  $script:finished=$true;$confirmExit.Enabled=$false;$cancel.Enabled=$true
+  $view.CancelPending=$false
   if($Outcome -eq 'unknown'){
-    Update-PackerAssistantState $view @{phase='unknown';files=$state.files;error=$Code;target=$job.target;at=$completedAt;zipPresent=$zipPresent}
-    $view.title.Text='结果未确认';$view.subtitle.Text='协调器已退出，但没有可靠的完整终态。'
-    $view.instructions.Visible=$true;$view.instructions.Text='诊断已保留；未报告成功的备份文件夹不能当作成功备份，任务锁继续按原规则保护。'
+    Update-PackerAssistantState $view @{phase='unknown';files=$state.files;error=$Code;target=$job.target;at=$completedAt;folderPresent=$folderPresent}
   }elseif($Outcome -eq 'cancelled'){
     Update-PackerAssistantState $view @{phase='cancelled';files=$state.files;error=$Code;target=$job.target;at=$completedAt;folderPresent=$folderPresent}
-    $view.title.Text='任务已取消';$view.subtitle.Text='写入与收尾已经结束；未生成有效备份文件夹。'
   }elseif($Outcome -eq 'success'){
     # The polling loop only paints success after the worker exits, so the last
     # painted state can still be 'unknown'. Repaint the whole card from the
     # confirmed terminal record; the record itself is already durable above.
-    Update-PackerAssistantState $view @{phase='success';files=$state.files;bytes=$state.bytes;sessions=$state.sessions;target=$job.target;at=$completedAt;folderPresent=$folderPresent;error=''}
+    Update-PackerAssistantState $view @{phase='success';files=$state.files;bytes=$state.bytes;sessions=$state.sessions;target=$job.target;at=$completedAt;folderPresent=$folderPresent;error='';verified=$true;cleanup=$true}
   }
   # D-09: every terminal outcome must report record persistence truthfully.
-  if($durable){
-    $view.hint.Text=if($Outcome -eq 'success'){'结果已保留，请确认后关闭。不会自动重启 DSH。'}elseif($Outcome -eq 'cancelled'){'结果已保留；如仍需备份，请重新发起。'}else{'结果已保留，请确认后关闭；诊断可在下次启动 DSH 后查看。'}
-  }else{Set-PackerRecordDurability $view $false}
+  Set-PackerRecordDurability $view $durable
   & $view.Layout
   # The final page stays until the user closes it. No auto-close timer is armed.
   try { $timer.Stop() } catch {}
@@ -84,7 +79,7 @@ try {
   Write-NewTaskRecord 'ui-owner.json' (@{pid=$PID;born=([Diagnostics.Process]::GetCurrentProcess().StartTime.ToUniversalTime().Ticks.ToString())} | ConvertTo-Json -Compress)
   . (Join-Path $PSScriptRoot 'cold-window-view.ps1')
   $view = New-PackerAssistantView $job.target
-  $form=$view.form; $label=$view.label; $progress=$view.progress
+  $form=$view.form; $label=$view.label
   $confirmExit=$view.confirmExit; $cancel=$view.cancel; $open=$view.open
   $confirmExit.Add_Click({
     $record = @{id=$job.id} | ConvertTo-Json -Compress
@@ -99,6 +94,8 @@ try {
     [IO.File]::WriteAllText((Join-Path $TaskDirectory 'cancel'),'')
     $cancel.Enabled = $false
     $label.Text = '已请求取消，正在等待安全清理。请勿结束助手进程。'
+    $view.CancelPending=$true
+    if($null -ne $script:lastStatus){Update-PackerAssistantState $view $script:lastStatus}
   })
   $open.Add_Click({ Start-Process -FilePath 'explorer.exe' -ArgumentList ('"' + $job.target + '"') })
   $form.Add_FormClosing({
@@ -109,6 +106,8 @@ try {
       [IO.File]::WriteAllText((Join-Path $TaskDirectory 'cancel'),'')
       $event.Cancel = $true
       $label.Text = '已请求取消，正在等待安全清理。'
+      $view.CancelPending=$true
+      if($null -ne $script:lastStatus){Update-PackerAssistantState $view $script:lastStatus}
     }
   })
   $timer = New-Object Windows.Forms.Timer
@@ -197,10 +196,9 @@ try {
         if ($s.phase -ne 'waiting') { $confirmExit.Enabled = $false }
         if ($s.phase -eq 'success' -or $s.phase -eq 'failed') {
           $script:terminalSeen=$true;$cancel.Enabled=$false
-          $confirmExit.Enabled = $false; $progress.MarqueeAnimationSpeed = 0; $progress.Style = 'Continuous'
+          $confirmExit.Enabled = $false
           # Keep inventory/lease evidence for diagnosis. Never remove failed artifacts.
           if ($s.phase -eq 'success') {
-            $progress.Value = 100
             $doneAt=$null;try{$doneAt=[DateTimeOffset]::FromUnixTimeMilliseconds([long]$s.at).ToLocalTime().ToString('yyyy-MM-dd HH:mm:ss')}catch{}
             $conflicts=if($null -ne $s.dependencyIssues){[int]$s.dependencyIssues}else{0}
             $label.Text += "`r`n备份文件夹：$($job.target)`r`n文件数：$($s.files)`r`n大小：$($s.bytes) bytes`r`n会话：$($s.sessions)`r`n完整性：逐文件重新计算 SHA-256 并全部一致；临时目录已清理。`r`n完成时间：$doneAt`r`nAPI Key：未保存，需要在目标环境重新配置。`r`n备份包含私人数据，请妥善保管。结果会保留到你主动关闭；不会自动重启 DSH。"
@@ -208,7 +206,9 @@ try {
           } else {
             $folderPresent=$false;try{$folderPresent=[bool](Get-Item -LiteralPath $job.target -ErrorAction Stop -Force).PSIsContainer}catch{}
             $doneAt=$null;try{$doneAt=[DateTimeOffset]::FromUnixTimeMilliseconds([long]$s.at).ToLocalTime().ToString('yyyy-MM-dd HH:mm:ss')}catch{}
-            $label.Text += "`r`n错误码：$($s.error)`r`n有效备份文件夹：$(if($folderPresent){'存在未确认内容，不能视为有效备份。'}else{'未生成。'})`r`n需要重新备份：是。请选择新的位置重试。`r`n完成时间：$doneAt`r`n故障记录和未完成目录已保留。关闭此窗口后，可在 Packer 页面点击【检查异常任务】。"
+            $stageNames=@{'waiting'='等待退出 DSH';'exit-verified'='环境检查';'scanning'='环境检查';'checking-dependencies'='环境检查';'writing'='复制文件';'verifying'='完整性校验'}
+            $failedStage=if($view.LastPhase -and $stageNames.ContainsKey([string]$view.LastPhase)){$stageNames[[string]$view.LastPhase]}else{'未记录'}
+            $label.Text += "`r`n错误码：$($s.error)`r`n失败阶段：$failedStage`r`n有效备份文件夹：$(if($folderPresent){'存在未确认内容，不能视为有效备份。'}else{'未生成。'})`r`n需要重新备份：是。请选择新的位置重试。`r`n完成时间：$doneAt`r`n故障记录和未完成目录已保留。关闭此窗口后，可在 Packer 页面点击【检查异常任务】。"
             if ($s.error -eq 'DECLARED_DEPENDENCY_MISSING') {
               $label.Text += "`r`nProfile 声明的插件没有完整安装，请通过正常插件管理流程修复安装后重试。"
             } elseif ($s.error -eq 'INSTALLED_PACKAGE_INVALID') {
@@ -228,7 +228,7 @@ try {
               try{$released=[IO.File]::ReadAllText((Join-Path $TaskDirectory 'released.lock')) -ceq $job.id;$receipt=Get-Content -LiteralPath (Join-Path $TaskDirectory 'committed.json') -Raw -Encoding UTF8|ConvertFrom-Json;$committed=$receipt.id -ceq $job.id -and $receipt.verified -eq $true -and $receipt.files -eq $s.files}catch{}
               if($script:worker.ExitCode -eq 0 -and $s.verified -eq $true -and $s.cleanup -eq $true -and $released -and $committed){Complete-AssistantView 'success' 3000 ''}else{Complete-AssistantView 'unknown' 10000 'ASSISTANT_CLEANUP_UNCONFIRMED'}
             }else{Complete-AssistantView 'unknown' 10000 'ASSISTANT_TERMINAL_UNCONFIRMED'}
-          }else{$view.hint.Text='结果已记录，正在等待协调器完成收尾；不会提前关闭。'}
+          }else{$label.Text='结果已记录，正在等待协调器完成收尾；不会提前关闭。'}
         }
       }
       if (-not $script:finished -and $script:worker.HasExited) {

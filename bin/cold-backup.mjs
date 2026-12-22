@@ -26,6 +26,7 @@ if (!isMainThread) {
         if(lease.id!==job.id||lease.files!==files.length||lease.uiPid!==uiPid) fail('SOURCE_LEASE_FAILED');
       },
       onPhase:phase=>parentPort.postMessage({phase}),onFile:(files)=>parentPort.postMessage({files}),
+      onVerify:(verified,verifyTotal)=>parentPort.postMessage({verified,verifyTotal}),
       beforeCommit:()=>{
         if(Atomics.load(bits,0)!==0||fs.existsSync(path.join(dir,'cancel'))) fail('BACKUP_ABORTED');
         if(!taskOwners(dir).owners['ui-owner.json'])fail('BACKUP_ABORTED');
@@ -48,8 +49,8 @@ if (!isMainThread) {
     const uiPid=Number(process.env.DSH_COLD_UI_PID); if(!Number.isInteger(uiPid)||uiPid<1) fail('INVALID_COLD_TASK');
     const lock=path.join(path.dirname(dir),'active.lock');
     if(fs.readFileSync(lock,'utf8')!==job.id) fail('TASK_LOCK_LOST');
-    let phase='waiting',files=0,finished=false,writers=0,exitConfirmed=false,quitVerified=false;
-    const status=extra=>{guard.assertHeld();writeRecord(path.join(dir,'status.json'),{id:job.id,phase,files,writers,exitConfirmed,quitVerified,at:Date.now(),...extra});};
+    let phase='waiting',files=0,finished=false,writers=0,exitConfirmed=false,quitVerified=false,verified=0,verifyTotal=null;
+    const status=extra=>{guard.assertHeld();writeRecord(path.join(dir,'status.json'),{id:job.id,phase,files,writers,exitConfirmed,quitVerified,verified,verifyTotal,at:Date.now(),...extra});};
     const guardedStatus=()=>{try{status();}catch(e){asyncFailure=codeOf(e);if(bits)Atomics.store(bits,0,1);diagnostic('status-write-failed',asyncFailure);}};
     const cancel=()=>fs.existsSync(path.join(dir,'cancel'));
     const uiAlive=()=>taskOwners(dir).owners['ui-owner.json']===true;
@@ -110,8 +111,10 @@ if (!isMainThread) {
         try {
         if(m.phase) phase=m.phase;
         if(m.files!==undefined) files=m.files;
+        if(m.verified!==undefined){verified=m.verified;verifyTotal=m.verifyTotal;}
         if(m.error) {finished=true;reject(Object.assign(new Error(m.error),{code:gateFailure||m.error}));}
         else if(m.done) {finished=true;if(gateFailure||asyncFailure)reject(Object.assign(new Error(),{code:gateFailure||asyncFailure}));else {terminal={id:job.id,phase:'success',files:m.files,bytes:m.bytes,verified:m.verified,cleanup:m.cleanup,sessions:m.sessions??0,credentials:m.credentials??null,target:job.target,at:Date.now()};resolve();}}
+        else if(m.verified!==undefined) status();
         else if(m.phase) status();
         }catch(e){finished=true;asyncFailure=codeOf(e);Atomics.store(bits,0,1);reject(e);}
       });

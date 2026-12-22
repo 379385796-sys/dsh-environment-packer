@@ -5,12 +5,13 @@ import { spawn } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { resolveDshVersion } from './lib/collect-version.js';
 import { createRequire } from 'node:module';
-import { chooseDirectory, confirmColdBackup } from './lib/dialog.js';
+import { chooseDirectory } from './lib/dialog.js';
 import { startColdTask } from './lib/cold-task.js';
 import { recoverColdTask } from './lib/task-guard.js';
 import { findBackupFolder, readUiOverview } from './lib/ui-overview.js';
 import { startColdRetention } from './lib/cold-retention.js';
-import { TargetDirectoryError, defaultDirectory, defaultFolderName, nextAvailableFolder, resolveDirectory } from './lib/target.js';
+import { TargetDirectoryError, defaultDirectory, defaultFolderName, nextAvailableFolder, resolveDirectory, safeFolderName } from './lib/target.js';
+import { runPreflight } from './lib/preflight.js';
 
 // The settings page and task API must report the installed package version, not
 // a literal that can drift from package.json between releases.
@@ -20,19 +21,17 @@ const PREFIX = '/plugins/dsh-environment-packer';
 const PACKAGE_NAME = 'dsh-environment-packer';
 const MAX_BODY_BYTES = 8 * 1024;
 
-const PRIVATE_WARNING = '备份不保存已识别的 API Key 配置，但可能包含私人会话、用户资料及插件数据，请妥善保管，不要公开分享。';
+const PRIVATE_WARNING = '备份会过滤已识别的凭据配置，但仍可能包含私人会话、用户资料及插件数据。请妥善保管，不要公开分享。';
 
 const DIALOG_CODES = new Set([
   'DIRECTORY_DIALOG_UNAVAILABLE',
   'DIRECTORY_DIALOG_FAILED',
   'DIRECTORY_DIALOG_TIMEOUT',
   'DIRECTORY_DIALOG_BAD_OUTPUT',
-  'COLD_CONFIRM_TIMEOUT',
-  'COLD_CONFIRM_FAILED',
-  'COLD_CONFIRM_UNAVAILABLE',
 ]);
 // Destinations the caller can fix: a bad folder or a bad name. Request errors.
 const CALLER_CODES = new Set([
+  'AUTHORIZATION_REQUIRED',
   'PRIVATE_CONFIRMATION_REQUIRED',
   'QUIESCENT_CONFIRMATION_REQUIRED',
   'DSH_VERSION_REQUIRED',
@@ -236,7 +235,9 @@ export function apply(ctx, config = {}) {
         const isCold = pathname === `${PREFIX}/cold-backup` && request.method === 'POST';
         const isRecover = pathname === `${PREFIX}/recover-cold-task` && request.method === 'POST';
         const isOpen = pathname === `${PREFIX}/open-folder` && request.method === 'POST';
-        if (!isDefaults && !isCold && !isRecover && !isOpen) {
+        const isPick = pathname === `${PREFIX}/choose-folder` && request.method === 'POST';
+        const isPreflight = pathname === `${PREFIX}/preflight` && request.method === 'POST';
+        if (!isDefaults && !isCold && !isRecover && !isOpen && !isPick && !isPreflight) {
           sendJson(response, 404, { ok: false, error: 'Not found' });
           return;
         }
@@ -292,17 +293,48 @@ export function apply(ctx, config = {}) {
             sendJson(response, 200, result);
             return;
           }
+          if (isPick) {
+            const initial = typeof body.initialDirectory === 'string' && body.initialDirectory.trim()
+              ? body.initialDirectory.trim()
+              : defaultDirectory();
+            const picked = await chooseDirectory({ initialDirectory: initial });
+            if (!picked) { sendJson(response, 200, { ok: false, cancelled: true }); return; }
+            const directory = resolveDirectory(picked);
+            let suggestedFolder = null;
+            try { suggestedFolder = nextAvailableFolder(directory, defaultFolderName()); } catch { /* caller can still use the directory */ }
+            sendJson(response, 200, { ok: true, directory, suggestedFolder });
+            return;
+          }
           const homeDir = dshHomeDirectory();
+          if (isPreflight) {
+            if (typeof body.directory !== 'string' || !body.directory.trim()) {
+              sendJson(response, 400, { ok: false, error: 'TARGET_DIRECTORY_REQUIRED', code: 'TARGET_DIRECTORY_REQUIRED' });
+              return;
+            }
+            const parent = resolveDirectory(body.directory);
+            const target = path.join(parent, safeFolderName(typeof body.folderName === 'string' && body.folderName.trim() ? body.folderName.trim() : defaultFolderName()));
+            let currentProfile = null;
+            try { currentProfile = profileDirectory(); } catch { /* reported as an inaccessible source */ }
+            const result = await runPreflight({
+              homeDir, profileDir: currentProfile, target,
+              clientPreferences: body.clientPreferences,
+            });
+            sendJson(response, 200, { ok: true, preflight: result, version: VERSION });
+            return;
+          }
+          if (body.authorized !== true) {
+            throw Object.assign(new Error('AUTHORIZATION_REQUIRED'), { code: 'AUTHORIZATION_REQUIRED' });
+          }
           if (fs.existsSync(path.join(homeDir, '.packer-cold', 'active.lock'))) {
             throw Object.assign(new Error('COLD_TASK_ACTIVE'), { code: 'COLD_TASK_ACTIVE' });
           }
           // The host, never the browser, supplies source paths and task parameters.
-          const parent = typeof body.manualDirectory === 'string' && body.manualDirectory.trim()
-            ? resolveDirectory(body.manualDirectory)
-            : await chooseDirectory({ initialDirectory: defaultDirectory() });
-          if (!parent) { sendJson(response, 200, { ok: false, cancelled: true }); return; }
-          const target = nextAvailableFolder(parent, safeFolderNameOr(body.folderName));
-          if (!await confirmColdBackup()) { sendJson(response, 200, { ok: false, cancelled: true }); return; }
+          // Authorization is the explicit checkbox on the preparation page; the
+          // legacy native MessageBox confirmation has been removed.
+          const parent = resolveDirectory(body.directory);
+          // The user authorized this exact folder path; never silently rename it
+          // on a race. startColdTask rejects an existing target with TARGET_EXISTS.
+          const target = path.join(parent, safeFolderName(typeof body.folderName === 'string' && body.folderName.trim() ? body.folderName.trim() : defaultFolderName()));
           const dshVersion = resolveDshVersion();
           const task = await startColdTask({
             homeDir, profileDir: profileDirectory(), target, dshVersion,
@@ -361,6 +393,3 @@ export function apply(ctx, config = {}) {
 
 export const __internals = { resolveDshHome, sameOrigin };
 
-function safeFolderNameOr(value) {
-  return typeof value === 'string' && value.trim() ? value.trim() : defaultFolderName();
-}

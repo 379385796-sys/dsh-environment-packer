@@ -151,7 +151,7 @@ for (const rel of ['README.md', 'manifest.json', 'checksums.sha256', 'docs/01-re
 }
 const manifest = readJson('manifest.json');
 assert.equal(manifest.format, 'dsh-environment-backup/1');
-assert.equal(manifest.packer.version, '0.8.0');
+assert.equal(manifest.packer.version, '0.8.1');
 assert.equal(manifest.counts.files + 2, manifest.counts.totalFiles);
 assert.equal(manifest.counts.checksumEntries, manifest.counts.files + 1);
 assert.equal(manifest.gapsSummary.total, manifest.gaps.length);

@@ -1,1 +1,1 @@
-3dd002418b5c2fe54d4aae3c6b0811447138d7f8b1330c4b25a5d5544f5a3a42  dsh-environment-packer-0.8.0.tgz
+abaa1dcdb788c14ae4e4ed29d42aece31d4cd3fab439879b4a9757e178d8bb85  dsh-environment-packer-0.8.1.tgz

@@ -1,0 +1,49 @@
+{
+  "runner": {
+    "status": "FAIL",
+    "passed": 20,
+    "total": 27,
+    "reason": "WorkBuddy sandbox safe-delete shim (SAFE_DELETE_BULK_CONFIRM_REQUIRED) interfered with test cleanup across child processes; capacity test process cleanup timed out after printing PASS"
+  },
+  "capacity": {
+    "status": "PASS",
+    "files": 62128,
+    "bytes": 2338776066,
+    "singleFileBytes": 136314880,
+    "gigabytes": 2.18,
+    "seconds": 468.6,
+    "note": "printed PASS; process cleanup did not exit before runner 1500s timeout due sandbox delete shim; measured by runner stdout log evidence/v0.8.1/regression-run-folder-capacity.log"
+  },
+  "individualReruns": {
+    "ui-overview-test.mjs": "PASS (22 checks)",
+    "cold-retention-test.mjs": "PASS",
+    "v074-inode-precision.cjs": "PASS (6 checks)",
+    "v077-release-consistency-test.mjs": "PASS (279395 bytes, sha256 abaa1dcdb788c14ae4e4ed29d42aece31d4cd3fab439879b4a9757e178d8bb85, 70 files)",
+    "v081-route-test.mjs": "PASS (19 checks)",
+    "v081-coldflow-test.mjs": "PASS (14 checks)"
+  },
+  "psInRunner": {
+    "cold-view-test.ps1": "PASS",
+    "appearance-controls-test.ps1": "PASS",
+    "cold-paint-log-test.ps1": "PASS",
+    "final-layout-test.ps1": "PASS",
+    "result-state-test.ps1": "PASS",
+    "v070-motion-test.ps1": "PASS"
+  },
+  "otherNodeInRunner": [
+    "folder-backup-test.mjs",
+    "credentials-test.mjs",
+    "session-index-test.mjs",
+    "client-bundle-test.mjs",
+    "tgz-test.mjs",
+    "v074-ps1-encoding.cjs",
+    "v075-regression-manifest.mjs",
+    "v077-compat-test.mjs",
+    "v077-backup-integrity-test.mjs",
+    "v077-scope-test.mjs",
+    "v080-compat-test.mjs",
+    "v080-agent-layer-test.mjs",
+    "v080-hardening-test.mjs",
+    "preflight-test.mjs"
+  ]
+}

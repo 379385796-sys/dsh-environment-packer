@@ -1,6 +1,6 @@
 {
   "name": "dsh-environment-packer",
-  "version": "0.8.0",
+  "version": "0.8.1",
   "private": true,
   "type": "module",
   "description": "Agent-readable offline full-environment backup for DSH 0.3.0-rc.4: structured folder, manifest and SHA-256 verification, coverage audit, precise credential protection, and a data-specific agent layer (enriched indexes, relationships, verification assertions); restore is performed by an Agent from natural language, not by this plugin.",

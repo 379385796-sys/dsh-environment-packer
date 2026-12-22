@@ -2,7 +2,7 @@
 
 **尽可能完整地备份，按你的意愿恢复。**
 
-[![版本 0.8.0](https://img.shields.io/badge/version-0.8.0-4D6BFE)](https://github.com/379385796-sys/dsh-environment-packer/releases/tag/v0.8.0)
+[![版本 0.8.1](https://img.shields.io/badge/version-0.8.1-4D6BFE)](https://github.com/379385796-sys/dsh-environment-packer/releases)
 ![Windows x64](https://img.shields.io/badge/platform-Windows_x64-697586)
 [![MIT License](https://img.shields.io/badge/license-MIT-697586)](LICENSE)
 
@@ -49,13 +49,14 @@ AI Agent
 
 ## 主要功能
 
+- **统一备份体验与备份前预检（v0.8.1）**：插件页面收敛为「备份 / 记录与帮助」两个入口；创建备份先进入备份准备页，只读预检源目录、目标目录与权限、磁盘空间、目录冲突，并给出预计容量、文件数、会话数与范围分类（无法可靠统计时标记未知）；明确授权后启动独立助手。独立助手按五阶段显示真实进度与逐文件校验结论，失败/取消/超时状态诚实区分，支持浅色/深色主题与克制的统一动效。
 - **完整环境备份**：保存选定 Profile 的插件与配置、`DSH_HOME` 用户数据、历史 Session、工作区指令与 Skills、外部记忆/技能/Agent 数据、本地 `file:` 安装包与原生 Mnemon 运行时。备份文件夹保持原始文件格式，Agent 和人都可以直接阅读。
 - **数据专用入口与增强索引（v0.8.0）**：每个备份的根 `README.md` 由扫描结果生成，一页给出版本、计数口径、缺口分级、插件兼容表与恢复要点；`index/plugins.json` 给出声明级兼容性、源启用状态（`inSourceBundles` / `sourceActivation`）与运行时缺口；`index/sessions.json` 给出会话标题（只取 DSH 保存的标题）、归属、归档与固定状态及事件数；`index/workspaces.json` 修正 UUID 键误报并给出归档/固定 ID；新增 `index/relationships.json`（关联范围：计数/目录/样本）与 `index/verification.json`（恢复后验证断言，含 `not-bundled-not-enabled`），并保留 `docs/01-restore.md` 到 `05-limits.md`。
 - **逐文件完整性校验**：所有文件都记录 SHA-256，写入完成后重新读取并逐一比对；任何缺失、篡改或半成品都会明确失败。
 - **覆盖完整性审计**：区分"已收录文件字节完整"与"应备份内容是否齐全"。声明插件的运行时入口/导出文件缺失会产生关键缺口（`manifest.coverage.complete=false`），不会把校验通过当作备份完整；排除项、跳过项、读取失败与缺失运行时都会记录并提示。
 - **精确的凭据保护**：识别并排除真实凭据存储（`.credentials.*`、`.env*`、`auth.json`、私钥/密钥库等，含 `.bak`、`.bak-*`、`.bak.*` 副本），并对 JSON/YAML 配置中的密钥字段做结构化清空；`node_modules` 中的程序文件与 Markdown 记忆文档不会因文件名包含 `token`/`secret` 等词而被误删。路径式字段名（如 `auth/token`、`env/OPENAI_API_KEY`）按路径段匹配；`@scope/name` 形式的包名键只在确认的 lockfile（`pnpm-lock.yaml`、`package-lock.json` 等，含 `.bak`）或 `package.json` 依赖声明中、且值为依赖版本/说明符或嵌套依赖映射时保留，通用配置中的同名键照常清空。可解析配置 ≤64 MiB 脱敏，更大的配置流式扫描后排除或记为 opaque。**不保存 API Key**，目标环境需重新填写。
 - **Session 与工作区关联**：索引记录磁盘 `projectKey`、会话头 `cwd` 与期望目录名，适配 DSH 0.3 的 WorkspaceId 工作区登记格式，让路径迁移导致的"会话消失"可见、可处理。
-- **原有备份体验**：独立冷备份助手、进程检测、任务锁、读租约、中断处理与设置页布局沿用 v0.7.6，不新增恢复按钮或恢复命令。
+- **冷备份安全边界**：独立冷备份助手、进程检测、任务锁、读租约、中断处理与逐文件校验机制保持不变；旧式确认弹窗已移除，由备份准备页的明确授权与后端 `authorized` 双重约束；不新增恢复按钮或恢复命令。
 
 ## 自然语言恢复示例
 
@@ -81,19 +82,18 @@ Agent 会先校验 `checksums.sha256`、读取 `manifest.json` 与覆盖缺口�
 
 ## 界面截图
 
-<img src="docs/images/packer-assistant-v0.7.6.jpg" width="800" alt="Packer 独立冷备份助手成功页：真实备份文件夹路径、文件数与逐文件校验结论">
+<img src="docs/images/packer-plugin-0.8.1.png" width="800" alt="Packer v0.8.1 插件页面：备份首页">
+<img src="docs/images/packer-assistant-0.8.1.png" width="800" alt="Packer v0.8.1 独立备份助手：完成与恢复说明">
 
-截图来自 v0.7.6 隔离测试环境；v0.7.7 起保持相同布局与交互，v0.8.0 沿用并仅更新版本号与功能说明，不新增恢复按钮。
+截图来自 v0.8.1 隔离 DSH 0.3.0-rc.4 宿主与合成环境，使用脱敏演示路径；不访问正式环境。
 
 ## 下载与安装
 
-当前版本 **v0.8.0**，面向 Windows x64 的 DSH Desktop，目标宿主为 **DSH 0.3.0-rc.4**。
-
-从 [v0.8.0 Release](https://github.com/379385796-sys/dsh-environment-packer/releases/tag/v0.8.0) 下载，并用同页的 `SHA256SUMS.txt` 核对哈希：
+当前候选版本 **v0.8.1**（尚未正式发布；正式资产与 SHA-256 将在 R2 发布后写入发行说明），面向 Windows x64 的 DSH Desktop，目标宿主为 **DSH 0.3.0-rc.4**。已发布版本 **v0.8.0** 可从 [v0.8.0 Release](https://github.com/379385796-sys/dsh-environment-packer/releases/tag/v0.8.0) 获取：
 
 | 下载 | 用途 |
 | --- | --- |
-| [dsh-environment-packer-0.8.0.tgz](https://github.com/379385796-sys/dsh-environment-packer/releases/download/v0.8.0/dsh-environment-packer-0.8.0.tgz) | 插件安装包 |
+| [dsh-environment-packer-0.8.0.tgz](https://github.com/379385796-sys/dsh-environment-packer/releases/download/v0.8.0/dsh-environment-packer-0.8.0.tgz) | 插件安装包（已发布） |
 | [SHA256SUMS.txt](https://github.com/379385796-sys/dsh-environment-packer/releases/download/v0.8.0/SHA256SUMS.txt) | 校验下载文件 |
 
 保存工作并正常退出全部 DSH 实例后，通过 Desktop 的官方插件管理流程安装 TGZ；已配置 CLI 时也可以使用：
@@ -102,7 +102,7 @@ Agent 会先校验 `checksums.sha256`、读取 `manifest.json` 与覆盖缺口�
 dsh plugin --profile desktop add "<TGZ 绝对路径>" --offline --ignore-scripts
 ```
 
-重启后，在 **设置 → 环境备份** 确认版本为 `0.8.0`。
+重启后，在 **设置 → 环境备份** 确认版本为 `0.8.1`。
 
 Market 条目：[DSH Market 目录](https://github.com/awesome-dsh-plugin/awesome-dsh-plugin/blob/main/data/plugins/379385796-sys__dsh-environment-packer.yml)。
 
@@ -110,9 +110,10 @@ Market 条目：[DSH Market 目录](https://github.com/awesome-dsh-plugin/awesom
 
 ### 备份当前环境
 
-1. 打开 **设置 → 环境备份 → 备份**，点击「创建完整环境备份（离线）」，选择保存位置并确认私人数据提示。
-2. 等待独立冷备份助手接管，保存工作并正常退出全部 DSH 实例（包括托盘），回到助手确认继续。
-3. 等待复制与逐文件校验完成，得到 `DSH-Backup-YYYYMMDD-HHMMSS` 文件夹。结果页可以直接「打开备份文件夹」或「复制恢复指令」。
+1. 打开 **设置 → 环境备份 → 备份**，点击「创建备份」进入备份准备页。
+2. 确认或选择保存位置，查看只读预检与预计范围；阅读备份前须知并勾选「我已了解上述事项，并明确授权本次完整离线环境备份。」，再点击「启动备份助手」。
+3. 等待独立冷备份助手接管，保存工作并正常退出全部 DSH 实例（包括托盘），回到助手点击「我已正常退出，检查后继续」。
+4. 等待复制与逐文件校验完成，得到 `DSH-Backup-YYYYMMDD-HHMMSS` 文件夹。完成页可以「打开备份文件夹」或「复制恢复指令」。
 
 ### 在新环境恢复
 
@@ -140,7 +141,7 @@ Agent 会先只读检查备份与目标环境，再按你的授权执行恢复�
 
 - **使用**：[Agent 恢复指南](docs/AGENT-RECOVERY.md) · [备份格式](docs/BACKUP-FORMAT.md) · [界面说明](docs/ui-design.md)
 - **维护**：[兼容性与验收边界](docs/COMPATIBILITY.md) · [升级与回退](docs/UPGRADE-ROLLBACK.md) · [卸载与清理](docs/CLEANUP.md) · [构建与测试](docs/BUILD-TEST.md)
-- **版本**：[更新记录](CHANGELOG.md) · [v0.8.0 发行说明](docs/RELEASE-0.8.0.md) · [v0.7.7 发行说明](docs/RELEASE-0.7.7.md) · [全部 Releases](https://github.com/379385796-sys/dsh-environment-packer/releases)
+- **版本**：[更新记录](CHANGELOG.md) · [v0.8.1 发行说明](docs/RELEASE-0.8.1.md) · [v0.8.0 发行说明](docs/RELEASE-0.8.0.md) · [全部 Releases](https://github.com/379385796-sys/dsh-environment-packer/releases)
 - **问题与建议**：[提交 Issue](https://github.com/379385796-sys/dsh-environment-packer/issues)
 
 采用 [MIT License](LICENSE)。反馈时请勿附上备份文件夹内容、凭据或未脱敏日志。

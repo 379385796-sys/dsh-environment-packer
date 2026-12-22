@@ -15,7 +15,7 @@ const project = path.resolve(import.meta.dirname, '..');
 // 1. package.json exports package.json so DSH 0.3 client-modules can read the manifest.
 {
   const pkg = JSON.parse(fs.readFileSync(path.join(project, 'package.json'), 'utf8'));
-  assert.equal(pkg.version, '0.8.0');
+  assert.equal(pkg.version, '0.8.1');
   assert.equal(pkg.exports['./package.json'], './package.json');
   assert.equal(pkg.engines?.dsh, '0.3.0-rc.4', 'only the validated host version is declared');
   assert.equal(pkg.peerDependencies, undefined, 'DSH peerDependencies are intentionally absent');

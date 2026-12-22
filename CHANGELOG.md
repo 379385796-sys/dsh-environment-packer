@@ -14,6 +14,7 @@
   - **插件外围透明背景**：移除设置页外围多余的灰色底板，内容卡片与面板层级不变，嵌入宿主设置面板时不再出现双层背景。
   - **独立助手最小化/恢复加固**：最小化时暂停不定进度动画与重绘合批，恢复时按原尺寸重绘并恢复状态，不再出现黑屏闪烁或状态丢失；阶段完成/主题切换/延迟布局在最小化期间不会错误触发窗口调整。新增 `assistant-minimize-test`（浅色/深色各 10 次最小化/恢复循环、最小化期间状态变更与主题切换）。
   - **测试**：新增 `history-layout-test`（0/1/3/10/100 条合成记录的 DOM/CSS 结构与操作保留断言；真实浏览器布局矩阵与截图见交付报告与 `evidence/v0.8.1/`）；`client-bundle-test` 增加透明背景断言；回归清单纳入上述测试。
+- **R1.2 发行包精简（同一 v0.8.1 候选内）**：`package.json#files` 改为明确的发行白名单（`docs/` 仅显式保留 7 份发行/用户/安全/许可证文档，新增 `!` 排除规则；不再收录 `bin/build-tgz.mjs`，并以 `!lib/tgz.js` 排除构建专用库）。移出 13 份历史发行说明（0.6.0–0.8.0）、`docs/BUILD-TEST.md`、`docs/ui-design.md`、`DESIGN.md`、`bin/build-tgz.mjs`、`lib/tgz.js` 共 18 个开发/历史文件；README、CHANGELOG、兼容性与回退文档中指向仓库专属文档的链接改为 GitHub 绝对地址。安装包由 70 文件精简为 52 文件，压缩体积减少约 17%、解包体积减少约 13.5%；全部保留的运行代码与 R1.1 候选包逐字节一致，无新增依赖、无功能改动。
 
 ## 0.8.0 — 2026-12-21（Agent 可读性升级，向后兼容）
 
@@ -79,7 +80,7 @@
 - 修复 Windows/NTFS 上扫描阶段误报 `PACKAGE_LINK_CYCLE`、备份直接失败且不生成 ZIP：目录祖先去重原先用 Number 型 `dev:ino` 身份，NTFS 64 位文件编号超过 2^53 后 JS Number 不再精确，相邻的父子目录会被读成同一个编号。现由 `identityExact()`（bigint `lstat`）提供精确编号，只在祖先栈比较中使用；`identity()` 仍用于同一路径/同一句柄的前后比对。
 - 本机实测的碰撞：`node_modules/d3-sankey/node_modules/internmap` 与其 `src` 子目录的文件编号只差 1（`…048750` / `…048751`），Number 形式同为 `9288674231748432`；全部被扫的 3988 个目录里 2038 个编号超过 2^53、8 组 Number 碰撞（17 个目录）。二者都是普通目录，不是联接点或符号链接。
 - 安全语义与归档格式不变：真实循环（包根链接指回祖先）仍报 `PACKAGE_LINK_CYCLE`；包内链接仍 `SOURCE_LINK_REFUSED`；经重解析点到达的 Profile 仍 `REPARSE_REFUSED`；包根链接仍物化。recovery/2、/3、/4 格式、清单字段、verify/commit 门禁与容量限制均未改动。
-- 新增定向测试 `v074-inode-precision.cjs`（7 checks，合成数据）：折叠编号不再误报、真循环仍拒、合法包链接仍物化、包内链接与链接根仍拒、整树目录枚举完整；同一测试在 0.7.3 上以 `PACKAGE_LINK_CYCLE` 失败，可长期充当回归护栏。详见 [v0.7.4 说明](docs/RELEASE-0.7.4.md)。
+- 新增定向测试 `v074-inode-precision.cjs`（7 checks，合成数据）：折叠编号不再误报、真循环仍拒、合法包链接仍物化、包内链接与链接根仍拒、整树目录枚举完整；同一测试在 0.7.3 上以 `PACKAGE_LINK_CYCLE` 失败，可长期充当回归护栏。详见 [v0.7.4 说明](https://github.com/379385796-sys/dsh-environment-packer/blob/main/docs/RELEASE-0.7.4.md)。
 - `dsh-chat-import` 的会话扫描索引（`~/.dsh/dsh-chat-import/scan-cache.json`）不再被当作未知 Home 数据：它以 `scan-cache-v1` 标记（`version` 整数 + `bookmarks` 按来源格式分组且条目含 `entries[]`）证明归属，作为 `captured-plugin-data` 全量采集并记录 owner；真实备份因此不再出现 `HOME_ITEM_UNCLASSIFIED` critical、`recoveryBlocked` 归零。同名但无标记或标记损坏的目录仍进入 `pendingReview` 并保持阻断。
 - 独立助手成功路径补上结果卡片重绘：此前轮询循环只在 worker 退出前渲染 `unknown`，`Complete-AssistantView` 的成功分支从不调用 `Update-PackerAssistantState`，导致 ZIP 已成功却停在第 4 步“完整性校验”、显示“结果未确认”。现在成功终态会用已确认的终态记录重绘整张卡片（阶段 5 点亮、结果卡片显示已完成）。
 - 新增定向测试 `v074-chat-import-home.cjs`（8 checks，合成数据）：真实标记被归类并采集、无标记/版本错误/`bookmarks` 为数组/条目缺 `entries` 四种情形均仍阻断；未修复代码在同一测试上以断言失败告终。
@@ -91,7 +92,7 @@
 - 透明记录：计划新增 `coverageReview`，并列显示归档记录的阻断摘要、已归类插件数据与未解决项；不再为了“看起来能恢复”而改写归档自带的 `recoveryBlocked`。
 - 安全检查保持：未知顶层目录仍为 `HOME_ITEM_UNCLASSIFIED` critical；插件数据采集失败记为 `PLUGIN_HOME_DATA_INCOMPLETE` critical；`pluginData` 目标必须严格等于 `<新Home>/<name>`，修复规划仍以 `canApply`、critical issue 与 `validatePlan` 共同把关。
 - 插件数据不参与 live storage/database/skill 扫描，也不被 memory workspace-ID 重写；恢复后按 `data-only` 落盘。
-- 新增定向测试 `v073-plugin-home.cjs`（9 checks，合成数据）；`audit-fix.cjs` 11 checks 保持通过。真实 1.05GB / 43,331 文件归档只读规划把 3 个 `HOME_ITEM_UNCLASSIFIED` 归零，未新增 issue；因归档中浏览器 peer 无法自证与 `react` 传递依赖缺失，仍保留 21 个 critical、`canApply=false`，不执行覆盖式恢复。详见 [v0.7.3 说明](docs/RELEASE-0.7.3.md)。
+- 新增定向测试 `v073-plugin-home.cjs`（9 checks，合成数据）；`audit-fix.cjs` 11 checks 保持通过。真实 1.05GB / 43,331 文件归档只读规划把 3 个 `HOME_ITEM_UNCLASSIFIED` 归零，未新增 issue；因归档中浏览器 peer 无法自证与 `react` 传递依赖缺失，仍保留 21 个 critical、`canApply=false`，不执行覆盖式恢复。详见 [v0.7.3 说明](https://github.com/379385796-sys/dsh-environment-packer/blob/main/docs/RELEASE-0.7.3.md)。
 - 不改变 recovery/2、/3、/4 格式、verify/commit 门禁与既有安全限制。
 
 ## 0.7.2 — 2026-11-12
@@ -100,23 +101,23 @@
 - 覆盖标志一致：`completeWithinDeclaredScope` 计入 `needsReview` 条目，不再与 `coverage.summary.state` 相互矛盾；未分类目录仍报 `HOME_ITEM_UNCLASSIFIED` 并阻断 apply。
 - 外部路径识别：`~/`、`%VAR%`、`$env:VAR` 先展开再判定，DSH Home 内路径不误报；相对路径单独报 `RELATIVE_PATH_UNDETERMINED`（非阻断）；键名扩展到 `storage/store/location/output/data/db`。
 - 备份目标卷探测：写入 ZIP 前先探测可写性、ACL 与硬链接能力，明确报 `TARGET_VOLUME_NOT_WRITABLE`、`TARGET_VOLUME_NO_ACL`、`TARGET_VOLUME_NO_HARDLINK`，不再只给笼统的 `PRIVATE_ACL_FAILED`；原子提交方式不变。
-- 不改变 recovery/2、/3、/4 格式与 verify/commit 门禁，旧 /4 归档（无 `pendingReview`）仍可读取。详见 [v0.7.2 说明](docs/RELEASE-0.7.2.md)。
+- 不改变 recovery/2、/3、/4 格式与 verify/commit 门禁，旧 /4 归档（无 `pendingReview`）仍可读取。详见 [v0.7.2 说明](https://github.com/379385796-sys/dsh-environment-packer/blob/main/docs/RELEASE-0.7.2.md)。
 
 ## 0.7.1 — 2026-11-09
 
-- 启动及每 24 小时静默清理满 10 天且已安全退役的冷备诊断与历史记录。复用任务锁，按文件句柄拒绝重解析点、硬链接与身份变化，保留不确定的现场和全部归档。详见 [v0.7.1 说明](docs/RELEASE-0.7.1.md)。
+- 启动及每 24 小时静默清理满 10 天且已安全退役的冷备诊断与历史记录。复用任务锁，按文件句柄拒绝重解析点、硬链接与身份变化，保留不确定的现场和全部归档。详见 [v0.7.1 说明](https://github.com/379385796-sys/dsh-environment-packer/blob/main/docs/RELEASE-0.7.1.md)。
 
 ## 0.7.0 — 2026-11-08
 
 - 精确区分浏览器解析器不可用、源码语法无法证明与其他读错误；仍以 HOST_BROWSER_PEER_UNPROVEN 严格拒绝，设置页仅展示白名单原因。
 - 设置页与独立助手统一轻量 Motion：140ms 按钮反馈、180ms Tab/页面/状态过渡；保留三页结构、五步流程和真实任务计数，不制造百分比。
 - 有限动画只局部重绘，不插值窗口尺寸；减少动态效果、高对比度、隐藏和释放时停止。修正完成步骤勾号对比度及 WPF 焦点边框引起的内容位移。
-- 源码对标与许可证审阅见 [本版说明](docs/RELEASE-0.7.0.md)。recovery/2、/3、/4 的格式、严格依赖证明、事务和 verify/commit 门禁保持。
+- 源码对标与许可证审阅见 [本版说明](https://github.com/379385796-sys/dsh-environment-packer/blob/main/docs/RELEASE-0.7.0.md)。recovery/2、/3、/4 的格式、严格依赖证明、事务和 verify/commit 门禁保持。
 - 通过合成隔离完整恢复和 UI 定向验收；不扩展私人业务恢复、跨设备或真实 DPI 认证。
 
 ## 0.6.3 — 2026-11-07
 
-[完整发布说明与历史记录](docs/RELEASE-0.6.3.md)
+[完整发布说明与历史记录](https://github.com/379385796-sys/dsh-environment-packer/blob/main/docs/RELEASE-0.6.3.md)
 
 - **`plugins-local` 分类与保全**：确认为用户本地插件源码区，不是 DSH 运行时路径，也没有 Profile/配置引用。recovery/4 将其源码（排除 `node_modules` 安装产物）采集到 `home-data/plugins-local/`，清单新增可选 `sourceTrees`，记录文件数、字节数、排除项与 `complete`。旧 /4 归档无此字段仍可读取。
 - **恢复映射与保真验证**：计划为每个源码树给出 `to=<新Home>/plugins-local`、`activation=data-only`；`apply` 写入后记录文件/字节/摘要，`verify` 重新计算并在不一致时以 `SOURCE_TREE_CHANGED` 拒绝。源码树不参与插件/依赖解析，也不会被改写为配置。采集失败（链接、类型、容量）不阻断整个归档，而是以 `LOCAL_SOURCE_TREE_INCOMPLETE` 关键缺口报告。
@@ -126,7 +127,7 @@
 
 ## 0.6.2 — 2026-11-05（候选，未发布）
 
-[完整发布说明与历史记录](docs/RELEASE-0.6.2.md)
+[完整发布说明与历史记录](https://github.com/379385796-sys/dsh-environment-packer/blob/main/docs/RELEASE-0.6.2.md)
 
 - **Capture state / result closure**: `clientPreferences` is classified as `absent / present-valid / invalid` at the host boundary; `job.json` records only protocol version and state, never the raw body or preference values. Invalid input fails with `CLIENT_PREFERENCE_INVALID`; an absent field still allows a fully readable tree to be archived while keeping `CLIENT_PREFERENCE_NOT_CAPTURED` as a critical coverage gap. No default value is ever substituted to fake a successful capture.
 - Add a bounded, code-only `coverageSummary` (max 8 stable codes) to `manifest.coverage`, `onCommitted`, the worker `done` message, `terminal.json`, `ui-result.json` and `readUiOverview()`. `validate()` checks its shape and requires it to be derivable from `coverage.missing` / `coverage.excluded`, so a rewritten manifest cannot claim a clean capture. `completeWithinDeclaredScope` is now computed from `missing.length` instead of hardcoded; `sourceFilesVerified` keeps its original meaning.
@@ -138,7 +139,7 @@
 
 ## 0.6.1 — 2026-11-05
 
-[完整发布说明与历史记录](docs/RELEASE-0.6.1.md)
+[完整发布说明与历史记录](https://github.com/379385796-sys/dsh-environment-packer/blob/main/docs/RELEASE-0.6.1.md)
 
 - recovery/4 cold backup no longer refuses a fully readable source tree solely because installed peers/engines conflict. The real issues are recorded in `manifest.compatibility` and the dependency report; malformed package metadata and unreadable sources still stop the archive. Restore re-evaluates the same contract, so unresolved critical issues still block apply/commit. recovery/2 and recovery/3 backup/restore gates are unchanged.
 - The standalone WinForms assistant uses coordinated Fluent light/dark palettes. The light primary action is a readable blue instead of a dark block; secondary buttons keep a visible surface/border; hover, pressed, disabled and focus states are unified. Dark-theme header actions, copy buttons, log text and disabled controls now set explicit readable foregrounds; text boxes show a blue focus border. The DWM caption/border colors are matched to the content background where Windows supports them.

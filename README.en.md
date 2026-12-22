@@ -137,9 +137,9 @@ Windows x64 DSH Desktop, target DSH **0.3.0-rc.4**.
 
 ## Documentation and feedback
 
-- **Usage**: [Agent recovery guide](docs/AGENT-RECOVERY.md) · [Backup format](docs/BACKUP-FORMAT.md) · [UI notes](docs/ui-design.md)
-- **Maintenance**: [Compatibility and acceptance boundaries](docs/COMPATIBILITY.md) · [Upgrade and rollback](docs/UPGRADE-ROLLBACK.md) · [Uninstall and cleanup](docs/CLEANUP.md) · [Build and test](docs/BUILD-TEST.md)
-- **Releases**: [Changelog](CHANGELOG.md) · [v0.8.1 release notes](docs/RELEASE-0.8.1.md) · [v0.8.0 release notes](docs/RELEASE-0.8.0.md) · [All releases](https://github.com/379385796-sys/dsh-environment-packer/releases)
+- **Usage**: [Agent recovery guide](docs/AGENT-RECOVERY.md) · [Backup format](docs/BACKUP-FORMAT.md) · [UI notes](https://github.com/379385796-sys/dsh-environment-packer/blob/main/docs/ui-design.md)
+- **Maintenance**: [Compatibility and acceptance boundaries](docs/COMPATIBILITY.md) · [Upgrade and rollback](docs/UPGRADE-ROLLBACK.md) · [Uninstall and cleanup](docs/CLEANUP.md) · [Build and test](https://github.com/379385796-sys/dsh-environment-packer/blob/main/docs/BUILD-TEST.md)
+- **Releases**: [Changelog](CHANGELOG.md) · [v0.8.1 release notes](docs/RELEASE-0.8.1.md) · [v0.8.0 release notes](https://github.com/379385796-sys/dsh-environment-packer/blob/main/docs/RELEASE-0.8.0.md) · [All releases](https://github.com/379385796-sys/dsh-environment-packer/releases)
 - **Issues**: [Open an issue](https://github.com/379385796-sys/dsh-environment-packer/issues)
 
 [MIT License](LICENSE). Do not attach backup contents, credentials or unredacted logs to issues.

@@ -1,0 +1,143 @@
+{
+  "baselineR11": {
+    "compressedBytes": 282039,
+    "files": 70,
+    "dirs": 7,
+    "unpackedBytes": 875804,
+    "sha256": "ae87a3fa2b336a89bd0a85547fce1037af092cae27a6d50d8b8423516c3cefd3"
+  },
+  "finalR12": {
+    "compressedBytes": 233996,
+    "files": 52,
+    "dirs": 7,
+    "unpackedBytes": 757868,
+    "sha256": "050bcad908744f235b88fa04bb7b9baa953497595a863ee6a7f4e1b34741ac0a"
+  },
+  "removed": [
+    {
+      "path": "DESIGN.md",
+      "bytes": 7083
+    },
+    {
+      "path": "bin/build-tgz.mjs",
+      "bytes": 3336
+    },
+    {
+      "path": "docs/BUILD-TEST.md",
+      "bytes": 6597
+    },
+    {
+      "path": "docs/RELEASE-0.6.0.md",
+      "bytes": 1862
+    },
+    {
+      "path": "docs/RELEASE-0.6.1.md",
+      "bytes": 7535
+    },
+    {
+      "path": "docs/RELEASE-0.6.2.md",
+      "bytes": 12377
+    },
+    {
+      "path": "docs/RELEASE-0.6.3.md",
+      "bytes": 15211
+    },
+    {
+      "path": "docs/RELEASE-0.7.0.md",
+      "bytes": 4893
+    },
+    {
+      "path": "docs/RELEASE-0.7.1.md",
+      "bytes": 1413
+    },
+    {
+      "path": "docs/RELEASE-0.7.2.md",
+      "bytes": 2172
+    },
+    {
+      "path": "docs/RELEASE-0.7.3.md",
+      "bytes": 3559
+    },
+    {
+      "path": "docs/RELEASE-0.7.4.md",
+      "bytes": 8129
+    },
+    {
+      "path": "docs/RELEASE-0.7.5.md",
+      "bytes": 11184
+    },
+    {
+      "path": "docs/RELEASE-0.7.6.md",
+      "bytes": 2970
+    },
+    {
+      "path": "docs/RELEASE-0.7.7.md",
+      "bytes": 8904
+    },
+    {
+      "path": "docs/RELEASE-0.8.0.md",
+      "bytes": 12362
+    },
+    {
+      "path": "docs/ui-design.md",
+      "bytes": 4030
+    },
+    {
+      "path": "lib/tgz.js",
+      "bytes": 7758
+    }
+  ],
+  "added": [],
+  "changed": [
+    {
+      "path": "CHANGELOG.md",
+      "reason": "release-doc-link-or-note"
+    },
+    {
+      "path": "README.en.md",
+      "reason": "release-doc-link-or-note"
+    },
+    {
+      "path": "README.md",
+      "reason": "release-doc-link-or-note"
+    },
+    {
+      "path": "docs/COMPATIBILITY.md",
+      "reason": "release-doc-link-or-note"
+    },
+    {
+      "path": "docs/RELEASE-0.8.1.md",
+      "reason": "release-doc-link-or-note"
+    },
+    {
+      "path": "docs/UPGRADE-ROLLBACK.md",
+      "reason": "release-doc-link-or-note"
+    },
+    {
+      "path": "package.json",
+      "reason": "release-whitelist-and-metadata"
+    }
+  ],
+  "byteIdenticalFiles": 45,
+  "runtimeFilesTotal": 38,
+  "runtimeFilesByteIdentical": 38,
+  "runtimeChanged": [],
+  "runtimeNew": [],
+  "docChanged": [
+    "CHANGELOG.md",
+    "README.en.md",
+    "README.md",
+    "docs/COMPATIBILITY.md",
+    "docs/RELEASE-0.8.1.md",
+    "docs/UPGRADE-ROLLBACK.md"
+  ],
+  "releaseDocsShipped": [
+    "docs/AGENT-RECOVERY.md",
+    "docs/BACKUP-FORMAT.md",
+    "docs/CLEANUP.md",
+    "docs/COMPATIBILITY.md",
+    "docs/PROVENANCE.md",
+    "docs/RELEASE-0.8.1.md",
+    "docs/UPGRADE-ROLLBACK.md"
+  ]
+}

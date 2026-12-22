@@ -1,0 +1,70 @@
+{
+  "archive": "E:\\AGENT工作区\\dsh-packer-v080-dev\\dist\\dsh-environment-packer-0.8.1.tgz",
+  "bytes": 233996,
+  "sha256": "050bcad908744f235b88fa04bb7b9baa953497595a863ee6a7f4e1b34741ac0a",
+  "fileCount": 52,
+  "directoryEntries": 7,
+  "unpackedBytes": 757868,
+  "allEntriesUnderPackage": true,
+  "topLevelEntries": [
+    "package"
+  ],
+  "forbiddenMatches": [],
+  "developmentOnlyPresent": [],
+  "releaseDocs": [
+    "docs/AGENT-RECOVERY.md",
+    "docs/BACKUP-FORMAT.md",
+    "docs/CLEANUP.md",
+    "docs/COMPATIBILITY.md",
+    "docs/PROVENANCE.md",
+    "docs/RELEASE-0.8.1.md",
+    "docs/UPGRADE-ROLLBACK.md"
+  ],
+  "runtimeFiles": [
+    "assets/backup-core.cjs",
+    "assets/backup-data.cjs",
+    "assets/backup-scan.cjs",
+    "assets/credentials.cjs",
+    "bin/assistant-controls.cs",
+    "bin/cold-backup.mjs",
+    "bin/cold-processes.ps1",
+    "bin/cold-retention.ps1",
+    "bin/cold-window-view.ps1",
+    "bin/cold-window.ps1",
+    "bin/pick-folder.ps1",
+    "bin/retention-handles.cs",
+    "bin/start-cold.ps1",
+    "bin/task-guard.ps1",
+    "bin/task-owners.ps1",
+    "client.js",
+    "cordis.patch.yml",
+    "icon.svg",
+    "index.js",
+    "lib/backup-docs.js",
+    "lib/cold-retention.js",
+    "lib/cold-task.js",
+    "lib/collect-version.js",
+    "lib/compat.js",
+    "lib/dialog.js",
+    "lib/folder-backup.js",
+    "lib/local-package.js",
+    "lib/preflight.js",
+    "lib/safe-fs.js",
+    "lib/target.js",
+    "lib/task-guard.js",
+    "lib/ui-overview.js",
+    "locale/en.json",
+    "locale/zh.json",
+    "vendor/js-yaml.LICENSE",
+    "vendor/js-yaml.mjs",
+    "vendor/semver.LICENSE",
+    "vendor/semver.mjs"
+  ],
+  "inspectTgzLegacy": {
+    "ok": false,
+    "issues": [
+      "tar-entry-sensitive"
+    ],
+    "note": "pre-existing v0.7.6-v0.8.1 issue caused by assets/credentials.cjs; see sensitive-audit-evidence.json"
+  }
+}

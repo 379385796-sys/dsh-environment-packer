@@ -1,0 +1,113 @@
+{
+  "generatedAt": "2026-12-22T11:17:41.623Z",
+  "rule": {
+    "file": "lib/local-package.js",
+    "arrayLine": 10,
+    "suspiciousPattern": "/^credentials?(?:\\..*)?$/i matches any basename starting with credential(s)+dot+extension",
+    "triggerEntry": "assets/credentials.cjs"
+  },
+  "audits": {
+    "0.8.1-R1.2-final": {
+      "path": "E:\\AGENT工作区\\dsh-packer-v080-dev\\dist\\dsh-environment-packer-0.8.1.tgz",
+      "bytes": 233996,
+      "sha256": "050bcad908744f235b88fa04bb7b9baa953497595a863ee6a7f4e1b34741ac0a",
+      "ok": false,
+      "issues": [
+        "tar-entry-sensitive"
+      ],
+      "entryCount": 58,
+      "unpackedBytes": 732741,
+      "sensitiveEntries": [
+        "assets/credentials.cjs"
+      ]
+    },
+    "0.8.1-R1.1": {
+      "path": "E:/AGENT工作区/dsh-packer-v081-lab/r1.2-baseline/dsh-environment-packer-0.8.1-R1.1.tgz",
+      "bytes": 282039,
+      "sha256": "ae87a3fa2b336a89bd0a85547fce1037af092cae27a6d50d8b8423516c3cefd3",
+      "ok": false,
+      "issues": [
+        "tar-entry-sensitive"
+      ],
+      "entryCount": 76,
+      "unpackedBytes": 850677,
+      "sensitiveEntries": [
+        "assets/credentials.cjs"
+      ]
+    },
+    "0.8.0": {
+      "path": "E:\\AGENT工作区\\dsh-packer-v080-dev\\dist\\dsh-environment-packer-0.8.0.tgz",
+      "bytes": 269843,
+      "sha256": "3dd002418b5c2fe54d4aae3c6b0811447138d7f8b1330c4b25a5d5544f5a3a42",
+      "ok": false,
+      "issues": [
+        "tar-entry-sensitive"
+      ],
+      "entryCount": 75,
+      "unpackedBytes": 814234,
+      "sensitiveEntries": [
+        "assets/credentials.cjs"
+      ]
+    },
+    "0.7.7": {
+      "path": "E:/AGENT工作区/dsh-v077-release-verify-corrected/dsh-environment-packer-0.7.7.tgz",
+      "bytes": 221675,
+      "sha256": "0629e5145335ce38cff337e387f099f1fd41019856df8fa4dcf027bb4394a271",
+      "ok": false,
+      "issues": [
+        "tar-entry-sensitive"
+      ],
+      "entryCount": 71,
+      "unpackedBytes": 660486,
+      "sensitiveEntries": [
+        "assets/credentials.cjs"
+      ]
+    },
+    "0.7.6": {
+      "path": "E:/AGENT工作区/dsh-environment-packer-v077/dist/dsh-environment-packer-0.7.6.tgz",
+      "bytes": 196554,
+      "sha256": "a451364b68906473a2e3483c31bf8fa5a5e3655bd7a379b9273e8f82b814c650",
+      "ok": false,
+      "issues": [
+        "tar-entry-sensitive"
+      ],
+      "entryCount": 69,
+      "unpackedBytes": 600293,
+      "sensitiveEntries": [
+        "assets/credentials.cjs"
+      ]
+    }
+  },
+  "syntheticBackup": {
+    "target": "E:\\AGENT工作区\\dsh-packer-v081-lab\\r1.2-probe\\env-bbW3Vl\\out\\DSH-Backup-r12-probe",
+    "verified": true,
+    "files": 71,
+    "bytes": 1226231,
+    "coverageComplete": true,
+    "gapsForPlugin": [],
+    "pluginRecord": {
+      "name": "dsh-environment-packer",
+      "version": "0.8.1",
+      "sourceKind": "file",
+      "sourceAuditIssues": [
+        "tar-entry-sensitive"
+      ],
+      "localTgz": {
+        "archivePath": "data/packages/45ad9d26ea24e3ad/dsh-environment-packer-0.8.1.tgz",
+        "sha256": "050bcad908744f235b88fa04bb7b9baa953497595a863ee6a7f4e1b34741ac0a"
+      },
+      "sourceSHA256": "050bcad908744f235b88fa04bb7b9baa953497595a863ee6a7f4e1b34741ac0a",
+      "archivePath": "data/packages/45ad9d26ea24e3ad/dsh-environment-packer-0.8.1.tgz"
+    },
+    "backupTgzPresent": true,
+    "backupTgzMatchesSource": true,
+    "restoreDocsPresent": true
+  },
+  "planLocalPackageIfInvoked": {
+    "status": "manual",
+    "reason": "tgz-static-audit-failed",
+    "issues": [
+      "tar-entry-sensitive"
+    ]
+  }
+}

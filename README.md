@@ -139,9 +139,9 @@ Agent 会先只读检查备份与目标环境，再按你的授权执行恢复�
 
 ## 文档与反馈
 
-- **使用**：[Agent 恢复指南](docs/AGENT-RECOVERY.md) · [备份格式](docs/BACKUP-FORMAT.md) · [界面说明](docs/ui-design.md)
-- **维护**：[兼容性与验收边界](docs/COMPATIBILITY.md) · [升级与回退](docs/UPGRADE-ROLLBACK.md) · [卸载与清理](docs/CLEANUP.md) · [构建与测试](docs/BUILD-TEST.md)
-- **版本**：[更新记录](CHANGELOG.md) · [v0.8.1 发行说明](docs/RELEASE-0.8.1.md) · [v0.8.0 发行说明](docs/RELEASE-0.8.0.md) · [全部 Releases](https://github.com/379385796-sys/dsh-environment-packer/releases)
+- **使用**：[Agent 恢复指南](docs/AGENT-RECOVERY.md) · [备份格式](docs/BACKUP-FORMAT.md) · [界面说明](https://github.com/379385796-sys/dsh-environment-packer/blob/main/docs/ui-design.md)
+- **维护**：[兼容性与验收边界](docs/COMPATIBILITY.md) · [升级与回退](docs/UPGRADE-ROLLBACK.md) · [卸载与清理](docs/CLEANUP.md) · [构建与测试](https://github.com/379385796-sys/dsh-environment-packer/blob/main/docs/BUILD-TEST.md)
+- **版本**：[更新记录](CHANGELOG.md) · [v0.8.1 发行说明](docs/RELEASE-0.8.1.md) · [v0.8.0 发行说明](https://github.com/379385796-sys/dsh-environment-packer/blob/main/docs/RELEASE-0.8.0.md) · [全部 Releases](https://github.com/379385796-sys/dsh-environment-packer/releases)
 - **问题与建议**：[提交 Issue](https://github.com/379385796-sys/dsh-environment-packer/issues)
 
 采用 [MIT License](LICENSE)。反馈时请勿附上备份文件夹内容、凭据或未脱敏日志。

@@ -1,0 +1,35 @@
+{
+  "at": "2026-12-22T11:17:23.741Z",
+  "hostDefaultsStatus": 200,
+  "version": "0.8.1",
+  "dshVersion": "0.3.0-rc.4",
+  "profileDirectory": "E:\\AGENT工作区\\dsh-packer-v081-lab\\final-host-r12b\\home\\profiles\\packer081",
+  "taskState": "no-records",
+  "history": 0,
+  "preflightRouteStatus": 400,
+  "preflightError": "TARGET_DIRECTORY_REQUIRED",
+  "installed": {
+    "version": "0.8.1",
+    "files": 52,
+    "clientSha256": "64012ffb5a422f79a1a27aeab3b45dcb5dbddaec8caa08fe901e7cea295c2031",
+    "sourceClientSha256": "64012ffb5a422f79a1a27aeab3b45dcb5dbddaec8caa08fe901e7cea295c2031",
+    "packageJsonSha256": "7dcfafdb65927ae8d4c818292421a226162d4b8cc7b562abb9c2a49d679a4c4b",
+    "sourcePackageJsonSha256": "7dcfafdb65927ae8d4c818292421a226162d4b8cc7b562abb9c2a49d679a4c4b",
+    "releaseNotesSha256": "60355aabd73a3d0ab020e8e24c7701f90bed7e44b67ee71411003e86c3bd6b54",
+    "sourceReleaseNotesSha256": "60355aabd73a3d0ab020e8e24c7701f90bed7e44b67ee71411003e86c3bd6b54",
+    "excludeDevDocsPresent": [],
+    "releaseDocs": [
+      "AGENT-RECOVERY.md",
+      "BACKUP-FORMAT.md",
+      "CLEANUP.md",
+      "COMPATIBILITY.md",
+      "PROVENANCE.md",
+      "RELEASE-0.8.1.md",
+      "UPGRADE-ROLLBACK.md"
+    ]
+  },
+  "tgz": {
+    "bytes": 233996,
+    "sha256": "050bcad908744f235b88fa04bb7b9baa953497595a863ee6a7f4e1b34741ac0a"
+  }
+}

@@ -1,0 +1,107 @@
+﻿[
+    {
+        "test":  "tgz-test.mjs",
+        "exit":  0,
+        "tail":  "PASS tgz 700KiB payload, PAX long path, exact extraction, Unix-second mtime and no-overwrite"
+    },
+    {
+        "test":  "v077-release-consistency-test.mjs",
+        "exit":  0,
+        "tail":  "{\"status\":\"PASS\",\"bytes\":233996,\"sha256\":\"050bcad908744f235b88fa04bb7b9baa953497595a863ee6a7f4e1b34741ac0a\",\"files\":52,\"checks\":10}"
+    },
+    {
+        "test":  "v077-scope-test.mjs",
+        "exit":  0,
+        "tail":  "{\"status\":\"PASS\",\"checks\":8,\"productBoundary\":\"backup-only / natural-language restore\"}"
+    },
+    {
+        "test":  "v075-regression-manifest.mjs",
+        "exit":  0,
+        "tail":  "{\"status\":\"PASS\",\"formalEntries\":29,\"nodeEntries\":22,\"powerShellEntries\":7,\"requiresDshClosed\":[],\"classifiedUtilities\":1,\"checks\":8}"
+    },
+    {
+        "test":  "v074-ps1-encoding.cjs",
+        "exit":  0,
+        "tail":  "PASS v074-ps1-encoding 3 checks (8 scripts)"
+    },
+    {
+        "test":  "v074-inode-precision.cjs",
+        "exit":  0,
+        "tail":  "PASS exact directory identity: 6 checks"
+    },
+    {
+        "test":  "v080-hardening-test.mjs",
+        "exit":  0,
+        "tail":  "{\"status\":\"PASS\",\"checks\":5,\"files\":42}"
+    },
+    {
+        "test":  "v080-agent-layer-test.mjs",
+        "exit":  0,
+        "tail":  "{\"status\":\"PASS\",\"checks\":8,\"files\":55,\"readmeBytes\":3236}"
+    },
+    {
+        "test":  "v080-compat-test.mjs",
+        "exit":  0,
+        "tail":  "{\"status\":\"PASS\",\"checks\":45}"
+    },
+    {
+        "test":  "v077-compat-test.mjs",
+        "exit":  0,
+        "tail":  "{\"status\":\"PASS\",\"checks\":5}"
+    },
+    {
+        "test":  "v077-backup-integrity-test.mjs",
+        "exit":  0,
+        "tail":  "{\"status\":\"PASS\",\"checks\":3}"
+    },
+    {
+        "test":  "credentials-test.mjs",
+        "exit":  0,
+        "tail":  "{\"status\":\"PASS\",\"checks\":7}"
+    },
+    {
+        "test":  "folder-backup-test.mjs",
+        "exit":  0,
+        "tail":  "{\"status\":\"PASS\",\"files\":26,\"bytes\":56597,\"sessions\":2,\"redacted\":2,\"checks\":10}"
+    },
+    {
+        "test":  "preflight-test.mjs",
+        "exit":  0,
+        "tail":  "{\"status\":\"PASS\",\"checks\":24,\"estimate\":{\"bytes\":1799,\"files\":12,\"sessions\":2,\"approximate\":true,\"known\":true},\"backupFiles\":27,\"backupBytes\":1799,\"categoryFiles\":[[\"sessions\",3],[\"plugins\",6],[\"user\",3]]}"
+    },
+    {
+        "test":  "v081-route-test.mjs",
+        "exit":  0,
+        "tail":  "{\"status\":\"PASS\",\"checks\":19,\"version\":\"0.8.1\",\"target\":\"E:\\\\AGENT宸ヤ綔鍖篭\\dsh-packer-v081-lab\\\\r12-test-root\\\\route-r3Lv5z\\\\out\\\\DSH-Backup-20261222-160000\"}"
+    },
+    {
+        "test":  "v081-coldflow-test.mjs",
+        "exit":  0,
+        "tail":  "{\"status\":\"PASS\",\"checks\":14,\"phases\":[\"scanning\",\"writing\",\"verifying\"],\"copied\":33,\"verified\":48}"
+    },
+    {
+        "test":  "history-layout-test.mjs",
+        "exit":  0,
+        "tail":  "PASS history layout structure: synthetic 0/1/3/10/100 records, bounded scroll container, actions preserved, guide outside"
+    },
+    {
+        "test":  "client-bundle-test.mjs",
+        "exit":  0,
+        "tail":  "{\"status\":\"PASS\",\"checks\":54,\"tabs\":2,\"screens\":[\"home\",\"records\",\"prep\"]}"
+    },
+    {
+        "test":  "ui-overview-test.mjs",
+        "exit":  0,
+        "tail":  "{\"status\":\"PASS\",\"checks\":22}"
+    },
+    {
+        "test":  "cold-retention-test.mjs",
+        "exit":  0,
+        "tail":  "PASS: 9/10/11 days, startup/24h/dispose, restart, active lock, competing sweep, task lease, interrupted/corrupt/mismatched state, read-only failure and retry, junctions, hard links, ZIP protection and refreshed history"
+    },
+    {
+        "test":  "session-index-test.mjs",
+        "exit":  0,
+        "tail":  "{\"status\":\"PASS\",\"sessions\":4,\"mismatched\":1,\"checks\":7,\"files\":24}"
+    }
+]

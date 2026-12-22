@@ -85,6 +85,6 @@
 
 ## 历史版本
 
-0.7.5 及更早的升级/回退细节保留在 [docs/history/](history/) 与 GitHub Releases 中。它们描述当时的 ZIP 归档与恢复器，不再适用于当前版本。
+0.7.5 及更早的升级/回退细节保留在 [docs/history/](https://github.com/379385796-sys/dsh-environment-packer/tree/main/docs/history) 与 GitHub Releases 中。它们描述当时的 ZIP 归档与恢复器，不再适用于当前版本。
 
 通用原则不变：升级与回退都只替换插件载荷，不动 Profile、会话、其他插件与已生成的备份；不要用旧 lockfile 覆盖其他人同时做出的改动。

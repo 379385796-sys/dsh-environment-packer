@@ -2,7 +2,8 @@
 //
 // The archive layout is the npm convention (`package/...`), because DSH installs
 // the file through its package manager. Only `package.json#files` is packed:
-// tests, evidence, sandbox data and history documents never ship.
+// release allowlist (patterns) minus `!` exclusions. Development-only docs,
+// historical release notes, build tools and tests must not match the allowlist.
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
@@ -22,7 +23,9 @@ function globToRegExp(pattern) {
   return new RegExp(`^${body}$`);
 }
 
-const matchers = pkg.files.map(globToRegExp);
+const allowPatterns = pkg.files.filter(pattern => !pattern.startsWith('!')).map(globToRegExp);
+const excludePatterns = pkg.files.filter(pattern => pattern.startsWith('!')).map(pattern => globToRegExp(pattern.slice(1)));
+const matches = rel => allowPatterns.some(matcher => matcher.test(rel)) && !excludePatterns.some(matcher => matcher.test(rel));
 const included = [];
 const skipped = [];
 
@@ -32,8 +35,8 @@ function addDir(relative) {
     const rel = relative ? `${relative}/${entry.name}` : entry.name;
     if (entry.isDirectory()) { addDir(rel); continue; }
     if (!entry.isFile()) { skipped.push({ path: rel, reason: 'NOT_A_FILE' }); continue; }
-    if (matchers.some(matcher => matcher.test(rel))) included.push(rel);
-    else skipped.push({ path: rel, reason: 'NOT_IN_FILES_WHITELIST' });
+    if (matches(rel)) included.push(rel);
+    else skipped.push({ path: rel, reason: excludePatterns.some(matcher => matcher.test(rel)) ? 'EXCLUDED_BY_RELEASE_RULE' : 'NOT_IN_FILES_WHITELIST' });
   }
 }
 

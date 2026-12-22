@@ -5,7 +5,7 @@
 备份格式：`dsh-environment-backup/1`（与 v0.7.6 / v0.7.7 / v0.8.0 兼容）  
 候选资产：`dist/dsh-environment-packer-0.8.1.tgz`（大小与 SHA-256 见同目录 `SHA256SUMS.txt`；正式发布资产在 R2 发布后更新）
 
-> 状态：R1.1 最终候选，尚未正式发布（GitHub main 推送、Tag/Release 与 DSH Market 更新留待 R2）。
+> 状态：R1.2 最终正式候选，尚未正式发布（GitHub main 推送、Tag/Release 与 DSH Market 更新留待 R2）。
 > 产品边界不变：Packer 只负责备份；恢复由目标 DSH 中的 Agent 按自然语言指令完成。本版本未新增恢复 CLI、恢复器、ZIP 归档、增量备份、云同步或一键恢复按钮。
 
 ## 本轮改了什么
@@ -38,6 +38,13 @@
 - **插件外围透明背景**：移除设置页外围多余的灰色底板，保留内容卡片与面板层级。
 - **独立助手最小化/恢复加固**：最小化时暂停不定进度动画与布局，恢复时重绘并保持窗口尺寸与阶段状态；`TopMost` 仅降级一次，避免最小化/恢复周期中的重复重绘与黑屏闪烁。
 - **临时诊断清理**：移除本轮为定位冷备份失败加入的诊断日志与临时绝对路径实验，`assets/backup-core.cjs`、`lib/task-guard.js`、`lib/cold-task.js`、`bin/cold-backup.mjs` 恢复为 R1 实现；身份、权限与完整性校验标准未降低。
+
+### R1.2 发行包精简（同一候选内）
+
+- `package.json#files` 改为明确的发行白名单：`docs/` 不再整目录通配，仅显式保留 `AGENT-RECOVERY.md`、`BACKUP-FORMAT.md`、`CLEANUP.md`、`COMPATIBILITY.md`、`PROVENANCE.md`、`RELEASE-0.8.1.md`、`UPGRADE-ROLLBACK.md` 7 份文档；补充 `!` 排除规则（`!lib/tgz.js`），构建脚本 `bin/build-tgz.mjs` 改为单独列出的 `bin/cold-backup.mjs`，不再随包发布。
+- 移出 18 个仓库开发/历史文件（13 份历史发行说明、`BUILD-TEST.md`、`ui-design.md`、`DESIGN.md`、`bin/build-tgz.mjs`、`lib/tgz.js`）；仓库内历史文档保留不删除，README 与 CHANGELOG 等指向仓库专属文档的链接改为 GitHub 绝对地址。
+- 安装包 70 → 52 文件，压缩体积约减少 17%，解包体积约减少 13.5%；保留的运行代码、恢复指南、备份格式、许可证与第三方文件与 R1.1 逐字节一致。版本保持 0.8.1，不新增运行依赖，不改变备份格式、恢复协议或安全标准。
+- 已知遗留（未在本轮修改，待维护者决定）：`lib/local-package.js#inspectTgz` 将所有 `credentials.*` 文件误判为 `tar-entry-sensitive`，历史自 v0.7.6 起对正式安装包命中 `assets/credentials.cjs`；不影响安装与备份写入，但会在本地 `file:` 源包备份审计中记录误报，详见 R1.2 交付报告。
 
 ### 继续保持不变
 

@@ -10,7 +10,7 @@
 node bin/build-tgz.mjs      # 或使用 lib/tgz.js#packToTgz
 ```
 
-产物 `dsh-environment-packer-0.8.1.tgz`，含 `package.json#files` 白名单内的文件（备份写入、凭据过滤、冷备份助手与宿主兼容修复；**不含任何恢复 CLI 或恢复引擎**）。检查 TGZ 内容而不是只检查源码目录：
+产物 `dsh-environment-packer-<version>.tgz`，仅包含 `package.json#files` 白名单（支持 `!` 排除项）匹配的文件。发行包只收录运行代码、独立助手及其依赖、用户/恢复/格式/安全/兼容/升级回滚文档、README/CHANGELOG/LICENSE、当前版本发行说明、第三方许可证与用户帮助；历史发行说明（`docs/RELEASE-0.6.*`–`0.8.0`）、`docs/BUILD-TEST.md`、`docs/ui-design.md`、`DESIGN.md`、`bin/build-tgz.mjs` 与 `lib/tgz.js` 只在 GitHub 仓库保留，不随安装包分发。`docs/` 采用显式文档白名单，新增历史文档不会自动进入安装包；新增运行文件时同步更新白名单并运行 `v077-release-consistency-test`（校验 TGZ 与工作树一致、文档白名单、无开发文件、文档相对链接均指向包内文件）。
 
 ```powershell
 tar -tzf dsh-environment-packer-0.8.1.tgz | Sort-Object

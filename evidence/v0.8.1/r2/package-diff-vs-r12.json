@@ -1,0 +1,59 @@
+{
+  "baselineR12candidate": {
+    "compressedBytes": 233996,
+    "files": 52,
+    "dirs": 7,
+    "unpackedBytes": 757868,
+    "sha256": "050bcad908744f235b88fa04bb7b9baa953497595a863ee6a7f4e1b34741ac0a"
+  },
+  "finalR2candidate": {
+    "compressedBytes": 232194,
+    "files": 52,
+    "dirs": 7,
+    "unpackedBytes": 755957,
+    "sha256": "de347652a199f14af2e592022159bebe09635272ea632aef57cfd388b7bbec88"
+  },
+  "removed": [],
+  "added": [],
+  "changed": [
+    {
+      "path": "CHANGELOG.md",
+      "oldBytes": 44846,
+      "newBytes": 44259
+    },
+    {
+      "path": "README.en.md",
+      "oldBytes": 15158,
+      "newBytes": 16111
+    },
+    {
+      "path": "README.md",
+      "oldBytes": 14556,
+      "newBytes": 14514
+    },
+    {
+      "path": "docs/COMPATIBILITY.md",
+      "oldBytes": 12357,
+      "newBytes": 13464
+    },
+    {
+      "path": "docs/RELEASE-0.8.1.md",
+      "oldBytes": 8335,
+      "newBytes": 4993
+    }
+  ],
+  "byteIdenticalFiles": 47,
+  "runtimeFilesTotal": 38,
+  "runtimeFilesByteIdentical": 38,
+  "runtimeChanged": [],
+  "runtimeNew": [],
+  "releaseDocsShipped": [
+    "docs/AGENT-RECOVERY.md",
+    "docs/BACKUP-FORMAT.md",
+    "docs/CLEANUP.md",
+    "docs/COMPATIBILITY.md",
+    "docs/PROVENANCE.md",
+    "docs/RELEASE-0.8.1.md",
+    "docs/UPGRADE-ROLLBACK.md"
+  ]
+}

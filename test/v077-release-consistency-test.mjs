@@ -44,6 +44,19 @@ assert.equal(files.filter(e => /\.(tgz|zip|log|exe|dll|node)$/i.test(e)).length,
     }
   }
   assert.equal(missing.length, 0, `shipped docs link to files outside the package: ${JSON.stringify(missing.slice(0, 5))}`);
+  // HTML <img> references must use remote URLs or files actually in the package.
+  const missingImages = [];
+  for (const entry of files.filter(e => e.endsWith('.md'))) {
+    const rel = entry.slice('package/'.length);
+    const text = fs.readFileSync(path.join(root, rel.split('/').join(path.sep)), 'utf8');
+    for (const match of text.matchAll(/<img\b[^>]*\bsrc=["']([^"']+)["']/gi)) {
+      const target = match[1].trim();
+      if (!target || /^(?:https?:|data:)/i.test(target)) continue;
+      const resolved = path.posix.normalize(path.posix.join(path.posix.dirname(rel), target.split('#')[0]));
+      if (!shipped.has(`package/${resolved}`)) missingImages.push({ from: rel, src: target });
+    }
+  }
+  assert.equal(missingImages.length, 0, `shipped docs reference images outside the package: ${JSON.stringify(missingImages.slice(0, 5))}`);
 }
 for (const req of ['package/AGENTS.md', 'package/package.json', 'package/index.js', 'package/client.js', 'package/CHANGELOG.md', 'package/LICENSE', 'package/README.md', 'package/README.en.md', 'package/THIRD_PARTY_NOTICES.md', 'package/cordis.patch.yml', 'package/icon.svg', 'package/bin/cold-backup.mjs', 'package/bin/pick-folder.ps1', 'package/lib/folder-backup.js', 'package/lib/backup-docs.js', 'package/lib/compat.js', 'package/lib/preflight.js', 'package/vendor/semver.mjs', 'package/vendor/semver.LICENSE', 'package/vendor/js-yaml.mjs', 'package/vendor/js-yaml.LICENSE', 'package/assets/credentials.cjs', 'package/assets/backup-scan.cjs', 'package/locale/zh.json', 'package/locale/en.json', 'package/docs/AGENT-RECOVERY.md', 'package/docs/BACKUP-FORMAT.md', 'package/docs/CLEANUP.md', 'package/docs/COMPATIBILITY.md', 'package/docs/PROVENANCE.md', 'package/docs/RELEASE-0.8.1.md', 'package/docs/UPGRADE-ROLLBACK.md']) {
   assert.ok(files.includes(req), `missing required file in TGZ: ${req}`);
@@ -80,7 +93,7 @@ try {
   assert.equal(pkg.engines?.dsh, '0.3.0-rc.4');
   assert.equal(pkg.exports?.['./package.json'], './package.json');
   assert.equal(pkg.exports?.['./client'], './client.js');
-  console.log(JSON.stringify({ status: 'PASS', bytes: tgzBuf.length, sha256: tgzSha, files: files.length, checks: 10 }));
+  console.log(JSON.stringify({ status: 'PASS', bytes: tgzBuf.length, sha256: tgzSha, files: files.length, checks: 11 }));
 } finally {
   fs.rmSync(temp, { recursive: true, force: true });
 }

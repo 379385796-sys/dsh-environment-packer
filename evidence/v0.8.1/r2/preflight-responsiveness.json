@@ -1,0 +1,204 @@
+{
+  "at": "2026-12-22T20:19:18+08:00",
+  "testedArtifact": {
+    "bytes": 232194,
+    "sha256": "de347652a199f14af2e592022159bebe09635272ea632aef57cfd388b7bbec88"
+  },
+  "host": {
+    "version": "0.8.1",
+    "files": 52,
+    "profileDirectory": "E:\\AGENT工作区\\dsh-packer-v081-lab\\final-host-r12b\\home\\profiles\\packer081"
+  },
+  "syntheticEnvironment": {
+    "bulkFilesWritten": 25000,
+    "bulkDir": "home/storages/synthetic-r2-bulk",
+    "payloadBytesPerFile": 480,
+    "totalBulkBytesApprox": 12000000
+  },
+  "baselineHostResponsiveness": {
+    "count": 20,
+    "medianMs": 3,
+    "p95Ms": 4,
+    "maxMs": 4
+  },
+  "preflightHttp": {
+    "httpStatus": 200,
+    "durationMs": 33024,
+    "ok": true,
+    "known": true,
+    "files": 25068,
+    "bytes": 13397380,
+    "sessions": 1,
+    "checks": [
+      {
+        "id": "source",
+        "status": "ok"
+      },
+      {
+        "id": "target-writable",
+        "status": "ok"
+      },
+      {
+        "id": "space",
+        "status": "ok"
+      },
+      {
+        "id": "conflict",
+        "status": "ok"
+      }
+    ],
+    "warnings": [
+      "CREDENTIALS_EXCLUDED"
+    ],
+    "blocking": []
+  },
+  "concurrentDefaultsDuringPreflight": {
+    "method": "GET /plugins/dsh-environment-packer/defaults every ~20ms while POST /preflight runs",
+    "totalPolls": 16,
+    "failedPolls": 1,
+    "pollsDuringPreflight": 2,
+    "maxSingleRequestMs": 32989,
+    "slowPollsOver5xP95Baseline": 1,
+    "maxResponseGapMs": 33017,
+    "pollLatenciesAroundPreflight": [
+      {
+        "atMs": 129,
+        "ms": 4,
+        "ok": true,
+        "status": 200,
+        "error": null
+      },
+      {
+        "atMs": 33146,
+        "ms": 32989,
+        "ok": false,
+        "status": null,
+        "error": "ECONNRESET"
+      },
+      {
+        "atMs": 33181,
+        "ms": 4,
+        "ok": true,
+        "status": 200,
+        "error": null
+      },
+      {
+        "atMs": 33210,
+        "ms": 3,
+        "ok": true,
+        "status": 200,
+        "error": null
+      },
+      {
+        "atMs": 33242,
+        "ms": 3,
+        "ok": true,
+        "status": 200,
+        "error": null
+      },
+      {
+        "atMs": 33273,
+        "ms": 3,
+        "ok": true,
+        "status": 200,
+        "error": null
+      },
+      {
+        "atMs": 33304,
+        "ms": 3,
+        "ok": true,
+        "status": 200,
+        "error": null
+      },
+      {
+        "atMs": 33335,
+        "ms": 3,
+        "ok": true,
+        "status": 200,
+        "error": null
+      },
+      {
+        "atMs": 33366,
+        "ms": 3,
+        "ok": true,
+        "status": 200,
+        "error": null
+      },
+      {
+        "atMs": 33397,
+        "ms": 3,
+        "ok": true,
+        "status": 200,
+        "error": null
+      },
+      {
+        "atMs": 33428,
+        "ms": 3,
+        "ok": true,
+        "status": 200,
+        "error": null
+      },
+      {
+        "atMs": 33460,
+        "ms": 4,
+        "ok": true,
+        "status": 200,
+        "error": null
+      }
+    ]
+  },
+  "isolatedMicroBenchmarks": {
+    "rawFsWalkOverHome": {
+      "files": 25069,
+      "dirs": 149,
+      "walkMs": 276,
+      "note": "Node lstat+readdir walk only, same environment/drive"
+    },
+    "noLinksPerUniqueFile": {
+      "sampleFiles": 622,
+      "totalMs": 792.2,
+      "perFileMs": 1.274,
+      "estimatedFor25000FilesSeconds": 31.8
+    },
+    "standaloneInventory": {
+      "inventoryMs": 33807,
+      "files": 25067
+    },
+    "sorting": {
+      "localeCompareMs": 2,
+      "codePointMs": 1,
+      "note": "sorting is not the bottleneck"
+    },
+    "cpuProfileTop": [
+      {
+        "function": "realpath",
+        "share": "89.2%"
+      },
+      {
+        "function": "lstat",
+        "share": "4.5%"
+      },
+      {
+        "function": "noLinks (backup-core.cjs:26)",
+        "share": "1.0%"
+      }
+    ]
+  },
+  "rootCause": {
+    "location": "assets/backup-scan.cjs addTree()/addSourceTree()/addInertTree() call C.noLinks(source) on every recursive entry, including each file; C.noLinks walks every path segment from drive root and calls fs.realpathSync.native per segment",
+    "whySlow": "for ~25k files this issues ~251k lstat calls and ~200k realpathSync.native calls; 89.2% of sampled CPU time is in realpath; standalone noLinks benchmark is 1.274ms per unique file -> ~31.8s for 25,000 files on this machine",
+    "securityCheckNote": "Every entry is already lstat-checked and symlinks rejected before noLinks; repeated ancestor verification per file does not add new protection for leaf files. No security rule was changed in this phase."
+  },
+  "behavior": {
+    "uiImpact": "During preflight the DSH host event loop is blocked for the entire scan (~33-45s); concurrent GET /defaults (3-4ms baseline) stalled 32,989ms and one connection was reset (ECONNRESET). Requests recover to 3-4ms immediately after preflight returns. Preflight itself returned correct read-only results (ok:true, known:true, 25,068 files, 13,397,380 bytes, sessions 1, no blocking issues)."
+  },
+  "classification": {
+    "result": "RELEASE_BLOCKER_CANDIDATE",
+    "status": "Phase A paused pending maintainer decision; no runtime code changed"
+  },
+  "minimalFixSuggestionDoNotApplyWithoutApproval": [
+    "Validate/reject reparse points once per source root directory (and per directory encountered) instead of re-running C.noLinks on every file leaf; keep per-entry lstat symlink rejection and all existing path/name checks.",
+    "Or memoize verified ancestor-prefix checks within a single inventory() call while keeping lstat symlink rejection per entry.",
+    "Expected effect based on measurements: remove ~25k repeated ancestor walks (~200k realpath calls), leaving raw walk (~0.28s) + directory checks; verify with preflight-test and the 25k-file synthetic benchmark."
+  ]
+}

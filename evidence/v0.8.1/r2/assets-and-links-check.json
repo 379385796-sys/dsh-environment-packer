@@ -1,0 +1,74 @@
+{
+  "readme": {
+    "README.md": {
+      "relativeMarkdownLinks": 10,
+      "htmlImages": [
+        "https://raw.githubusercontent.com/379385796-sys/dsh-environment-packer/main/docs/images/packer-plugin-0.8.1.png",
+        "https://raw.githubusercontent.com/379385796-sys/dsh-environment-packer/main/docs/images/packer-assistant-0.8.1.png"
+      ],
+      "allImagesRemoteHttpsGithub": true
+    },
+    "README.en.md": {
+      "relativeMarkdownLinks": 10,
+      "htmlImages": [
+        "https://raw.githubusercontent.com/379385796-sys/dsh-environment-packer/main/docs/images/packer-plugin-0.8.1.png",
+        "https://raw.githubusercontent.com/379385796-sys/dsh-environment-packer/main/docs/images/packer-assistant-0.8.1.png"
+      ],
+      "allImagesRemoteHttpsGithub": true
+    }
+  },
+  "screenshotsJson": {
+    "entries": [
+      "docs/images/packer-plugin-0.8.1.png",
+      "docs/images/packer-assistant-0.8.1.png"
+    ],
+    "countValid": true,
+    "files": [
+      {
+        "path": "docs/images/packer-plugin-0.8.1.png",
+        "exists": true,
+        "bytes": 72224,
+        "sha256": "9647bce15913e9791953695a1a6450ef2b5c28a636bfb3305c8113f818cf833d",
+        "dimensions": [
+          1076,
+          808
+        ]
+      },
+      {
+        "path": "docs/images/packer-assistant-0.8.1.png",
+        "exists": true,
+        "bytes": 57648,
+        "sha256": "1b78fa816a0c70218e7d3b0cf7b87d0549b79ad9742d5d3fefa1ed1e8fb9e851",
+        "dimensions": [
+          824,
+          1008
+        ]
+      }
+    ]
+  },
+  "oldScreenshotStillReferencedInReadme": false,
+  "packagedDocsAudit": {
+    "docsChecked": [
+      "AGENTS.md",
+      "CHANGELOG.md",
+      "README.md",
+      "README.en.md",
+      "THIRD_PARTY_NOTICES.md",
+      "docs/AGENT-RECOVERY.md",
+      "docs/BACKUP-FORMAT.md",
+      "docs/CLEANUP.md",
+      "docs/COMPATIBILITY.md",
+      "docs/PROVENANCE.md",
+      "docs/RELEASE-0.8.1.md",
+      "docs/UPGRADE-ROLLBACK.md"
+    ],
+    "relativeMarkdownLinksTotal": 29,
+    "missingReferences": [],
+    "shippedImagesReferencedInDocs": []
+  },
+  "screenshotSourceNotes": {
+    "plugin": "captured from v0.8.1 isolated DSH 0.3.0-rc.4 host UI after transparent-backdrop fix (lab fix-home2.png, 2026-12-22 15:12); profile packer081; synthetic record 1.15 MB / 93 files; no real user data paths shown",
+    "assistant": "captured from v0.8.1 standalone assistant (lab evidence/screenshots/assistant/05-success.png, 2026-12-22 14:00); demo destination D:/Backup/DSH-Backup-20261222-120000; no personal paths shown",
+    "uiCodeUnchangedThroughR12R2": "38/38 runtime files byte-identical R1.2 -> R2 candidate"
+  }
+}

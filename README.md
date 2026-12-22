@@ -49,7 +49,7 @@ AI Agent
 
 ## 主要功能
 
-- **统一备份体验与备份前预检（v0.8.1）**：插件页面收敛为「备份 / 记录与帮助」两个入口；创建备份先进入备份准备页，只读预检源目录、目标目录与权限、磁盘空间、目录冲突，并给出预计容量、文件数、会话数与范围分类（无法可靠统计时标记未知）；明确授权后启动独立助手。独立助手按五阶段显示真实进度与逐文件校验结论，失败/取消/超时状态诚实区分，支持浅色/深色主题与克制的统一动效。
+- **统一备份体验（v0.8.1）**：全新的插件页面与独立备份助手，支持备份前环境预检、预计备份范围与容量展示、实时任务进度、历史备份记录及浅色／深色主题，让备份过程更加直观、流畅。
 - **完整环境备份**：保存选定 Profile 的插件与配置、`DSH_HOME` 用户数据、历史 Session、工作区指令与 Skills、外部记忆/技能/Agent 数据、本地 `file:` 安装包与原生 Mnemon 运行时。备份文件夹保持原始文件格式，Agent 和人都可以直接阅读。
 - **数据专用入口与增强索引（v0.8.0）**：每个备份的根 `README.md` 由扫描结果生成，一页给出版本、计数口径、缺口分级、插件兼容表与恢复要点；`index/plugins.json` 给出声明级兼容性、源启用状态（`inSourceBundles` / `sourceActivation`）与运行时缺口；`index/sessions.json` 给出会话标题（只取 DSH 保存的标题）、归属、归档与固定状态及事件数；`index/workspaces.json` 修正 UUID 键误报并给出归档/固定 ID；新增 `index/relationships.json`（关联范围：计数/目录/样本）与 `index/verification.json`（恢复后验证断言，含 `not-bundled-not-enabled`），并保留 `docs/01-restore.md` 到 `05-limits.md`。
 - **逐文件完整性校验**：所有文件都记录 SHA-256，写入完成后重新读取并逐一比对；任何缺失、篡改或半成品都会明确失败。
@@ -82,19 +82,19 @@ Agent 会先校验 `checksums.sha256`、读取 `manifest.json` 与覆盖缺口�
 
 ## 界面截图
 
-<img src="docs/images/packer-plugin-0.8.1.png" width="800" alt="Packer v0.8.1 插件页面：备份首页">
-<img src="docs/images/packer-assistant-0.8.1.png" width="800" alt="Packer v0.8.1 独立备份助手：完成与恢复说明">
+<img src="https://raw.githubusercontent.com/379385796-sys/dsh-environment-packer/main/docs/images/packer-plugin-0.8.1.png" width="800" alt="Packer v0.8.1 插件页面：备份首页">
+<img src="https://raw.githubusercontent.com/379385796-sys/dsh-environment-packer/main/docs/images/packer-assistant-0.8.1.png" width="800" alt="Packer v0.8.1 独立备份助手：完成与恢复说明">
 
-截图来自 v0.8.1 隔离 DSH 0.3.0-rc.4 宿主与合成环境，使用脱敏演示路径；不访问正式环境。
+截图来自 v0.8.1 在 DSH 0.3.0-rc.4 中的实际运行界面（使用演示环境与脱敏路径）。
 
 ## 下载与安装
 
-当前候选版本 **v0.8.1**（尚未正式发布；正式资产与 SHA-256 将在 R2 发布后写入发行说明），面向 Windows x64 的 DSH Desktop，目标宿主为 **DSH 0.3.0-rc.4**。已发布版本 **v0.8.0** 可从 [v0.8.0 Release](https://github.com/379385796-sys/dsh-environment-packer/releases/tag/v0.8.0) 获取：
+正式版本 **v0.8.1** 面向 Windows x64 的 DSH Desktop，目标宿主为 **DSH 0.3.0-rc.4**。发行资产位于 [v0.8.1 Release](https://github.com/379385796-sys/dsh-environment-packer/releases/tag/v0.8.1)：
 
 | 下载 | 用途 |
 | --- | --- |
-| [dsh-environment-packer-0.8.0.tgz](https://github.com/379385796-sys/dsh-environment-packer/releases/download/v0.8.0/dsh-environment-packer-0.8.0.tgz) | 插件安装包（已发布） |
-| [SHA256SUMS.txt](https://github.com/379385796-sys/dsh-environment-packer/releases/download/v0.8.0/SHA256SUMS.txt) | 校验下载文件 |
+| [dsh-environment-packer-0.8.1.tgz](https://github.com/379385796-sys/dsh-environment-packer/releases/download/v0.8.1/dsh-environment-packer-0.8.1.tgz) | 插件安装包 |
+| [SHA256SUMS.txt](https://github.com/379385796-sys/dsh-environment-packer/releases/download/v0.8.1/SHA256SUMS.txt) | 校验下载文件 |
 
 保存工作并正常退出全部 DSH 实例后，通过 Desktop 的官方插件管理流程安装 TGZ；已配置 CLI 时也可以使用：
 
@@ -102,7 +102,7 @@ Agent 会先校验 `checksums.sha256`、读取 `manifest.json` 与覆盖缺口�
 dsh plugin --profile desktop add "<TGZ 绝对路径>" --offline --ignore-scripts
 ```
 
-重启后，在 **设置 → 环境备份** 确认版本为 `0.8.1`。
+重启后，在 **设置 → 环境备份** 确认版本为 `0.8.1`。上一版本可从 [v0.8.0 Release](https://github.com/379385796-sys/dsh-environment-packer/releases/tag/v0.8.0) 获取。
 
 Market 条目：[DSH Market 目录](https://github.com/awesome-dsh-plugin/awesome-dsh-plugin/blob/main/data/plugins/379385796-sys__dsh-environment-packer.yml)。
 
@@ -110,10 +110,10 @@ Market 条目：[DSH Market 目录](https://github.com/awesome-dsh-plugin/awesom
 
 ### 备份当前环境
 
-1. 打开 **设置 → 环境备份 → 备份**，点击「创建备份」进入备份准备页。
-2. 确认或选择保存位置，查看只读预检与预计范围；阅读备份前须知并勾选「我已了解上述事项，并明确授权本次完整离线环境备份。」，再点击「启动备份助手」。
-3. 等待独立冷备份助手接管，保存工作并正常退出全部 DSH 实例（包括托盘），回到助手点击「我已正常退出，检查后继续」。
-4. 等待复制与逐文件校验完成，得到 `DSH-Backup-YYYYMMDD-HHMMSS` 文件夹。完成页可以「打开备份文件夹」或「复制恢复指令」。
+1. 打开 **设置 → 环境备份**，点击「创建备份」。
+2. 选择保存位置，查看预计备份范围与预检结果；阅读备份前须知并勾选明确授权后，点击「启动备份助手」。
+3. 根据独立备份助手的提示，保存工作并正常退出全部 DSH 实例（包括托盘），确认后等待文件复制及完整性校验完成。
+4. 完成后可直接「打开备份文件夹」或「复制恢复指令」。
 
 ### 在新环境恢复
 
@@ -135,7 +135,8 @@ Agent 会先只读检查备份与目标环境，再按你的授权执行恢复�
 - **覆盖有边界**："尽可能完整"不等于"绝对完整"。工作区自定义配置、缓存、未识别插件数据或读取失败的文件都可能不在备份内；`manifest.json`、`meta/coverage.json` 与 `checksums.sha256` 会如实记录收录范围、排除项、脱敏/原样保留项与缺口。SHA-256 校验通过只证明已收录文件的字节与生成时一致，不证明应备份的数据全部收录，也不保证恢复后业务数据必然可用。
 - **恢复效果取决于实际环境**：恢复由 Agent 按你的授权执行，无法保证所有跨版本组合或第三方插件都可用；不兼容插件需要升级或重装，API Key 需要重新填写，SQLite/二进制等无法安全合并的数据应保留双方原件。旧版 v0.7.6 备份若在生成时已被旧过滤器误删文件，缺失的字节无法凭空补回。
 - **目标 DSH 版本**：只声明实际验证过的 `0.3.0-rc.4`（`engines.dsh: "0.3.0-rc.4"`），不宣称支持未验证的宿主版本。
-- **v0.8.0 已知限制**：在真实 20 插件环境中，导航层（数据专用 README、增强索引与关系/验证索引）合计约 67.8KB → 140.0KB（+106.6%），绝对增加约 72.2KB，仅相当于约 732MB 实际备份体积的 0.01%——以较小存储开销换取更丰富的结构化信息与更直接的 Agent 导航路径。现有研究不保证所有 Agent 或恢复任务均获得性能提升；插件兼容性只是声明级检查（`engines.dsh` / DSH peer 范围对照源 DSH 版本），不是运行时 API 保证，也不代表目标 DSH 版本兼容，`enginesNode` 需在目标侧核对；`relationships.json` 是启发式关联范围提示，不表示应默认恢复；凭据保护只覆盖已识别凭据文件/副本与 JSON/YAML 配置字段，不承诺任意会话正文、附件、二进制或第三方私有数据中绝不存在敏感字符串。
+- **本地源包审计提示**：通过 `file:` 安装的本地 TGZ 若包含名为 `credentials.*` 的程序文件（例如本插件自身的 `assets/credentials.cjs`），备份的静态审计可能记录 `tar-entry-sensitive` 提示。该提示不影响安装、备份写入或恢复，将在后续版本改进。
+- **已知限制**：在真实 20 插件环境中，导航层（数据专用 README、增强索引与关系/验证索引）合计约 67.8KB → 140.0KB（+106.6%），绝对增加约 72.2KB，仅相当于约 732MB 实际备份体积的 0.01%——以较小存储开销换取更丰富的结构化信息与更直接的 Agent 导航路径。现有研究不保证所有 Agent 或恢复任务均获得性能提升；插件兼容性只是声明级检查（`engines.dsh` / DSH peer 范围对照源 DSH 版本），不是运行时 API 保证，也不代表目标 DSH 版本兼容，`enginesNode` 需在目标侧核对；`relationships.json` 是启发式关联范围提示，不表示应默认恢复；凭据保护只覆盖已识别凭据文件/副本与 JSON/YAML 配置字段，不承诺任意会话正文、附件、二进制或第三方私有数据中绝不存在敏感字符串。
 
 ## 文档与反馈
 

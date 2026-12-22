@@ -1,0 +1,24 @@
+{
+  "host": "isolated lab host final-host-r12b (DSH 0.3.0-rc.4 sandbox copy, profile packer081)",
+  "installed": {
+    "version": "0.8.1",
+    "files": 54,
+    "preflightJsMatchesSource": true,
+    "preflightCoreJsMatchesSource": true,
+    "preflightWorkerJsMatchesSource": true,
+    "indexJsMatchesSource": true,
+    "releaseNotesMatchesSource": true
+  },
+  "tgz": {
+    "bytes": 235261,
+    "sha256": "bb30f7ad082ac5ceae3a3466817bad23e3ab8fe37312caa2db992ce974bf3dbc"
+  },
+  "hostRouteCheck": {
+    "defaultsStatus": 200,
+    "version": "0.8.1",
+    "dshVersion": "0.3.0-rc.4",
+    "preflightEmptyBodyStatus": 400,
+    "preflightEmptyBodyCode": "TARGET_DIRECTORY_REQUIRED"
+  },
+  "note": "Full 25k-file preflight responsiveness was measured on the prior build in this same session (see preflight-responsiveness-fix.json); the queue lifecycle change is covered by preflight-lifecycle-test.mjs, and this check confirms the final TGZ loads and serves routes in the isolated host."
+}

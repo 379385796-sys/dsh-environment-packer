@@ -1,17 +1,17 @@
 {
   "baselinePhaseA": {
-    "compressedBytes": 232194,
+    "bytes": 232194,
     "files": 52,
     "dirs": 7,
     "unpackedBytes": 755957,
     "sha256": "de347652a199f14af2e592022159bebe09635272ea632aef57cfd388b7bbec88"
   },
   "final": {
-    "compressedBytes": 234559,
+    "bytes": 235261,
     "files": 54,
     "dirs": 7,
-    "unpackedBytes": 762985,
-    "sha256": "67d850ee8eb44daa16147ccc79946620e44e93aea1a0ccccc8cae7402e7d669b"
+    "unpackedBytes": 765426,
+    "sha256": "bb30f7ad082ac5ceae3a3466817bad23e3ab8fe37312caa2db992ce974bf3dbc"
   },
   "removed": [],
   "added": [
@@ -28,17 +28,17 @@
     {
       "path": "CHANGELOG.md",
       "oldBytes": 44259,
-      "newBytes": 45082
+      "newBytes": 45340
     },
     {
       "path": "docs/COMPATIBILITY.md",
       "oldBytes": 13464,
-      "newBytes": 13830
+      "newBytes": 13922
     },
     {
       "path": "docs/RELEASE-0.8.1.md",
       "oldBytes": 4993,
-      "newBytes": 5243
+      "newBytes": 5294
     },
     {
       "path": "index.js",
@@ -48,7 +48,7 @@
     {
       "path": "lib/preflight.js",
       "oldBytes": 11285,
-      "newBytes": 4049
+      "newBytes": 6089
     }
   ],
   "byteIdenticalFiles": 47,

@@ -1,0 +1,14 @@
+{
+  "checked": [
+    "index.js",
+    "lib/preflight.js",
+    "lib/preflight-core.js",
+    "lib/preflight-worker.js",
+    "test/preflight-lifecycle-test.mjs",
+    "test/preflight-async-test.mjs"
+  ],
+  "passed": 6,
+  "failed": 0,
+  "tgzMatchesWorktree": true,
+  "tgzFilesChecked": 54
+}

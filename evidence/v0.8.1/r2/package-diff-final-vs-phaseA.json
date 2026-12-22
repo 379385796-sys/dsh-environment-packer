@@ -1,0 +1,63 @@
+{
+  "baselinePhaseA": {
+    "compressedBytes": 232194,
+    "files": 52,
+    "dirs": 7,
+    "unpackedBytes": 755957,
+    "sha256": "de347652a199f14af2e592022159bebe09635272ea632aef57cfd388b7bbec88"
+  },
+  "final": {
+    "compressedBytes": 234559,
+    "files": 54,
+    "dirs": 7,
+    "unpackedBytes": 762985,
+    "sha256": "67d850ee8eb44daa16147ccc79946620e44e93aea1a0ccccc8cae7402e7d669b"
+  },
+  "removed": [],
+  "added": [
+    {
+      "path": "lib/preflight-core.js",
+      "bytes": 12060
+    },
+    {
+      "path": "lib/preflight-worker.js",
+      "bytes": 721
+    }
+  ],
+  "changed": [
+    {
+      "path": "CHANGELOG.md",
+      "oldBytes": 44259,
+      "newBytes": 45082
+    },
+    {
+      "path": "docs/COMPATIBILITY.md",
+      "oldBytes": 13464,
+      "newBytes": 13830
+    },
+    {
+      "path": "docs/RELEASE-0.8.1.md",
+      "oldBytes": 4993,
+      "newBytes": 5243
+    },
+    {
+      "path": "index.js",
+      "oldBytes": 17979,
+      "newBytes": 18023
+    },
+    {
+      "path": "lib/preflight.js",
+      "oldBytes": 11285,
+      "newBytes": 4049
+    }
+  ],
+  "byteIdenticalFiles": 47,
+  "runtimeFilesTotal": 40,
+  "runtimeFilesByteIdentical": 36,
+  "runtimeChangedOrAdded": [
+    "index.js",
+    "lib/preflight-core.js",
+    "lib/preflight-worker.js",
+    "lib/preflight.js"
+  ]
+}

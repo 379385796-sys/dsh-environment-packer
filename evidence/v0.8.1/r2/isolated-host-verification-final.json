@@ -1,0 +1,41 @@
+{
+  "at": "2026-12-22T20:30:56+08:00",
+  "host": "isolated lab host final-host-r12b (DSH 0.3.0-rc.4 sandbox copy, profile packer081)",
+  "installed": {
+    "version": "0.8.1",
+    "files": 54,
+    "clientSha256": "64012ffb5a422f79a1a27aeab3b45dcb5dbddaec8caa08fe901e7cea295c2031",
+    "sourceClientSha256": "64012ffb5a422f79a1a27aeab3b45dcb5dbddaec8caa08fe901e7cea295c2031",
+    "preflightJsSha256": "32095858c2597e259a73cbe03d7dc3742b5dc09f1a6731119f465fe8f482ee30",
+    "sourcePreflightJsSha256": "32095858c2597e259a73cbe03d7dc3742b5dc09f1a6731119f465fe8f482ee30",
+    "preflightCoreSha256": "9b7ef2753784965cdd553a0115e87225f1b8708f60a8f22eebc13d6147ca3b9a",
+    "sourcePreflightCoreSha256": "9b7ef2753784965cdd553a0115e87225f1b8708f60a8f22eebc13d6147ca3b9a",
+    "preflightWorkerSha256": "a5d8ff77a5862cb369dbddcb7b69bf78bf5b54bacee5c492e1c55274881fde23",
+    "sourcePreflightWorkerSha256": "a5d8ff77a5862cb369dbddcb7b69bf78bf5b54bacee5c492e1c55274881fde23",
+    "indexJsSha256": "7529245304467f79d8a416a59036be877b8419ca60d158b29d0f50c402f328c3",
+    "sourceIndexJsSha256": "7529245304467f79d8a416a59036be877b8419ca60d158b29d0f50c402f328c3",
+    "releaseNotesSha256": "dbf0435cdf4c1228aba98b12bac4b9a3bbec8cdd7a4e637f695200ada456b7ed",
+    "sourceReleaseNotesSha256": "dbf0435cdf4c1228aba98b12bac4b9a3bbec8cdd7a4e637f695200ada456b7ed",
+    "docs": [
+      "AGENT-RECOVERY.md",
+      "BACKUP-FORMAT.md",
+      "CLEANUP.md",
+      "COMPATIBILITY.md",
+      "PROVENANCE.md",
+      "RELEASE-0.8.1.md",
+      "UPGRADE-ROLLBACK.md"
+    ],
+    "devDocsPresent": [],
+    "imagesDirPresent": false
+  },
+  "tgz": {
+    "bytes": 234559,
+    "sha256": "67d850ee8eb44daa16147ccc79946620e44e93aea1a0ccccc8cae7402e7d669b"
+  },
+  "hostRouteVerification": {
+    "preflightRoute": "POST /plugins/dsh-environment-packer/preflight returned HTTP 200 with ok:true in final probe after installing this tgz",
+    "preflightDurationMs": 32934,
+    "defaultsPolledConcurrently": 1275,
+    "defaultsFailedPolls": 0
+  }
+}

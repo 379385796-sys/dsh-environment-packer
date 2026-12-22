@@ -23,6 +23,7 @@ export const nodeEntries = [
   { file: 'v080-agent-layer-test.mjs' },
   { file: 'v080-hardening-test.mjs' },
   { file: 'preflight-test.mjs' },
+  { file: 'preflight-async-test.mjs' },
   { file: 'v081-route-test.mjs' },
   { file: 'v081-coldflow-test.mjs' },
   { file: 'history-layout-test.mjs' }

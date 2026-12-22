@@ -1,0 +1,207 @@
+{
+  "at": "2026-12-22T20:30:56+08:00",
+  "fix": {
+    "summary": "Preflight scan moved to a Node.js worker thread; security checks and scan rules unchanged.",
+    "filesChanged": [
+      "lib/preflight-core.js (new: extracted existing core, unchanged checks + failure result builder)",
+      "lib/preflight-worker.js (new: worker entry running runPreflightCore on workerData)",
+      "lib/preflight.js (rewritten: host-side worker lifecycle, coalescing, serialization, timeout, dispose)",
+      "index.js (calls disposePreflight() during plugin cleanup)"
+    ],
+    "securityUnchanged": [
+      "assets/backup-scan.cjs untouched (no noLinks removal/skip/caching)",
+      "assets/backup-core.cjs untouched",
+      "preflight core scan/target/credential/classification logic unchanged"
+    ],
+    "limits": {
+      "defaultTimeoutMs": 300000,
+      "maxConcurrentScanWorkers": 1,
+      "identicalInFlightRequests": "coalesced to one background scan",
+      "differentRequests": "queued sequentially (no parallel workers)",
+      "failureCodes": [
+        "PREFLIGHT_TIMEOUT",
+        "PREFLIGHT_CANCELLED",
+        "SOURCE_SCAN_FAILED"
+      ]
+    }
+  },
+  "testEnvironment": {
+    "host": "isolated lab host final-host-r12b (DSH 0.3.0-rc.4 sandbox copy, profile packer081, separate DSH_HOME)",
+    "syntheticData": "25,000 files x 480 bytes under home/storages/synthetic-r2-bulk; total scanned ~25k files",
+    "probe": "GET /plugins/dsh-environment-packer/defaults every ~20ms while POST /plugins/dsh-environment-packer/preflight runs; same script and fixture as Phase A",
+    "realDshTouched": false
+  },
+  "before": {
+    "label": "Phase A candidate (synchronous scan)",
+    "artifact": "de347652a199f14af2e592022159bebe09635272ea632aef57cfd388b7bbec88",
+    "preflightDurationMs": 33024,
+    "preflightHttpStatus": 200,
+    "preflight": {
+      "ok": true,
+      "known": true,
+      "files": 25068,
+      "bytes": 13397380,
+      "sessions": 1,
+      "checks": [
+        {
+          "id": "source",
+          "status": "ok"
+        },
+        {
+          "id": "target-writable",
+          "status": "ok"
+        },
+        {
+          "id": "space",
+          "status": "ok"
+        },
+        {
+          "id": "conflict",
+          "status": "ok"
+        }
+      ],
+      "warnings": [
+        "CREDENTIALS_EXCLUDED"
+      ],
+      "blocking": []
+    },
+    "baselineDefaults": {
+      "count": 20,
+      "medianMs": 3,
+      "p95Ms": 4,
+      "maxMs": 4
+    },
+    "concurrentDefaultsPolling": {
+      "totalPolls": 16,
+      "failedPolls": 1,
+      "pollsDuringPreflight": 2,
+      "maxSingleRequestMs": 32989,
+      "maxResponseGapMs": 33017,
+      "slowPollsOver5xP95Baseline": 1
+    }
+  },
+  "afterInterim": {
+    "label": "worker-thread build (pre-doc)",
+    "artifact": "8ebc28ea8e2d737a42b729b66e6dd21986a20bd0812ba8d1f490e29b62e9b8b4",
+    "preflightDurationMs": 33658,
+    "preflightHttpStatus": 200,
+    "preflight": {
+      "ok": true,
+      "known": true,
+      "files": 25071,
+      "bytes": 13404692,
+      "sessions": 1,
+      "checks": [
+        {
+          "id": "source",
+          "status": "ok"
+        },
+        {
+          "id": "target-writable",
+          "status": "ok"
+        },
+        {
+          "id": "space",
+          "status": "ok"
+        },
+        {
+          "id": "conflict",
+          "status": "ok"
+        }
+      ],
+      "warnings": [
+        "CREDENTIALS_EXCLUDED"
+      ],
+      "blocking": []
+    },
+    "baselineDefaults": {
+      "count": 20,
+      "medianMs": 3,
+      "p95Ms": 4,
+      "maxMs": 4
+    },
+    "concurrentDefaultsPolling": {
+      "totalPolls": 1286,
+      "failedPolls": 0,
+      "pollsDuringPreflight": 1268,
+      "maxSingleRequestMs": 16,
+      "maxResponseGapMs": 39,
+      "slowPollsOver5xP95Baseline": 0
+    }
+  },
+  "afterFinal": {
+    "label": "final candidate (67d850ee)",
+    "artifact": "67d850ee8eb44daa16147ccc79946620e44e93aea1a0ccccc8cae7402e7d669b",
+    "preflightDurationMs": 32934,
+    "preflightHttpStatus": 200,
+    "preflight": {
+      "ok": true,
+      "known": true,
+      "files": 25072,
+      "bytes": 13406766,
+      "sessions": 1,
+      "checks": [
+        {
+          "id": "source",
+          "status": "ok"
+        },
+        {
+          "id": "target-writable",
+          "status": "ok"
+        },
+        {
+          "id": "space",
+          "status": "ok"
+        },
+        {
+          "id": "conflict",
+          "status": "ok"
+        }
+      ],
+      "warnings": [
+        "CREDENTIALS_EXCLUDED"
+      ],
+      "blocking": []
+    },
+    "baselineDefaults": {
+      "count": 20,
+      "medianMs": 3,
+      "p95Ms": 4,
+      "maxMs": 4
+    },
+    "concurrentDefaultsPolling": {
+      "totalPolls": 1275,
+      "failedPolls": 0,
+      "pollsDuringPreflight": 1258,
+      "maxSingleRequestMs": 19,
+      "maxResponseGapMs": 45,
+      "slowPollsOver5xP95Baseline": 0
+    }
+  },
+  "resultDeltas": {
+    "checksWarningsBlockingSessions": "identical to Phase A baseline: checks source/target-writable/space/conflict all ok, warning CREDENTIALS_EXCLUDED, no blocking, sessions 1",
+    "filesAndBytes": "Phase A baseline 25,068 files / 13,397,380 bytes; interim 25,071 / 13,404,692; final 25,072 / 13,406,766. Deltas come from re-installing the updated package into the isolated profile (+2 runtime files lib/preflight-core.js, lib/preflight-worker.js; replaced lib/preflight.js/index.js) and per-install pnpm metadata/log files; the scanned source environment itself was not modified by preflight.",
+    "equivalenceProof": "test/preflight-async-test.mjs asserts deep equality of estimate, categories, checks, warnings and blocking between worker runPreflight and in-process runPreflightCore on the same fixture"
+  },
+  "responseDuringPreflight": {
+    "before": {
+      "failedPolls": 1,
+      "maxSingleRequestMs": 32989,
+      "note": "blocked ~32,989ms and one ECONNRESET"
+    },
+    "afterFinal": {
+      "totalPolls": 1275,
+      "failedPolls": 0,
+      "pollsDuringPreflight": 1258,
+      "maxSingleRequestMs": 19,
+      "maxResponseGapMs": 45,
+      "baselineMedianMs": 3,
+      "baselineP95Ms": 4
+    }
+  },
+  "readOnly": {
+    "backupFolderCreated": false,
+    "packerColdCreated": false,
+    "note": "preflight returned no blocking, target folder was not created, no .packer-cold task area was created"
+  }
+}

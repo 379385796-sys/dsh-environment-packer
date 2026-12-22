@@ -11,7 +11,7 @@ import { recoverColdTask } from './lib/task-guard.js';
 import { findBackupFolder, readUiOverview } from './lib/ui-overview.js';
 import { startColdRetention } from './lib/cold-retention.js';
 import { TargetDirectoryError, defaultDirectory, defaultFolderName, nextAvailableFolder, resolveDirectory, safeFolderName } from './lib/target.js';
-import { runPreflight } from './lib/preflight.js';
+import { runPreflight, disposePreflight } from './lib/preflight.js';
 
 // The settings page and task API must report the installed package version, not
 // a literal that can drift from package.json between releases.
@@ -383,6 +383,7 @@ export function apply(ctx, config = {}) {
     const off = ctx.on('internal/service', ensureRoute);
     const stopRetention = startColdRetention(dshHomeDirectory());
     return () => {
+      disposePreflight();
       stopRetention();
       off?.();
       try { routeDispose?.(); } catch { /* best effort */ }

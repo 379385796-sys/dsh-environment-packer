@@ -1,0 +1,142 @@
+{
+  "at": "2026-12-22T12:18:43.225Z",
+  "hostUrl": "http://127.0.0.1:4702/ (isolated lab host)",
+  "syntheticEnvironment": {
+    "bulkFilesWritten": 25000,
+    "bulkDir": "home/storages/synthetic-r2-bulk",
+    "payloadBytesPerFile": 480,
+    "totalBulkBytesApprox": 12000000
+  },
+  "baselineDefaults": {
+    "count": 20,
+    "medianMs": 3,
+    "p95Ms": 4,
+    "maxMs": 4
+  },
+  "preflight": {
+    "httpStatus": 200,
+    "durationMs": 33024,
+    "ok": true,
+    "known": true,
+    "files": 25068,
+    "bytes": 13397380,
+    "sessions": 1,
+    "checks": [
+      {
+        "id": "source",
+        "status": "ok"
+      },
+      {
+        "id": "target-writable",
+        "status": "ok"
+      },
+      {
+        "id": "space",
+        "status": "ok"
+      },
+      {
+        "id": "conflict",
+        "status": "ok"
+      }
+    ],
+    "warnings": [
+      "CREDENTIALS_EXCLUDED"
+    ],
+    "blocking": []
+  },
+  "concurrentDefaultsPolling": {
+    "method": "GET /plugins/dsh-environment-packer/defaults every ~20ms while POST /preflight runs",
+    "totalPolls": 16,
+    "failedPolls": 1,
+    "pollsDuringPreflight": 2,
+    "maxSingleRequestMs": 32989,
+    "slowPollsOver5xP95Baseline": 1,
+    "maxResponseGapMs": 33017,
+    "pollLatenciesAroundPreflight": [
+      {
+        "atMs": 129,
+        "ms": 4,
+        "ok": true,
+        "status": 200,
+        "error": null
+      },
+      {
+        "atMs": 33146,
+        "ms": 32989,
+        "ok": false,
+        "status": null,
+        "error": "ECONNRESET"
+      },
+      {
+        "atMs": 33181,
+        "ms": 4,
+        "ok": true,
+        "status": 200,
+        "error": null
+      },
+      {
+        "atMs": 33210,
+        "ms": 3,
+        "ok": true,
+        "status": 200,
+        "error": null
+      },
+      {
+        "atMs": 33242,
+        "ms": 3,
+        "ok": true,
+        "status": 200,
+        "error": null
+      },
+      {
+        "atMs": 33273,
+        "ms": 3,
+        "ok": true,
+        "status": 200,
+        "error": null
+      },
+      {
+        "atMs": 33304,
+        "ms": 3,
+        "ok": true,
+        "status": 200,
+        "error": null
+      },
+      {
+        "atMs": 33335,
+        "ms": 3,
+        "ok": true,
+        "status": 200,
+        "error": null
+      },
+      {
+        "atMs": 33366,
+        "ms": 3,
+        "ok": true,
+        "status": 200,
+        "error": null
+      },
+      {
+        "atMs": 33397,
+        "ms": 3,
+        "ok": true,
+        "status": 200,
+        "error": null
+      },
+      {
+        "atMs": 33428,
+        "ms": 3,
+        "ok": true,
+        "status": 200,
+        "error": null
+      },
+      {
+        "atMs": 33460,
+        "ms": 4,
+        "ok": true,
+        "status": 200,
+        "error": null
+      }
+    ]
+  }
+}

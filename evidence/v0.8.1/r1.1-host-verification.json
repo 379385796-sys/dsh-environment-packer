@@ -1,0 +1,12 @@
+{
+  "version": "0.8.1",
+  "dshVersion": "0.3.0-rc.4",
+  "profileDirectory": "E:\\AGENT工作区\\dsh-packer-v081-lab\\final-host\\home\\profiles\\packer081",
+  "taskState": "no-records",
+  "history": 0,
+  "clientMatchesSource": true,
+  "tgzBytes": 282039,
+  "tgzSha256": "ae87a3fa2b336a89bd0a85547fce1037af092cae27a6d50d8b8423516c3cefd3",
+  "installedSha256": "64012ffb5a422f79a1a27aeab3b45dcb5dbddaec8caa08fe901e7cea295c2031",
+  "sourceSha256": "64012ffb5a422f79a1a27aeab3b45dcb5dbddaec8caa08fe901e7cea295c2031"
+}

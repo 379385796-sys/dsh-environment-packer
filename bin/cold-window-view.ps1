@@ -24,6 +24,16 @@ namespace PackerViews {
       try{int caption=ColorTranslator.ToWin32(BackColor);DwmSetWindowAttribute(Handle,35,ref caption,4);int text=ColorTranslator.ToWin32(CaptionText==Color.Empty?(dark?Color.White:Color.Black):CaptionText);DwmSetWindowAttribute(Handle,36,ref text,4);}catch{}
     }
     protected override void OnHandleCreated(EventArgs e){base.OnHandleCreated(e);try{if(!SystemInformation.HighContrast){int round=2;DwmSetWindowAttribute(Handle,33,ref round,4);SetDarkChrome(BackColor.GetBrightness()<.4f);}}catch{}}
+    protected override void OnResize(EventArgs e){
+      base.OnResize(e);
+      // Repaint every child when returning to a normal window; minimized
+      // windows have no client area and must never receive layout work.
+      if(IsHandleCreated&&Visible&&WindowState==FormWindowState.Normal)Invalidate(true);
+    }
+    protected override void OnVisibleChanged(EventArgs e){
+      base.OnVisibleChanged(e);
+      if(IsHandleCreated&&Visible&&WindowState==FormWindowState.Normal)Invalidate(true);
+    }
   }
   public class BufferedPanel:Panel { public BufferedPanel(){DoubleBuffered=true;ResizeRedraw=true;} }
   public class BufferedTableLayoutPanel:TableLayoutPanel { public BufferedTableLayoutPanel(){DoubleBuffered=true;ResizeRedraw=true;} }
@@ -106,10 +116,26 @@ namespace PackerViews {
     public Color Accent {get;set;} public Color Muted {get;set;} public Color LineColor {get;set;} public Color TextColor {get;set;}
     public Color DotBack {get;set;} public Color ErrorColor {get;set;} public Color OnAccent {get;set;}
     private string[] names={"退出 DSH","环境检查","复制文件","完整性校验","完成"};
-    public WizardSteps(){stateMotion=new LocalMotion(this);stateMotion.Snap(1);DoubleBuffered=true;ResizeRedraw=true;TabStop=false;Active=-1;Height=62;AccessibleRole=AccessibleRole.Grouping;OnAccent=Color.White;PulseActive=true;pulse=new Timer{Interval=50};pulse.Tick+=delegate{if(Active>=0&&!Complete&&PulseActive&&Visible)Invalidate();else pulse.Stop();};}
-    private void Sync(){if(pulse==null)return;if(active>=0&&!complete&&PulseActive&&LocalMotion.Allowed&&Visible){if(!pulse.Enabled)pulse.Start();}else pulse.Stop();}
+    public WizardSteps(){stateMotion=new LocalMotion(this);stateMotion.Snap(1);DoubleBuffered=true;ResizeRedraw=true;TabStop=false;Active=-1;Height=62;AccessibleRole=AccessibleRole.Grouping;OnAccent=Color.White;PulseActive=true;pulse=new Timer{Interval=50};pulse.Tick+=delegate{if(Active>=0&&!Complete&&PulseActive&&UiRender.Live(this))Invalidate();else pulse.Stop();};}
+    private Form hookedForm;
+    private void Sync(){if(pulse==null)return;if(active>=0&&!complete&&PulseActive&&LocalMotion.Allowed&&UiRender.Live(this)){if(!pulse.Enabled)pulse.Start();}else pulse.Stop();}
+    private void FormStateChanged(object sender,EventArgs e){Sync();}
+    protected override void OnHandleCreated(EventArgs e){
+      base.OnHandleCreated(e);
+      Form form=FindForm();
+      if(!object.ReferenceEquals(form,hookedForm)){
+        if(hookedForm!=null){hookedForm.Resize-=FormStateChanged;hookedForm.VisibleChanged-=FormStateChanged;}
+        hookedForm=form;
+        if(hookedForm!=null){hookedForm.Resize+=FormStateChanged;hookedForm.VisibleChanged+=FormStateChanged;}
+      }
+      Sync();
+    }
     protected override void OnVisibleChanged(EventArgs e){base.OnVisibleChanged(e);Sync();}
-    protected override void OnHandleDestroyed(EventArgs e){if(pulse!=null)pulse.Stop();if(stateMotion!=null)stateMotion.Snap(1);base.OnHandleDestroyed(e);}
+    protected override void OnHandleDestroyed(EventArgs e){
+      if(pulse!=null)pulse.Stop();if(stateMotion!=null)stateMotion.Snap(1);
+      if(hookedForm!=null){hookedForm.Resize-=FormStateChanged;hookedForm.VisibleChanged-=FormStateChanged;hookedForm=null;}
+      base.OnHandleDestroyed(e);
+    }
     protected override void OnPaint(PaintEventArgs e){
       base.OnPaint(e);Graphics g=e.Graphics;g.Clear(BackColor);g.SmoothingMode=SmoothingMode.AntiAlias;
       float cell=ClientSize.Width/5f,d=Math.Max(24,Font.Height*1.9f);if(d>30)d=28f;float cy=d/2+4;
@@ -163,12 +189,28 @@ namespace PackerViews {
     public void PlayEntrance(){if(motion==null)return;motion.Snap(0);motion.To(1,220);}
     public StagePanel(){
       DoubleBuffered=true;ResizeRedraw=true;TabStop=false;AccessibleRole=AccessibleRole.StaticText;
-      motion=new LocalMotion(this);marquee=new Timer{Interval=16};marquee.Tick+=delegate{if(HasBar&&Visible)Invalidate();else marquee.Stop();};
+      motion=new LocalMotion(this);marquee=new Timer{Interval=16};marquee.Tick+=delegate{if(HasBar&&UiRender.Live(this))Invalidate();else marquee.Stop();};
       SymbolFont=Font;
     }
-    private void SyncMarquee(){if(marquee==null)return;if(hasBar&&Visible&&LocalMotion.Allowed){if(!marquee.Enabled)marquee.Start();}else marquee.Stop();}
+    private Form hookedForm;
+    private void SyncMarquee(){if(marquee==null)return;if(hasBar&&LocalMotion.Allowed&&UiRender.Live(this)){if(!marquee.Enabled)marquee.Start();}else marquee.Stop();}
+    private void FormStateChanged(object sender,EventArgs e){SyncMarquee();}
+    protected override void OnHandleCreated(EventArgs e){
+      base.OnHandleCreated(e);
+      Form form=FindForm();
+      if(!object.ReferenceEquals(form,hookedForm)){
+        if(hookedForm!=null){hookedForm.Resize-=FormStateChanged;hookedForm.VisibleChanged-=FormStateChanged;}
+        hookedForm=form;
+        if(hookedForm!=null){hookedForm.Resize+=FormStateChanged;hookedForm.VisibleChanged+=FormStateChanged;}
+      }
+      SyncMarquee();
+    }
     protected override void OnVisibleChanged(EventArgs e){base.OnVisibleChanged(e);SyncMarquee();}
-    protected override void OnHandleDestroyed(EventArgs e){if(marquee!=null)marquee.Stop();if(motion!=null)motion.Snap(1);base.OnHandleDestroyed(e);}
+    protected override void OnHandleDestroyed(EventArgs e){
+      if(marquee!=null)marquee.Stop();if(motion!=null)motion.Snap(1);
+      if(hookedForm!=null){hookedForm.Resize-=FormStateChanged;hookedForm.VisibleChanged-=FormStateChanged;hookedForm=null;}
+      base.OnHandleDestroyed(e);
+    }
     private int DrawLayout(Graphics g,int width,bool draw){
       float alpha=draw?motion.Value:1f;if(alpha<0)alpha=0;
       int A=(int)(255*Math.Max(0,Math.Min(1,alpha)));
@@ -409,12 +451,14 @@ function New-PackerAssistantView([string]$Target) {
     card=$card;brandTitle=$brandTitle;brandSub=$brandSub;themeBtn=$themeBtn;steps=$steps;stage=$stage;saveCard=$saveCard;saveTable=$saveTable;saveHead=$saveHead;destination=$destination;copyPath=$copyPath;targetCaption=$targetCaption;
     detailToggle=$detailToggle;recovery=$recovery;recoveryTable=$recoveryTable;recoveryTitle=$recoveryTitle;recoverySub=$recoverySub;recoveryStepLabels=$recoveryStepLabels;recoveryStepNumbers=$recoveryStepNumbers;promptBox=$promptBox;promptText=$promptText;copyPrompt=$copyPrompt;resultNote=$resultNote;
     durability=$durability;footerLine=$footerLine;footer=$footer;warning=$warning;actions=$actions;Tip=(New-Object Windows.Forms.ToolTip);
-    Phase='initial';LastPhase=$null;LastFiles=$null;FailureKnown=$false;LayingOut=$false;Fitting=$false;RecordDurable=$null;CancelPending=$false;Dark=$null;ThemeKey=$null;Target=$Target;OwnFonts=@($fonts.Values);Prompt='请读取我提供的 DSH 环境备份文件夹，先检查备份结构、完整性、版本差异及本机环境，并向我说明可恢复内容与潜在冲突。请先制定恢复计划，保护目标环境已有数据；未经我明确授权，不得覆盖、删除或改写现有数据。遇到无法确定的事项，请暂停并询问我。';Fonts=$fonts
+    Phase='initial';LastPhase=$null;LastFiles=$null;FailureKnown=$false;LayingOut=$false;Fitting=$false;PendingLayout=$false;RecordDurable=$null;CancelPending=$false;Dark=$null;ThemeKey=$null;Target=$Target;OwnFonts=@($fonts.Values);Prompt='请读取我提供的 DSH 环境备份文件夹，先检查备份结构、完整性、版本差异及本机环境，并向我说明可恢复内容与潜在冲突。请先制定恢复计划，保护目标环境已有数据；未经我明确授权，不得覆盖、删除或改写现有数据。遇到无法确定的事项，请暂停并询问我。';Fonts=$fonts
   }
   $view.Tip.SetToolTip($destination,$Target)
 
   $layout={
     if($view.LayingOut -or $view.Fitting){return}
+    if($form.WindowState -ne 'Normal' -or $form.ClientSize.Width -le 0 -or $form.ClientSize.Height -le 0){$view.PendingLayout=$true;return}
+    $view.PendingLayout=$false
     $view.LayingOut=$true
     try{
       $root.SuspendLayout();$card.SuspendLayout();$form.SuspendLayout()
@@ -482,6 +526,7 @@ function New-PackerAssistantView([string]$Target) {
 
   $view.FitHeight={
     if($view.Fitting -or $view.LayingOut){return}
+    if($form.WindowState -ne 'Normal' -or $form.ClientSize.Width -le 0 -or $form.ClientSize.Height -le 0){$view.PendingLayout=$true;return}
     $view.Fitting=$true
     try{
       $target=$view.card.Bottom+24
@@ -632,6 +677,14 @@ function New-PackerAssistantView([string]$Target) {
       # The first line is the initial task detail; stage content is driven by task state only.
     }
   }.GetNewClosure())
+  $restoreLayout={
+    if($form.WindowState -eq 'Normal' -and $form.Visible -and $form.ClientSize.Width -gt 0 -and $view.PendingLayout){
+      $view.PendingLayout=$false
+      & $view.Layout
+    }
+  }.GetNewClosure()
+  $form.Add_Resize($restoreLayout)
+  $form.Add_VisibleChanged($restoreLayout)
   $form.Add_Shown({
     $form.FitWorkingArea((New-Object Drawing.Size(808,560)))
     & $view.Layout

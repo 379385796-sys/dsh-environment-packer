@@ -24,7 +24,8 @@ export const nodeEntries = [
   { file: 'v080-hardening-test.mjs' },
   { file: 'preflight-test.mjs' },
   { file: 'v081-route-test.mjs' },
-  { file: 'v081-coldflow-test.mjs' }
+  { file: 'v081-coldflow-test.mjs' },
+  { file: 'history-layout-test.mjs' }
 ];
 export const psEntries = [
   { file: 'cold-view-test.ps1', testRoot: true },
@@ -32,6 +33,7 @@ export const psEntries = [
   { file: 'cold-paint-log-test.ps1', testRoot: true },
   { file: 'final-layout-test.ps1', testRoot: true },
   { file: 'result-state-test.ps1', testRoot: true },
+  { file: 'assistant-minimize-test.ps1', testRoot: true },
   { file: 'v070-motion-test.ps1', testRoot: true }
 ];
 // Deliberately not formal regression entries. The reason is part of the

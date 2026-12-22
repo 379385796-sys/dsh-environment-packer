@@ -142,6 +142,12 @@ const historyOverview = {
 try {
   // 1. Initial render never starts a backup or fetch by itself.
   const initial = pageText();
+  const styleNode = render().children.find(child => child && child.type === 'style');
+  const cssText = [].concat(styleNode.children).join('');
+  assert.match(cssText, /\.ep-page\{[^}]*background:transparent/, 'page wrapper must not paint an extra gray backdrop inside the host settings panel');
+  assert.ok(!/\.ep-page\{[^}]*background:var\(--bg\)/.test(cssText), 'gray page backdrop must stay removed');
+  assert.match(cssText, /\.ep-main\{[^}]*background:var\(--surface\)/, 'inner content card keeps its confirmed surface');
+  assert.match(cssText, /\.ep \.ep-panel\{/, 'inner functional panels keep their border hierarchy');
   assert.equal(requests.length, 0);
   assert.deepEqual(tabs().map(text), ['备份', '记录与帮助']);
   assert.equal(tab('备份').props['aria-selected'], true);

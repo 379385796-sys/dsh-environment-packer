@@ -41,7 +41,7 @@ window.__ModuleLoader__.load({
 .ep.ep-dark{--bg:#171920;--surface:#23262f;--soft:#303440;--text:#e8eaf0;--muted:#aeb5c3;--line:#3b404d;--warn-bg:#392f20;--warn:#f0d49d;--good:#75dba3;--bad:#ffaaa4;--bad-bg:#402524;--bad-border:#6b3a37;--shadow:0 12px 40px #0003;color-scheme:dark}
 .ep *{box-sizing:border-box}
 .ep [hidden]{display:none!important}
-.ep-page{margin:0;background:var(--bg);color:var(--text);border-radius:14px;padding:1px 12px 24px;transition:background-color 200ms ease,color 200ms ease}
+.ep-page{margin:0;background:transparent;color:var(--text);padding:1px 12px 24px;transition:color 200ms ease}
 .ep-main{max-width:760px;margin:28px auto;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:26px;box-shadow:var(--shadow);transition:background-color 200ms ease,border-color 200ms ease,box-shadow 200ms ease}
 .ep h1{font-size:21px;margin:0;font-weight:700;line-height:1.35}
 .ep h2{font-size:18px;margin:0 0 8px;font-weight:700;line-height:1.4}
@@ -86,6 +86,9 @@ window.__ModuleLoader__.load({
 .ep-line:first-of-type{border-top:0}
 .ep-section-head{display:flex;align-items:center;justify-content:space-between;gap:12px}
 .ep-section-head p{margin:3px 0 0}
+.ep-history{display:flex;flex-direction:column;gap:12px;max-height:min(648px,72vh);overflow-y:auto;overscroll-behavior:contain;margin:14px 0;padding:2px 4px 2px 0;scrollbar-width:thin;scrollbar-color:var(--line) transparent;border-radius:10px}
+.ep-history>.ep-panel{margin:0;flex:0 0 auto}
+.ep-history:focus-visible{outline:3px solid #9aa6ff;outline-offset:2px}
 .ep-help-list{margin:0;padding-left:22px}
 .ep-help-list li{margin:8px 0}
 .ep-tag{font-size:12px;color:var(--muted);background:var(--soft);padding:3px 8px;border-radius:20px;white-space:nowrap;transition:background-color 200ms ease,color 200ms ease}
@@ -108,7 +111,7 @@ window.__ModuleLoader__.load({
 @keyframes ep-check-in{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
 @keyframes ep-check-pop{0%{transform:scale(.88)}60%{transform:scale(1.06)}100%{transform:scale(1)}}
 @keyframes ep-pulse{0%,100%{opacity:1}50%{opacity:.45}}
-@media(max-width:600px){.ep-page{padding:1px 4px 16px}.ep-main{margin:8px auto;padding:16px}.ep-metrics strong{font-size:17px}.ep-foot{flex-wrap:wrap}.ep-nav{gap:18px}}
+@media(max-width:600px){.ep-page{padding:1px 4px 16px}.ep-main{margin:8px auto;padding:16px}.ep-metrics strong{font-size:17px}.ep-foot{flex-wrap:wrap}.ep-nav{gap:18px}.ep-history{max-height:min(792px,72vh)}}
 @media(prefers-reduced-motion:reduce){.ep *,.ep *::before,.ep *::after{animation:none!important;transition:none!important}}
 `;
 
@@ -404,7 +407,7 @@ window.__ModuleLoader__.load({
         h('div',{className:'ep-section-head'},h('div',null,
           h('h2',null,'记录与帮助'),
           h('p',{className:'ep-muted'},'查看历史备份，了解如何在目标环境中恢复。'))),
-        recordPanels.length?recordPanels:h('div',{className:'ep-panel'},h('p',{className:'ep-muted',style:{marginBottom:4}},'暂无备份记录'),h('small',null,'完成备份后，可在这里查看备份位置及完整性状态。')),
+        recordPanels.length?h('div',{className:'ep-history',tabIndex:0,'aria-label':'备份历史记录'},recordPanels):h('div',{className:'ep-panel'},h('p',{className:'ep-muted',style:{marginBottom:4}},'暂无备份记录'),h('small',null,'完成备份后，可在这里查看备份位置及完整性状态。')),
         (overview?.state==='lock-present'||overview?.state==='corrupt')
           ?h('div',{className:'ep-note'},h('strong',null,'任务锁'),
               h('p',null,'检测到未结束或无法确认的任务锁。若独立助手已关闭且没有运行的备份，可检查一次；不能证明安全时不会解锁。'),

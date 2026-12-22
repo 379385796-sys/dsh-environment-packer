@@ -2,6 +2,24 @@
 // not part of the v0.8.1 assistant: the confirmed design uses a single theme
 // toggle instead of a settings bar.
 namespace PackerViews {
+  // Shared paint gate: effects only tick while the window is visible and restored.
+  // Minimizing a WinForms window leaves child controls Visible=true, so timers
+  // must check the owning form's WindowState instead of control visibility alone.
+  public static class UiRender {
+    public static bool FormLive(Control control){
+      try{
+        if(control==null||control.IsDisposed)return false;
+        Form form=control.FindForm();
+        return form!=null&&!form.IsDisposed&&form.Visible&&form.WindowState!=FormWindowState.Minimized;
+      }catch{return false;}
+    }
+    public static bool Live(Control control){
+      try{
+        if(control==null||control.IsDisposed||!control.Visible||!control.IsHandleCreated)return false;
+        return FormLive(control);
+      }catch{return false;}
+    }
+  }
   // A finite, local repaint only. Never animates window bounds or task state.
   public sealed class LocalMotion:System.IDisposable {
     [System.Runtime.InteropServices.DllImport("user32.dll",SetLastError=true)]
@@ -13,27 +31,31 @@ namespace PackerViews {
     public bool Running {get{return timer.Enabled;}}
     public bool ReducedMotion {get{return reduced;}set{reduced=value;if(value)Snap(target);}}
     public LocalMotion(Control control){owner=control;timer=new Timer{Interval=16};timer.Tick+=Tick;owner.VisibleChanged+=VisibilityChanged;}
-    public void Snap(float value){timer.Stop();clock.Stop();Value=target=value;owner.Invalidate();}
+    public void Snap(float value){timer.Stop();clock.Stop();Value=target=value;if(owner!=null&&!owner.IsDisposed&&owner.IsHandleCreated)owner.Invalidate();}
     public void To(float value,int milliseconds){
       if(value==target&&timer.Enabled)return;
       start=Value;target=value;duration=milliseconds;
-      if(reduced||!Allowed||!owner.Visible||!owner.IsHandleCreated||milliseconds<=0||start==target){Snap(target);return;}
+      if(reduced||!Allowed||!UiRender.Live(owner)||milliseconds<=0||start==target){Snap(target);return;}
       clock.Restart();timer.Start();
     }
     private void Tick(object sender,EventArgs e){
-      if(reduced||!Allowed||!owner.Visible){Snap(target);return;}
+      if(reduced||!Allowed||!UiRender.Live(owner)){Snap(target);return;}
       float t=Math.Min(1,(float)clock.Elapsed.TotalMilliseconds/duration);float eased=1-(1-t)*(1-t)*(1-t);Value=start+(target-start)*eased;owner.Invalidate();if(t>=1){timer.Stop();clock.Stop();}
     }
     private void VisibilityChanged(object sender,EventArgs e){if(!owner.Visible)Snap(target);}
-    public void Dispose(){owner.VisibleChanged-=VisibilityChanged;timer.Dispose();clock.Stop();}
+    public void Dispose(){if(owner!=null)owner.VisibleChanged-=VisibilityChanged;timer.Dispose();clock.Stop();}
   }
   // A short, non-blocking fade used only for the theme switch. The underlying
   // controls are already repainted with the new palette when this starts.
   public class ThemeFade:Control {
     private Timer timer;private System.Diagnostics.Stopwatch clock=new System.Diagnostics.Stopwatch();private Color tint;private int duration;
-    public ThemeFade(){DoubleBuffered=true;ResizeRedraw=true;Dock=DockStyle.Fill;Visible=false;Enabled=false;TabStop=false;timer=new Timer{Interval=16};timer.Tick+=delegate{if(clock.ElapsedMilliseconds>=duration){timer.Stop();Visible=false;return;}Invalidate();};}
+    public ThemeFade(){DoubleBuffered=true;ResizeRedraw=true;Dock=DockStyle.Fill;Visible=false;Enabled=false;TabStop=false;timer=new Timer{Interval=16};timer.Tick+=delegate{
+      if(!UiRender.Live(this)){clock.Stop();timer.Stop();Visible=false;return;}
+      if(clock.ElapsedMilliseconds>=duration){clock.Stop();timer.Stop();Visible=false;return;}
+      Invalidate();
+    };}
     public void Play(Color from,int milliseconds){
-      if(!LocalMotion.Allowed||milliseconds<=0){Visible=false;return;}
+      if(!LocalMotion.Allowed||milliseconds<=0||!UiRender.FormLive(this)){Visible=false;return;}
       tint=from;duration=milliseconds;clock.Restart();Visible=true;BringToFront();timer.Start();Invalidate();
     }
     protected override void OnPaint(PaintEventArgs e){

@@ -115,10 +115,13 @@ try {
   $script:ready = $false
   $script:lastStatus = $null
   $script:started = [DateTime]::UtcNow
+  $script:topMostCleared = $false
   $timer.Add_Tick({
     try {
       if($script:finished){return}
-      if (([DateTime]::UtcNow - $script:started).TotalSeconds -gt 3) { $form.TopMost = $false }
+      # Lower only once while the window is restored; repeating TopMost on every
+      # status tick made the window repaint during minimize/restore cycles.
+      if (-not $script:topMostCleared -and ([DateTime]::UtcNow - $script:started).TotalSeconds -gt 3 -and $form.WindowState -eq 'Normal') { $script:topMostCleared = $true; $form.TopMost = $false }
       $leaseRequest = Join-Path $TaskDirectory 'lease-request.private.json'
       if (-not $script:leaseProcessed -and (Test-Path -LiteralPath $leaseRequest)) {
         $script:leaseProcessed = $true

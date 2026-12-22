@@ -55,6 +55,7 @@ node test\v080-hardening-test.mjs   # bundle patch 路径边界、.bak 凭据、
 node test\preflight-test.mjs         # 只读预检、估算一致性、阻断/警告、未知值
 node test\v081-route-test.mjs        # 路由契约、授权强制、现代文件夹选择器自检
 node test\v081-coldflow-test.mjs     # 阶段/计数/逐文件校验进度、校验中断清理、历史记录
+node test\history-layout-test.mjs     # 记录与帮助：合成 0/1/3/10/100 条记录的滚动容器/帮助位置/操作保留
 ```
 
 ### 真实沙箱宿主与自然语言恢复验证（v0.8.0）

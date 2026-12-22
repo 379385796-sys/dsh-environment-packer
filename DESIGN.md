@@ -20,7 +20,7 @@ Packer 负责**环境备份**；**恢复由目标 DSH 中的 Agent 通过自然�
 
 ```
 index.js                 宿主插件：/defaults /cold-backup /open-folder /recover-cold-task
-client.js                设置页（备份 / 备份记录 / 使用帮助）
+client.js                设置页（备份 / 记录与帮助）
 lib/cold-task.js         任务创建、唯一锁、握手、启动独立助手
 lib/task-guard.js        操作锁、owner 断言、异常任务恢复
 lib/cold-retention.js    退役任务保留期清理

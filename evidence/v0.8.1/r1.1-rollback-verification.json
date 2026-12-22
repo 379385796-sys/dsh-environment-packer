@@ -1,0 +1,97 @@
+{
+  "rolledBackAt": "2026-12-22 16:51:41",
+  "baseline": {
+    "recordedAt": "2026-12-22 15:42:56",
+    "installedPackerVersionAtBaseline": "0.8.0",
+    "copiedEntries": 7,
+    "baselineCopyIntegrity": "all sha256+size matched manifest"
+  },
+  "restoredFilesMatchBaseline": {
+    "package.json": true,
+    "pnpm-lock.yaml": true,
+    "pnpm-workspace.yaml": true,
+    "cordis.yml": true,
+    "node_modules/.modules.yaml": true,
+    "node_modules/.pnpm-workspace-state-v1.json": true,
+    "node_modules/.pnpm/lock.yaml": true
+  },
+  "installedPacker": {
+    "version": "0.8.0",
+    "fileCount": 69,
+    "matchesBaselineTree": true,
+    "matchesOfficialV080TgzTree": true,
+    "officialV080TgzSha256": "3dd002418b5c2fe54d4aae3c6b0811447138d7f8b1330c4b25a5d5544f5a3a42"
+  },
+  "packerCold": {
+    "remainingEntries": [
+      "580e0c09ade60dc77867187687c9d0f2",
+      "6ee757b83dc398ca0d2e5ce44efd2aa3",
+      "a9bb43f455f31617fe74981f8b1c6569",
+      "operation.guard"
+    ],
+    "archivedFailedTasks": {
+      "6417c05531e2fec5621bb93f1e6f028d": {
+        "files": 16,
+        "bytes": 5735,
+        "verified": true
+      },
+      "3c402a2adb6bc83f7f02a542cb2ae29d": {
+        "files": 16,
+        "bytes": 4006,
+        "verified": true
+      },
+      "9b17412c2fe1ee8f67c4af67bee77f0d": {
+        "files": 16,
+        "bytes": 4227,
+        "verified": true
+      },
+      "5482844b2b951590328520f916d87333": {
+        "files": 16,
+        "bytes": 7018,
+        "verified": true
+      },
+      "91a637066f44bdc39047f9afc260c03e": {
+        "files": 16,
+        "bytes": 2169,
+        "verified": true
+      },
+      "8108c84b74f4b795bf53d31f936a1494": {
+        "files": 16,
+        "bytes": 3018,
+        "verified": true
+      }
+    },
+    "archivedTotalFiles": 96
+  },
+  "cordisPatchYml": {
+    "restored": false,
+    "reason": "only difference vs baseline is model preference (deepseek-v4-pro -> deepseek-v4.1-flash); not produced by Packer install, left untouched to avoid overwriting app preference"
+  },
+  "postRollbackHostCheck": {
+    "profileDirectory": "C:/Users/37938/.dsh/profiles/desktop",
+    "state": "no-lock",
+    "historyCount": 3,
+    "historyIds": [
+      "580e0c09ade60dc77867187687c9d0f2",
+      "a9bb43f455f31617fe74981f8b1c6569",
+      "6ee757b83dc398ca0d2e5ce44efd2aa3"
+    ],
+    "pluginVersionLoaded": "0.8.0",
+    "dshVersion": "0.3.0-rc.4",
+    "closedGracefully": true,
+    "historyRecords": [
+      {
+        "id": "580e0c09ade60dc77867187687c9d0f2",
+        "files": 24941
+      },
+      {
+        "id": "a9bb43f455f31617fe74981f8b1c6569",
+        "files": 0
+      },
+      {
+        "id": "6ee757b83dc398ca0d2e5ce44efd2aa3",
+        "files": 23083
+      }
+    ]
+  }
+}

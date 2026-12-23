@@ -2,7 +2,7 @@
 
 **Back up as completely as possible. Restore on your own terms.**
 
-[![Version 0.8.1](https://img.shields.io/badge/version-0.8.1-4D6BFE)](https://github.com/379385796-sys/dsh-environment-packer/releases)
+[![Version 0.8.2](https://img.shields.io/badge/version-0.8.2-4D6BFE)](https://github.com/379385796-sys/dsh-environment-packer/releases)
 ![Windows x64](https://img.shields.io/badge/platform-Windows_x64-697586)
 [![MIT License](https://img.shields.io/badge/license-MIT-697586)](LICENSE)
 
@@ -51,6 +51,7 @@ Target DSH environment (usable on your terms)
 ## What it does
 
 - **Unified backup experience (v0.8.1)**: a redesigned plugin page and standalone backup assistant with pre-backup environment preflight, estimated scope and size, live task progress, backup history, and light/dark themes — making backup more intuitive and fluid.
+- **Bounded backup history (v0.8.2)**: keeps only the five most recent backup records (success, failed and cancelled alike), safely evicting the oldest beyond that limit; "Records & Help" shows the same five recent records, and actual backup folders are never touched.
 - **Full environment backup**: saves the selected Profile's plugins and configuration, `DSH_HOME` user data, session history, workspace instructions and Skills, external memory/skill/Agent data, local `file:` packages and the native Mnemon runtime. Files keep their original formats, so both Agents and people can read the folder directly.
 - **Data-specific entry and enriched indexes (v0.8.0)**: the root `README.md` of every backup is generated from the scan and gives version, counting rules, gap severity, a plugin compatibility table and restore points on one page; `index/plugins.json` records declaration-level compatibility, source activation (`inSourceBundles` / `sourceActivation`) and runtime gaps; `index/sessions.json` adds the session title (only the title DSH itself stored), workspace, archived/pinned state and event count; `index/workspaces.json` fixes the UUID-key false mismatch and exposes archived/pinned IDs; new `index/relationships.json` (related scope: counts/dirs/samples) and `index/verification.json` (post-restore assertions, including `not-bundled-not-enabled`) complement `docs/01-restore.md` through `05-limits.md`.
 - **Per-file integrity verification**: every file gets a SHA-256 record; after writing, files are re-read and compared one by one. Missing, altered or incomplete output fails loudly.
@@ -90,12 +91,12 @@ Screenshots are from v0.8.1 running in DSH 0.3.0-rc.4 with a demo environment an
 
 ## Download and install
 
-Official version **v0.8.1** is for Windows x64 DSH Desktop targeting **DSH 0.3.0-rc.4**. Release assets are published under the [v0.8.1 release](https://github.com/379385796-sys/dsh-environment-packer/releases/tag/v0.8.1):
+Official version **v0.8.2** is for Windows x64 DSH Desktop targeting **DSH 0.3.0-rc.4**. Release assets are published under the [v0.8.2 release](https://github.com/379385796-sys/dsh-environment-packer/releases/tag/v0.8.2):
 
 | Download | Purpose |
 | --- | --- |
-| [dsh-environment-packer-0.8.1.tgz](https://github.com/379385796-sys/dsh-environment-packer/releases/download/v0.8.1/dsh-environment-packer-0.8.1.tgz) | Plugin package |
-| [SHA256SUMS.txt](https://github.com/379385796-sys/dsh-environment-packer/releases/download/v0.8.1/SHA256SUMS.txt) | Verify downloads |
+| [dsh-environment-packer-0.8.2.tgz](https://github.com/379385796-sys/dsh-environment-packer/releases/download/v0.8.2/dsh-environment-packer-0.8.2.tgz) | Plugin package |
+| [SHA256SUMS.txt](https://github.com/379385796-sys/dsh-environment-packer/releases/download/v0.8.2/SHA256SUMS.txt) | Verify downloads |
 
 Save your work, fully quit all DSH instances, then install the TGZ through the Desktop plugin manager. With the CLI configured:
 
@@ -103,7 +104,7 @@ Save your work, fully quit all DSH instances, then install the TGZ through the D
 dsh plugin --profile desktop add "<TGZ absolute path>" --offline --ignore-scripts
 ```
 
-Restart and confirm **Settings → Environment Backup** shows `0.8.1`. The previous version remains available from the [v0.8.0 release](https://github.com/379385796-sys/dsh-environment-packer/releases/tag/v0.8.0).
+Restart and confirm **Settings → Environment Backup** shows `0.8.2`. The previous version remains available from the [v0.8.1 release](https://github.com/379385796-sys/dsh-environment-packer/releases/tag/v0.8.1).
 
 Market entry: [DSH Market directory](https://github.com/awesome-dsh-plugin/awesome-dsh-plugin/blob/main/data/plugins/379385796-sys__dsh-environment-packer.yml).
 
@@ -143,7 +144,7 @@ Windows x64 DSH Desktop, target DSH **0.3.0-rc.4**.
 
 - **Usage**: [Agent recovery guide](docs/AGENT-RECOVERY.md) · [Backup format](docs/BACKUP-FORMAT.md) · [UI notes](https://github.com/379385796-sys/dsh-environment-packer/blob/main/docs/ui-design.md)
 - **Maintenance**: [Compatibility and acceptance boundaries](docs/COMPATIBILITY.md) · [Upgrade and rollback](docs/UPGRADE-ROLLBACK.md) · [Uninstall and cleanup](docs/CLEANUP.md) · [Build and test](https://github.com/379385796-sys/dsh-environment-packer/blob/main/docs/BUILD-TEST.md)
-- **Releases**: [Changelog](CHANGELOG.md) · [v0.8.1 release notes](docs/RELEASE-0.8.1.md) · [v0.8.0 release notes](https://github.com/379385796-sys/dsh-environment-packer/blob/main/docs/RELEASE-0.8.0.md) · [All releases](https://github.com/379385796-sys/dsh-environment-packer/releases)
+- **Releases**: [Changelog](CHANGELOG.md) · [v0.8.2 release notes](docs/RELEASE-0.8.2.md) · [v0.8.1 release notes](https://github.com/379385796-sys/dsh-environment-packer/blob/main/docs/RELEASE-0.8.1.md) · [v0.8.0 release notes](https://github.com/379385796-sys/dsh-environment-packer/blob/main/docs/RELEASE-0.8.0.md) · [All releases](https://github.com/379385796-sys/dsh-environment-packer/releases)
 - **Issues**: [Open an issue](https://github.com/379385796-sys/dsh-environment-packer/issues)
 
 [MIT License](LICENSE). Do not attach backup contents, credentials or unredacted logs to issues.

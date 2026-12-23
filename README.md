@@ -2,7 +2,7 @@
 
 **尽可能完整地备份，按你的意愿恢复。**
 
-[![版本 0.8.1](https://img.shields.io/badge/version-0.8.1-4D6BFE)](https://github.com/379385796-sys/dsh-environment-packer/releases)
+[![版本 0.8.2](https://img.shields.io/badge/version-0.8.2-4D6BFE)](https://github.com/379385796-sys/dsh-environment-packer/releases)
 ![Windows x64](https://img.shields.io/badge/platform-Windows_x64-697586)
 [![MIT License](https://img.shields.io/badge/license-MIT-697586)](LICENSE)
 
@@ -50,6 +50,7 @@ AI Agent
 ## 主要功能
 
 - **统一备份体验（v0.8.1）**：全新的插件页面与独立备份助手，支持备份前环境预检、预计备份范围与容量展示、实时任务进度、历史备份记录及浅色／深色主题，让备份过程更加直观、流畅。
+- **历史记录有界保留（v0.8.2）**：仅保留最近 5 次备份记录（成功、失败、取消均计入），超出时安全淘汰最早记录；「记录与帮助」同步显示最近 5 次记录，实际备份文件夹不受影响。
 - **完整环境备份**：保存选定 Profile 的插件与配置、`DSH_HOME` 用户数据、历史 Session、工作区指令与 Skills、外部记忆/技能/Agent 数据、本地 `file:` 安装包与原生 Mnemon 运行时。备份文件夹保持原始文件格式，Agent 和人都可以直接阅读。
 - **数据专用入口与增强索引（v0.8.0）**：每个备份的根 `README.md` 由扫描结果生成，一页给出版本、计数口径、缺口分级、插件兼容表与恢复要点；`index/plugins.json` 给出声明级兼容性、源启用状态（`inSourceBundles` / `sourceActivation`）与运行时缺口；`index/sessions.json` 给出会话标题（只取 DSH 保存的标题）、归属、归档与固定状态及事件数；`index/workspaces.json` 修正 UUID 键误报并给出归档/固定 ID；新增 `index/relationships.json`（关联范围：计数/目录/样本）与 `index/verification.json`（恢复后验证断言，含 `not-bundled-not-enabled`），并保留 `docs/01-restore.md` 到 `05-limits.md`。
 - **逐文件完整性校验**：所有文件都记录 SHA-256，写入完成后重新读取并逐一比对；任何缺失、篡改或半成品都会明确失败。
@@ -89,12 +90,12 @@ Agent 会先校验 `checksums.sha256`、读取 `manifest.json` 与覆盖缺口�
 
 ## 下载与安装
 
-正式版本 **v0.8.1** 面向 Windows x64 的 DSH Desktop，目标宿主为 **DSH 0.3.0-rc.4**。发行资产位于 [v0.8.1 Release](https://github.com/379385796-sys/dsh-environment-packer/releases/tag/v0.8.1)：
+正式版本 **v0.8.2** 面向 Windows x64 的 DSH Desktop，目标宿主为 **DSH 0.3.0-rc.4**。发行资产位于 [v0.8.2 Release](https://github.com/379385796-sys/dsh-environment-packer/releases/tag/v0.8.2)：
 
 | 下载 | 用途 |
 | --- | --- |
-| [dsh-environment-packer-0.8.1.tgz](https://github.com/379385796-sys/dsh-environment-packer/releases/download/v0.8.1/dsh-environment-packer-0.8.1.tgz) | 插件安装包 |
-| [SHA256SUMS.txt](https://github.com/379385796-sys/dsh-environment-packer/releases/download/v0.8.1/SHA256SUMS.txt) | 校验下载文件 |
+| [dsh-environment-packer-0.8.2.tgz](https://github.com/379385796-sys/dsh-environment-packer/releases/download/v0.8.2/dsh-environment-packer-0.8.2.tgz) | 插件安装包 |
+| [SHA256SUMS.txt](https://github.com/379385796-sys/dsh-environment-packer/releases/download/v0.8.2/SHA256SUMS.txt) | 校验下载文件 |
 
 保存工作并正常退出全部 DSH 实例后，通过 Desktop 的官方插件管理流程安装 TGZ；已配置 CLI 时也可以使用：
 
@@ -102,7 +103,7 @@ Agent 会先校验 `checksums.sha256`、读取 `manifest.json` 与覆盖缺口�
 dsh plugin --profile desktop add "<TGZ 绝对路径>" --offline --ignore-scripts
 ```
 
-重启后，在 **设置 → 环境备份** 确认版本为 `0.8.1`。上一版本可从 [v0.8.0 Release](https://github.com/379385796-sys/dsh-environment-packer/releases/tag/v0.8.0) 获取。
+重启后，在 **设置 → 环境备份** 确认版本为 `0.8.2`。上一版本可从 [v0.8.1 Release](https://github.com/379385796-sys/dsh-environment-packer/releases/tag/v0.8.1) 获取。
 
 Market 条目：[DSH Market 目录](https://github.com/awesome-dsh-plugin/awesome-dsh-plugin/blob/main/data/plugins/379385796-sys__dsh-environment-packer.yml)。
 
@@ -142,7 +143,7 @@ Agent 会先只读检查备份与目标环境，再按你的授权执行恢复�
 
 - **使用**：[Agent 恢复指南](docs/AGENT-RECOVERY.md) · [备份格式](docs/BACKUP-FORMAT.md) · [界面说明](https://github.com/379385796-sys/dsh-environment-packer/blob/main/docs/ui-design.md)
 - **维护**：[兼容性与验收边界](docs/COMPATIBILITY.md) · [升级与回退](docs/UPGRADE-ROLLBACK.md) · [卸载与清理](docs/CLEANUP.md) · [构建与测试](https://github.com/379385796-sys/dsh-environment-packer/blob/main/docs/BUILD-TEST.md)
-- **版本**：[更新记录](CHANGELOG.md) · [v0.8.1 发行说明](docs/RELEASE-0.8.1.md) · [v0.8.0 发行说明](https://github.com/379385796-sys/dsh-environment-packer/blob/main/docs/RELEASE-0.8.0.md) · [全部 Releases](https://github.com/379385796-sys/dsh-environment-packer/releases)
+- **版本**：[更新记录](CHANGELOG.md) · [v0.8.2 发行说明](docs/RELEASE-0.8.2.md) · [v0.8.1 发行说明](https://github.com/379385796-sys/dsh-environment-packer/blob/main/docs/RELEASE-0.8.1.md) · [v0.8.0 发行说明](https://github.com/379385796-sys/dsh-environment-packer/blob/main/docs/RELEASE-0.8.0.md) · [全部 Releases](https://github.com/379385796-sys/dsh-environment-packer/releases)
 - **问题与建议**：[提交 Issue](https://github.com/379385796-sys/dsh-environment-packer/issues)
 
 采用 [MIT License](LICENSE)。反馈时请勿附上备份文件夹内容、凭据或未脱敏日志。

@@ -304,7 +304,7 @@ function Get-PackerVersion {
     $meta = Get-Content -LiteralPath (Join-Path $PSScriptRoot '..\package.json') -Raw -Encoding UTF8 | ConvertFrom-Json
     if ($meta.version -match '^\d+\.\d+\.\d+') { return [string]$meta.version }
   } catch {}
-  return '0.8.1'
+  return '0.8.2'
 }
 
 function Get-SystemDarkTheme {

@@ -144,7 +144,7 @@ try{
 
   @{status='PASS';checks=@($checks);syntheticOnly=$true;real150DPITested=$false}|ConvertTo-Json -Depth 4|Set-Content -Encoding UTF8 (Join-Path $TestRoot 'v070-motion-result.json')
 
-  Write-Output ('PASS v0.8.1 motion: '+$checks.Count+' groups')
+  Write-Output ('PASS v0.8.2 motion: '+$checks.Count+' groups')
 
 } catch { try{$v.form.Close();$v.form.Dispose()}catch{}; throw }
 

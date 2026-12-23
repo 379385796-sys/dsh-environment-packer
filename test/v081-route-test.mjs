@@ -75,7 +75,7 @@ try {
   const before = fingerprint(root);
   const defaults = await call('/plugins/dsh-environment-packer/defaults');
   assert.equal(defaults.status, 200);
-  assert.equal(defaults.payload.version, '0.8.1');
+  assert.equal(defaults.payload.version, '0.8.2');
   assert.equal(defaults.payload.profileDirectory, profile);
   assert.equal(defaults.payload.coldOnly, true);
   assert.ok(defaults.payload.suggestedFolder.startsWith(docs));

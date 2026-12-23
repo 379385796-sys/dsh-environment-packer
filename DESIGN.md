@@ -1,4 +1,4 @@
-# 设计说明（v0.8.1）
+# 设计说明（v0.8.2）
 
 > 0.4.2 的冷备份协调设计已归档到 [history/DESIGN-0.4.2.md](history/DESIGN-0.4.2.md)。本文件描述当前架构。
 
@@ -23,7 +23,7 @@ index.js                 宿主插件：/defaults /cold-backup /open-folder /rec
 client.js                设置页（备份 / 记录与帮助）
 lib/cold-task.js         任务创建、唯一锁、握手、启动独立助手
 lib/task-guard.js        操作锁、owner 断言、异常任务恢复
-lib/cold-retention.js    退役任务保留期清理
+lib/cold-retention.js    退役任务 5 条上限清理
 lib/dialog.js            原生文件夹选择与确认窗口
 lib/target.js            目标父目录、唯一文件夹名
 lib/folder-backup.js     文件夹写入：复制、索引、文档、校验、提交
@@ -83,3 +83,9 @@ v0.7.5 的恢复侧实现（迁移引擎、迁移计划、宿主证据、恢复 
 - 界面按两份已确认 HTML 设计稿重做：插件页面「备份 / 记录与帮助」与独立备份助手五阶段界面；统一浅色/深色主题与克制的动效语言，静态视觉不新增卡片或装饰元素。
 - 新增备份前只读预检（`lib/preflight.js`）：复用正式扫描/排除规则，输出检查项、估算与分类；只读不写、未知不编造、阻断与警告分离；不替代正式环境检查。
 - 正式备份的格式、Manifest、索引、校验、凭据过滤与冷备份安全机制保持不变；恢复仍只由目标 Agent 按自然语言执行。
+
+## v0.8.2 补充
+
+- 历史记录以最近 5 次为唯一常规保留策略（成功、失败、取消均计入），不再沿用 10 天过期淘汰；`lib/ui-overview.js` 显示上限同步为 5 条。
+- `bin/cold-retention.ps1` 复用既有 `operation.guard` + `RetentionHandle` 安全清理机制，修正旧 ZIP 格式遗留的 `.zip` 扩展名校验以支持 v0.7.6+ 文件夹目标；活动、异常或无法证明安全删除的任务目录继续保守保留，实际备份文件夹不参与删除。
+- 保留启动与每 24 小时检查，并在任务结束后宿主观察到无活动锁时通过既有 `pruneRetiredTasks` 做尽力异步收敛，不干扰任务锁与宿主生命周期。

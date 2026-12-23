@@ -97,4 +97,19 @@ assert.equal(findBackupFolder(home, '../../etc'), null, 'ids are validated befor
 fs.rmSync(folder, { recursive: true, force: true });
 assert.equal(findBackupFolder(home, other), null, 'a moved or deleted folder is not offered');
 
-console.log(JSON.stringify({ status: 'PASS', checks: 22 }));
+// UI projection keeps at most the five newest records (display cap).
+fs.utimesSync(path.join(root, id), new Date(0), new Date(0));
+const extra = [];
+for (let i = 0; i < 7; i += 1) {
+  const taskId = (i + 10).toString(16).padStart(32, '0');
+  const dir = path.join(root, taskId);
+  fs.mkdirSync(dir);
+  fs.writeFileSync(path.join(dir, 'terminal.json'), JSON.stringify({ id: taskId, phase: 'failed', error: 'BACKUP_ABORTED', at: Date.now() + i }));
+  fs.utimesSync(dir, new Date(1000 + i * 1000), new Date(1000 + i * 1000));
+  extra.push(taskId);
+}
+const capped = readUiOverview(home).history;
+assert.equal(capped.length, 5, 'history display is capped at five records');
+assert.deepEqual(capped.map(t => t.id), extra.slice(-5).reverse(), 'the five newest records are shown first');
+
+console.log(JSON.stringify({ status: 'PASS', checks: 24 }));

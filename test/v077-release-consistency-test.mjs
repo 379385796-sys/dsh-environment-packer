@@ -58,15 +58,15 @@ assert.equal(files.filter(e => /\.(tgz|zip|log|exe|dll|node)$/i.test(e)).length,
   }
   assert.equal(missingImages.length, 0, `shipped docs reference images outside the package: ${JSON.stringify(missingImages.slice(0, 5))}`);
 }
-for (const req of ['package/AGENTS.md', 'package/package.json', 'package/index.js', 'package/client.js', 'package/CHANGELOG.md', 'package/LICENSE', 'package/README.md', 'package/README.en.md', 'package/THIRD_PARTY_NOTICES.md', 'package/cordis.patch.yml', 'package/icon.svg', 'package/bin/cold-backup.mjs', 'package/bin/pick-folder.ps1', 'package/lib/folder-backup.js', 'package/lib/backup-docs.js', 'package/lib/compat.js', 'package/lib/preflight.js', 'package/vendor/semver.mjs', 'package/vendor/semver.LICENSE', 'package/vendor/js-yaml.mjs', 'package/vendor/js-yaml.LICENSE', 'package/assets/credentials.cjs', 'package/assets/backup-scan.cjs', 'package/locale/zh.json', 'package/locale/en.json', 'package/docs/AGENT-RECOVERY.md', 'package/docs/BACKUP-FORMAT.md', 'package/docs/CLEANUP.md', 'package/docs/COMPATIBILITY.md', 'package/docs/PROVENANCE.md', 'package/docs/RELEASE-0.8.1.md', 'package/docs/UPGRADE-ROLLBACK.md']) {
+for (const req of ['package/AGENTS.md', 'package/package.json', 'package/index.js', 'package/client.js', 'package/CHANGELOG.md', 'package/LICENSE', 'package/README.md', 'package/README.en.md', 'package/THIRD_PARTY_NOTICES.md', 'package/cordis.patch.yml', 'package/icon.svg', 'package/bin/cold-backup.mjs', 'package/bin/pick-folder.ps1', 'package/lib/folder-backup.js', 'package/lib/backup-docs.js', 'package/lib/compat.js', 'package/lib/preflight.js', 'package/vendor/semver.mjs', 'package/vendor/semver.LICENSE', 'package/vendor/js-yaml.mjs', 'package/vendor/js-yaml.LICENSE', 'package/assets/credentials.cjs', 'package/assets/backup-scan.cjs', 'package/locale/zh.json', 'package/locale/en.json', 'package/docs/AGENT-RECOVERY.md', 'package/docs/BACKUP-FORMAT.md', 'package/docs/CLEANUP.md', 'package/docs/COMPATIBILITY.md', 'package/docs/PROVENANCE.md', 'package/docs/RELEASE-0.8.2.md', 'package/docs/UPGRADE-ROLLBACK.md']) {
   assert.ok(files.includes(req), `missing required file in TGZ: ${req}`);
 }
-// Release allowlist: only the v0.8.1 release notes ship from docs/, and
+// Release allowlist: only the v0.8.2 release notes ship from docs/, and
 // development-only docs/tools never ship (see package.json#files).
 const shippedDocs = files.filter(entry => entry.startsWith('package/docs/'));
 assert.deepEqual(shippedDocs, [
   'package/docs/AGENT-RECOVERY.md', 'package/docs/BACKUP-FORMAT.md', 'package/docs/CLEANUP.md',
-  'package/docs/COMPATIBILITY.md', 'package/docs/PROVENANCE.md', 'package/docs/RELEASE-0.8.1.md',
+  'package/docs/COMPATIBILITY.md', 'package/docs/PROVENANCE.md', 'package/docs/RELEASE-0.8.2.md',
   'package/docs/UPGRADE-ROLLBACK.md',
 ], 'docs/ in the TGZ must be exactly the release allowlist');
 for (const forbidden of [
@@ -76,7 +76,7 @@ for (const forbidden of [
 ]) {
   assert.equal(files.includes(forbidden), false, `non-release file shipped: ${forbidden}`);
 }
-assert.equal(files.some(entry => /^package\/docs\/RELEASE-0\.(?:6|7)\./i.test(entry) || /^package\/docs\/history\//.test(entry)), false, 'historical release notes/history must stay in the repository only');
+assert.equal(files.some(entry => /^package\/docs\/RELEASE-0\.(?:6|7|8\.[01])\./i.test(entry) || /^package\/docs\/history\//.test(entry)), false, 'historical release notes/history must stay in the repository only');
 const temp = fs.mkdtempSync(path.join(process.env.DSH_PACKER_TEST_ROOT || os.tmpdir(), 'tgz-consistency-'));
 try {
   const x = spawnSync(tar, ['-xzf', tgz, '-C', temp], { encoding: 'utf8' });

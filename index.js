@@ -9,7 +9,7 @@ import { chooseDirectory } from './lib/dialog.js';
 import { startColdTask } from './lib/cold-task.js';
 import { recoverColdTask } from './lib/task-guard.js';
 import { findBackupFolder, readUiOverview } from './lib/ui-overview.js';
-import { startColdRetention } from './lib/cold-retention.js';
+import { pruneRetiredTasks, startColdRetention } from './lib/cold-retention.js';
 import { TargetDirectoryError, defaultDirectory, defaultFolderName, nextAvailableFolder, resolveDirectory, safeFolderName } from './lib/target.js';
 import { runPreflight, disposePreflight } from './lib/preflight.js';
 
@@ -258,10 +258,15 @@ export function apply(ctx, config = {}) {
             suggestedParent = defaultDirectory();
             suggestedFolder = nextAvailableFolder(suggestedParent, defaultFolderName());
           } catch { /* A missing default directory only means the picker must be used. */ }
+          const homeDir = dshHomeDirectory();
+          const taskOverview = readUiOverview(homeDir);
+          // A finished task is observable here as no-lock; converge persisted
+          // records to the newest five without waiting for the 24h sweep.
+          if (taskOverview.state === 'no-lock') void pruneRetiredTasks(homeDir);
           sendJson(response, 200, {
             ok: true,
             profileDirectory: currentProfile,
-            taskOverview: readUiOverview(dshHomeDirectory()),
+            taskOverview,
             version: VERSION,
             coldOnly: true,
             quitMode: 'manual-normal-exit',

@@ -91,7 +91,7 @@ const record = index => ({
   },
 });
 const makeDefaults = count => ({
-  ok: true, version: '0.8.1', profileDirectory: 'C:\\Synthetic\\.dsh\\profiles\\desktop',
+  ok: true, version: '0.8.2', profileDirectory: 'C:\\Synthetic\\.dsh\\profiles\\desktop',
   directory: 'C:\\Synthetic', suggestedFolder: 'C:\\Synthetic\\DSH-Backup-20261222-120000',
   taskOverview: { state: 'no-lock', current: null, history: Array.from({ length: count }, (_, index) => record(index)), displayOnly: true },
 });

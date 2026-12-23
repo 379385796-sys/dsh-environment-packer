@@ -63,7 +63,9 @@ function Remove-PackerRetiredTask($Root, [string]$SourceHome, [string]$Id, [Date
       $job=$records['job.json'];$terminal=$records['terminal.json'];$status=$records['status.json'];$receipt=$records['ui-result.json']
       if($job.schema -isnot [int] -or $job.schema -ne 1 -or $job.lockProtocol -isnot [int] -or $job.lockProtocol -ne 2 -or
         $job.homeDir -isnot [string] -or $job.homeDir -ine $SourceHome -or $job.confirmPrivate -isnot [bool] -or -not $job.confirmPrivate -or
-        $job.target -isnot [string] -or -not [IO.Path]::IsPathRooted($job.target) -or [IO.Path]::GetExtension($job.target) -ine '.zip' -or
+        # v0.7.6+ targets are backup folders (no .zip extension); the target is
+        # checked for identity only and is never opened for deletion.
+        $job.target -isnot [string] -or -not [IO.Path]::IsPathRooted($job.target) -or
         $terminal.target -isnot [string] -or $terminal.target -cne $job.target -or $status.target -isnot [string] -or $status.target -cne $job.target -or
         $terminal.phase -isnot [string] -or $terminal.phase -cnotin @('success','failed') -or $status.phase -isnot [string] -or $status.phase -cne $terminal.phase -or
         ($terminal.at -isnot [int] -and $terminal.at -isnot [long]) -or $terminal.at -le 0 -or
@@ -111,6 +113,24 @@ function Remove-PackerRetiredTask($Root, [string]$SourceHome, [string]$Id, [Date
   }
 }
 
+function Get-PackerRecordAt($Root, [string]$Id) {
+  $dir=$null
+  try{
+    $dir=$Root.OpenChild($Id,$true,$false)
+    foreach($name in @('terminal.json','status.json')){
+      try{
+        $file=$dir.OpenChild($name,$false,$false)
+        try{
+          $record=$file.ReadText(33554432)|ConvertFrom-Json
+          if($record.id -is [string] -and $record.id -ceq $Id -and ($record.at -is [int] -or $record.at -is [long]) -and $record.at -gt 0){return [long]$record.at}
+        }finally{$file.Dispose()}
+      }catch{}
+    }
+  }catch{}
+  finally{if($null -ne $dir){$dir.Dispose()}}
+  return $null
+}
+
 function Invoke-PackerRetention([string]$SourceHome, [string]$GuardPath, $Guard, [long]$Now) {
   if($GuardPath -ine [IO.Path]::Combine($SourceHome,'.packer-cold','operation.guard')){throw 'RETENTION_GUARD_MISMATCH'}
   if(-not ('RetentionHandle' -as [type])){Add-Type -Path (Join-Path $PSScriptRoot 'retention-handles.cs')}
@@ -118,10 +138,17 @@ function Invoke-PackerRetention([string]$SourceHome, [string]$GuardPath, $Guard,
   try{
     if(-not [RetentionHandle]::MatchesOpenFile($Guard.SafeFileHandle,$GuardPath)){throw 'RETENTION_GUARD_MISMATCH'}
     if($root.Names() -icontains 'active.lock'){return 0}
-    $cutoff=[DateTimeOffset]::FromUnixTimeMilliseconds($Now).UtcDateTime.AddDays(-10)
+    $utcNow=[DateTimeOffset]::FromUnixTimeMilliseconds($Now).UtcDateTime
+    $countCutoff=$utcNow.AddSeconds(1)
+    $keep=5
+    # Only the five newest records are retained (success, failed and cancelled
+    # alike), regardless of age. terminal.at matches the UI's newest-first order.
+    $records=@($root.Names()|Where-Object {$_ -cmatch '^[a-f0-9]{32}$'}|ForEach-Object {
+      [pscustomobject]@{Id=$_;At=Get-PackerRecordAt $root $_}
+    }|Sort-Object -Property @{Expression={if($null -ne $_.At){[long]$_.At}else{[long]::MinValue}};Descending=$true},@{Expression={$_.Id};Descending=$true})
     $removed=0
-    foreach($name in $root.Names()){
-      if($name -cmatch '^[a-f0-9]{32}$' -and (Remove-PackerRetiredTask $root $SourceHome $name $cutoff)){$removed++}
+    for($i=$keep;$i -lt $records.Count;$i++){
+      if(Remove-PackerRetiredTask $root $SourceHome $records[$i].Id $countCutoff){$removed++}
     }
     return $removed
   }finally{$root.Dispose()}

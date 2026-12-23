@@ -9,7 +9,7 @@ const read = rel => fs.readFileSync(path.join(root, rel), 'utf8');
 const pkg = JSON.parse(read('package.json'));
 
 // 1. Exact host compatibility claim, version and no restore-oriented declarations.
-assert.equal(pkg.version, '0.8.1');
+assert.equal(pkg.version, '0.8.2');
 assert.equal(pkg.engines?.dsh, '0.3.0-rc.4', 'only the validated host version is declared');
 assert.equal(pkg.peerDependencies, undefined);
 assert.equal(pkg.exports['./package.json'], './package.json', 'DSH 0.3 client-loader compatibility must survive');
@@ -49,7 +49,7 @@ for (const phrase of ['完整性', '版本', '现有数据', '冲突', '凭据',
 // 4. Legitimate backup/compatibility mechanisms remain.
 for (const keep of ['lib/folder-backup.js', 'lib/backup-docs.js', 'lib/collect-version.js', 'lib/ui-overview.js',
   'assets/credentials.cjs', 'assets/backup-scan.cjs', 'assets/backup-core.cjs', 'assets/backup-data.cjs',
-  'bin/cold-processes.ps1', 'lib/preflight.js', 'docs/RELEASE-0.8.1.md']) {
+  'bin/cold-processes.ps1', 'lib/preflight.js', 'docs/RELEASE-0.8.2.md']) {
   assert.ok(fs.existsSync(path.join(root, keep)), `legitimate file must remain: ${keep}`);
 }
 const scan = read('assets/backup-scan.cjs');

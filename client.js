@@ -406,7 +406,7 @@ window.__ModuleLoader__.load({
       const recordsPage=h('div',{className:'ep-view',key:'records'},
         h('div',{className:'ep-section-head'},h('div',null,
           h('h2',null,'记录与帮助'),
-          h('p',{className:'ep-muted'},'查看历史备份，了解如何在目标环境中恢复。'))),
+          h('p',{className:'ep-muted'},'查看最近 5 次备份记录，了解如何在目标环境中恢复。'))),
         recordPanels.length?h('div',{className:'ep-history',tabIndex:0,'aria-label':'备份历史记录'},recordPanels):h('div',{className:'ep-panel'},h('p',{className:'ep-muted',style:{marginBottom:4}},'暂无备份记录'),h('small',null,'完成备份后，可在这里查看备份位置及完整性状态。')),
         (overview?.state==='lock-present'||overview?.state==='corrupt')
           ?h('div',{className:'ep-note'},h('strong',null,'任务锁'),
@@ -504,7 +504,7 @@ window.__ModuleLoader__.load({
           h('main',{className:'ep-main'},
             h('header',{className:'ep-row ep-between ep-header'},
               h('div',null,
-                h('h1',null,'环境备份 ',h('small',{className:'ep-ver'},defaults?.version||'0.8.1')),
+                h('h1',null,'环境备份 ',h('small',{className:'ep-ver'},defaults?.version||'0.8.2')),
                 h('p',{className:'ep-muted',style:{margin:'6px 0 0'}},'尽可能完整地备份，按你的意愿恢复。')),
               h('button',{type:'button',className:'ep-head-action',onClick:toggleTheme},'切换主题')),
             h('nav',{className:'ep-nav',role:'tablist','aria-label':'环境备份页面',ref:navRef},

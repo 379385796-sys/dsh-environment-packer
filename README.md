@@ -2,7 +2,7 @@
 
 **尽可能完整地备份，按你的意愿恢复。**
 
-[![版本 0.8.2](https://img.shields.io/badge/version-0.8.2-4D6BFE)](https://github.com/379385796-sys/dsh-environment-packer/releases)
+[![版本 0.8.3](https://img.shields.io/badge/version-0.8.3-4D6BFE)](https://github.com/379385796-sys/dsh-environment-packer/releases)
 ![Windows x64](https://img.shields.io/badge/platform-Windows_x64-697586)
 [![MIT License](https://img.shields.io/badge/license-MIT-697586)](LICENSE)
 
@@ -90,12 +90,12 @@ Agent 会先校验 `checksums.sha256`、读取 `manifest.json` 与覆盖缺口�
 
 ## 下载与安装
 
-正式版本 **v0.8.2** 面向 Windows x64 的 DSH Desktop，目标宿主为 **DSH 0.3.0-rc.4**。发行资产位于 [v0.8.2 Release](https://github.com/379385796-sys/dsh-environment-packer/releases/tag/v0.8.2)：
+正式版本 **v0.8.3** 面向 Windows x64 的 DSH Desktop，目标宿主为 **DSH 0.4.0-rc.1**。发行资产位于 [v0.8.2 Release](https://github.com/379385796-sys/dsh-environment-packer/releases/tag/v0.8.2)（上一版本）；v0.8.3 安装包由仓库构建流程生成于 `dist/dsh-environment-packer-0.8.3.tgz`，校验值见 `dist/SHA256SUMS.txt`，GitHub Release 待发布：
 
-| 下载 | 用途 |
+| 资产 | 用途 |
 | --- | --- |
-| [dsh-environment-packer-0.8.2.tgz](https://github.com/379385796-sys/dsh-environment-packer/releases/download/v0.8.2/dsh-environment-packer-0.8.2.tgz) | 插件安装包 |
-| [SHA256SUMS.txt](https://github.com/379385796-sys/dsh-environment-packer/releases/download/v0.8.2/SHA256SUMS.txt) | 校验下载文件 |
+| `dist/dsh-environment-packer-0.8.3.tgz` | 插件安装包 |
+| `dist/SHA256SUMS.txt` | 校验下载文件 |
 
 保存工作并正常退出全部 DSH 实例后，通过 Desktop 的官方插件管理流程安装 TGZ；已配置 CLI 时也可以使用：
 
@@ -103,7 +103,7 @@ Agent 会先校验 `checksums.sha256`、读取 `manifest.json` 与覆盖缺口�
 dsh plugin --profile desktop add "<TGZ 绝对路径>" --offline --ignore-scripts
 ```
 
-重启后，在 **设置 → 环境备份** 确认版本为 `0.8.2`。上一版本可从 [v0.8.1 Release](https://github.com/379385796-sys/dsh-environment-packer/releases/tag/v0.8.1) 获取。
+重启后，在 **设置 → 环境备份** 确认版本为 `0.8.3`。上一版本可从 [v0.8.2 Release](https://github.com/379385796-sys/dsh-environment-packer/releases/tag/v0.8.2) 获取。
 
 Market 条目：[DSH Market 目录](https://github.com/awesome-dsh-plugin/awesome-dsh-plugin/blob/main/data/plugins/379385796-sys__dsh-environment-packer.yml)。
 
@@ -128,14 +128,14 @@ Agent 会先只读检查备份与目标环境，再按你的授权执行恢复�
 
 ## 支持范围与重要提醒
 
-当前面向 **Windows x64** 的 DSH Desktop，目标宿主 **DSH 0.3.0-rc.4**。
+当前面向 **Windows x64** 的 DSH Desktop，目标宿主 **DSH 0.4.0-rc.1**。
 
 - **备份包含**：选定 Profile 的插件与配置、`DSH_HOME` 用户数据（会话、存储、记忆、Skills、`AGENTS.md`、附件、市场记录、回滚快照、模型资源等）、已识别的工作区指令与 Skills（含工作区 `.dsh/` 数据）、外部数据根、本地 `file:` 安装包、原生 Mnemon 运行时、未归类 Home 数据（放在惰性的 `data/inbox/`）。
 - **不包含**：工作区工程源码、DSH 安装程序与运行时、缓存/日志/遥测、其他 Profile、Windows ACL/所有者/时间戳等元数据、已识别凭据文件与字段（含 `.bak` 副本），以及工作区根目录下 `.dsh/` 之外的 `.dsh*` 兄弟目录（仅以非关键缺口披露）。
 - **备份未加密**：文件夹可能包含私人会话、用户资料、插件数据与历史中粘贴过的敏感内容，请妥善保管，不要公开分享或上传到公共仓库。
 - **覆盖有边界**："尽可能完整"不等于"绝对完整"。工作区自定义配置、缓存、未识别插件数据或读取失败的文件都可能不在备份内；`manifest.json`、`meta/coverage.json` 与 `checksums.sha256` 会如实记录收录范围、排除项、脱敏/原样保留项与缺口。SHA-256 校验通过只证明已收录文件的字节与生成时一致，不证明应备份的数据全部收录，也不保证恢复后业务数据必然可用。
 - **恢复效果取决于实际环境**：恢复由 Agent 按你的授权执行，无法保证所有跨版本组合或第三方插件都可用；不兼容插件需要升级或重装，API Key 需要重新填写，SQLite/二进制等无法安全合并的数据应保留双方原件。旧版 v0.7.6 备份若在生成时已被旧过滤器误删文件，缺失的字节无法凭空补回。
-- **目标 DSH 版本**：只声明实际验证过的 `0.3.0-rc.4`（`engines.dsh: "0.3.0-rc.4"`），不宣称支持未验证的宿主版本。
+- **目标 DSH 版本**：只声明实际验证过的 `0.4.0-rc.1`（`engines.dsh: "0.4.0-rc.1"`），不宣称支持未验证的宿主版本。
 - **本地源包审计提示**：通过 `file:` 安装的本地 TGZ 若包含名为 `credentials.*` 的程序文件（例如本插件自身的 `assets/credentials.cjs`），备份的静态审计可能记录 `tar-entry-sensitive` 提示。该提示不影响安装、备份写入或恢复，将在后续版本改进。
 - **已知限制**：在真实 20 插件环境中，导航层（数据专用 README、增强索引与关系/验证索引）合计约 67.8KB → 140.0KB（+106.6%），绝对增加约 72.2KB，仅相当于约 732MB 实际备份体积的 0.01%——以较小存储开销换取更丰富的结构化信息与更直接的 Agent 导航路径。现有研究不保证所有 Agent 或恢复任务均获得性能提升；插件兼容性只是声明级检查（`engines.dsh` / DSH peer 范围对照源 DSH 版本），不是运行时 API 保证，也不代表目标 DSH 版本兼容，`enginesNode` 需在目标侧核对；`relationships.json` 是启发式关联范围提示，不表示应默认恢复；凭据保护只覆盖已识别凭据文件/副本与 JSON/YAML 配置字段，不承诺任意会话正文、附件、二进制或第三方私有数据中绝不存在敏感字符串。
 
@@ -143,7 +143,7 @@ Agent 会先只读检查备份与目标环境，再按你的授权执行恢复�
 
 - **使用**：[Agent 恢复指南](docs/AGENT-RECOVERY.md) · [备份格式](docs/BACKUP-FORMAT.md) · [界面说明](https://github.com/379385796-sys/dsh-environment-packer/blob/main/docs/ui-design.md)
 - **维护**：[兼容性与验收边界](docs/COMPATIBILITY.md) · [升级与回退](docs/UPGRADE-ROLLBACK.md) · [卸载与清理](docs/CLEANUP.md) · [构建与测试](https://github.com/379385796-sys/dsh-environment-packer/blob/main/docs/BUILD-TEST.md)
-- **版本**：[更新记录](CHANGELOG.md) · [v0.8.2 发行说明](docs/RELEASE-0.8.2.md) · [v0.8.1 发行说明](https://github.com/379385796-sys/dsh-environment-packer/blob/main/docs/RELEASE-0.8.1.md) · [v0.8.0 发行说明](https://github.com/379385796-sys/dsh-environment-packer/blob/main/docs/RELEASE-0.8.0.md) · [全部 Releases](https://github.com/379385796-sys/dsh-environment-packer/releases)
+- **版本**：[更新记录](CHANGELOG.md) · [v0.8.3 发行说明](docs/RELEASE-0.8.3.md) · [v0.8.2 发行说明](https://github.com/379385796-sys/dsh-environment-packer/blob/main/docs/RELEASE-0.8.2.md) · [v0.8.1 发行说明](https://github.com/379385796-sys/dsh-environment-packer/blob/main/docs/RELEASE-0.8.1.md) · [全部 Releases](https://github.com/379385796-sys/dsh-environment-packer/releases)
 - **问题与建议**：[提交 Issue](https://github.com/379385796-sys/dsh-environment-packer/issues)
 
 采用 [MIT License](LICENSE)。反馈时请勿附上备份文件夹内容、凭据或未脱敏日志。

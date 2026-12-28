@@ -124,7 +124,7 @@ const preflightOk = {
   warnings: [{ code: 'CREDENTIALS_EXCLUDED', message: '已识别的凭据配置不会纳入备份。', detail: '2 个凭据文件不会被备份' }],
   blocking: [],
 };
-const baseDefaults = { ok: true, version: '0.8.2', profileDirectory: 'C:\\Users\\Demo\\.dsh\\profiles\\desktop', directory: 'C:\\Users\\Demo\\Documents', suggestedFolder: target };
+const baseDefaults = { ok: true, version: '0.8.3', profileDirectory: 'C:\\Users\\Demo\\.dsh\\profiles\\desktop', directory: 'C:\\Users\\Demo\\Documents', suggestedFolder: target };
 const historyOverview = {
   state: 'no-lock', current: null,
   history: [{
@@ -151,7 +151,7 @@ try {
   assert.equal(requests.length, 0);
   assert.deepEqual(tabs().map(text), ['备份', '记录与帮助']);
   assert.equal(tab('备份').props['aria-selected'], true);
-  for (const phrase of ['环境备份', '0.8.2', '尽可能完整地备份，按你的意愿恢复。', '当前 Profile', '本地环境', '完整环境备份',
+  for (const phrase of ['环境备份', '0.8.3', '尽可能完整地备份，按你的意愿恢复。', '当前 Profile', '本地环境', '完整环境备份',
     '将会话、用户资料、Agent 指令、插件及配置保存为 Agent 可直接读取的环境文件夹。', '创建备份',
     '备份前先检查环境与保存位置；正式备份需要正常退出 DSH。', '最近一次备份', '查看全部',
     '备份会过滤已识别的凭据配置，但仍可能包含私人会话、用户资料及插件数据。请妥善保管，不要公开分享。',
@@ -166,12 +166,12 @@ try {
   responses.push(reply({ ...baseDefaults, taskOverview: { state: 'no-records', current: null, history: [] } }));
   flushEffects(); await settle();
   const loadedText = pageText();
-  for (const phrase of ['0.8.2', 'desktop', '当前 Profile', '本地环境', '暂无备份记录', '完成备份后可在这里查看最近一次备份。']) {
+  for (const phrase of ['0.8.3', 'desktop', '当前 Profile', '本地环境', '暂无备份记录', '完成备份后可在这里查看最近一次备份。']) {
     assert.ok(loadedText.includes(phrase), `loaded home missing: ${phrase}`);
   }
 
   // 3. Create backup opens prep and starts a read-only preflight.
-  responses.push(reply({ ok: true, version: '0.8.2', preflight: preflightOk }));
+  responses.push(reply({ ok: true, version: '0.8.3', preflight: preflightOk }));
   button('创建备份').props.onClick();
   await settle();
   const prepText = pageText();
@@ -267,7 +267,7 @@ try {
   // 8. Folder picker resets authorization and preflight updates; blocking disables launch.
   tab('备份').props.onClick(); render();
   responses.push(reply({
-    ok: true, version: '0.8.2',
+    ok: true, version: '0.8.3',
     preflight: {
       ...preflightOk, ok: false,
       checks: preflightOk.checks.map(c => c.id === 'conflict' ? { ...c, status: 'error', detail: '目标文件夹已存在，请重新选择；不会覆盖已有备份。' } : c),

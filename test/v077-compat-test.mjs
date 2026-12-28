@@ -8,6 +8,7 @@ import path from 'node:path';
 import { createRequire } from 'node:module';
 import { apply, __internals } from '../index.js';
 import { readAsarVersion, resolveDshVersion } from '../lib/collect-version.js';
+import { evaluatePluginCompatibility } from '../lib/compat.js';
 
 const root = fs.mkdtempSync(path.join(process.env.DSH_PACKER_TEST_ROOT || os.tmpdir(), 'packer-compat-v077-'));
 const project = path.resolve(import.meta.dirname, '..');
@@ -15,9 +16,11 @@ const project = path.resolve(import.meta.dirname, '..');
 // 1. package.json exports package.json so DSH 0.3 client-modules can read the manifest.
 {
   const pkg = JSON.parse(fs.readFileSync(path.join(project, 'package.json'), 'utf8'));
-  assert.equal(pkg.version, '0.8.2');
+  assert.equal(pkg.version, '0.8.3');
   assert.equal(pkg.exports['./package.json'], './package.json');
-  assert.equal(pkg.engines?.dsh, '0.3.0-rc.4', 'only the validated host version is declared');
+  assert.equal(pkg.engines?.dsh, '0.4.0-rc.1', 'only the validated host version is declared');
+  assert.equal(evaluatePluginCompatibility({ enginesDsh: pkg.engines?.dsh, targetDshVersion: '0.4.0-rc.1' }).verdict, 'compatible', 'RC SemVer must match the target host');
+  assert.equal(evaluatePluginCompatibility({ enginesDsh: pkg.engines?.dsh, targetDshVersion: '0.3.0-rc.4' }).verdict, 'incompatible');
   assert.equal(pkg.peerDependencies, undefined, 'DSH peerDependencies are intentionally absent');
   const profile = path.join(root, 'profile');
   const modDir = path.join(profile, 'node_modules', 'dsh-environment-packer');
@@ -125,4 +128,4 @@ const project = path.resolve(import.meta.dirname, '..');
   assert.equal(resolveDshVersion({ appRoot: path.join(root, 'missing'), execPath: path.join(root, 'node.exe'), argv: ['node'] }), null);
 }
 
-console.log(JSON.stringify({ status: 'PASS', checks: 5 }));
+console.log(JSON.stringify({ status: 'PASS', checks: 6 }));

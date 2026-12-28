@@ -1,0 +1,13 @@
+{
+  "host": "DSH 0.4.0-rc.1",
+  "mode": "isolated DSH_HOME + web profile (real host process)",
+  "installedPackage": "dsh-environment-packer-0.8.3.tgz",
+  "defaultsEndpoint": "/plugins/dsh-environment-packer/defaults",
+  "defaultsOk": true,
+  "version": "0.8.3",
+  "dshVersion": "0.4.0-rc.1",
+  "clientBootEntry": "dsh-environment-packer/client.js",
+  "clientBundleStatus": 200,
+  "clientBundleBytes": 36276,
+  "compatibilityWarningForPacker": false
+}

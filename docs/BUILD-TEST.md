@@ -1,4 +1,4 @@
-# 构建与测试（v0.8.2）
+# 构建与测试（v0.8.3）
 
 ## 构建
 
@@ -13,7 +13,7 @@ node bin/build-tgz.mjs      # 或使用 lib/tgz.js#packToTgz
 产物 `dsh-environment-packer-<version>.tgz`，仅包含 `package.json#files` 白名单（支持 `!` 排除项）匹配的文件。发行包只收录运行代码、独立助手及其依赖、用户/恢复/格式/安全/兼容/升级回滚文档、README/CHANGELOG/LICENSE、当前版本发行说明、第三方许可证与用户帮助；历史发行说明（`docs/RELEASE-0.6.*`–`0.8.0`）、`docs/BUILD-TEST.md`、`docs/ui-design.md`、`DESIGN.md`、`bin/build-tgz.mjs` 与 `lib/tgz.js` 只在 GitHub 仓库保留，不随安装包分发。`docs/` 采用显式文档白名单，新增历史文档不会自动进入安装包；新增运行文件时同步更新白名单并运行 `v077-release-consistency-test`（校验 TGZ 与工作树一致、文档白名单、无开发文件、文档相对链接均指向包内文件）。
 
 ```powershell
-tar -tzf dsh-environment-packer-0.8.2.tgz | Sort-Object
+tar -tzf dsh-environment-packer-0.8.3.tgz | Sort-Object
 ```
 
 必须**不含**：`bin/*.exe`、恢复器或恢复 CLI 脚本、Sandbox 数据、测试备份、真实密钥、私人日志。
@@ -45,7 +45,7 @@ node test\tgz-test.mjs               # 发布打包
 node test\v074-inode-precision.cjs   # NTFS 64 位文件编号
 node test\v074-ps1-encoding.cjs      # 所有 .ps1 必须是 UTF-8 BOM
 node test\v075-regression-manifest.mjs  # 清单自检
-node test\v077-compat-test.mjs       # 0.3.0 兼容：exports/DSH_HOME/sameOrigin/webServer/版本解析
+node test\v077-compat-test.mjs       # 0.4.0-rc.1 兼容：exports/DSH_HOME/sameOrigin/webServer/版本解析/RC SemVer
 node test\v077-backup-integrity-test.mjs # 凭据误伤、Mnemon 运行时、插件入口缺口、覆盖完整性
 node test\v077-scope-test.mjs        # 产品边界：只负责备份、无恢复 CLI/引擎残留
 node test\v077-release-consistency-test.mjs # TGZ 与工作树一致、字段与 SHA256SUMS
@@ -96,7 +96,7 @@ node test\run-regressions.mjs
 ## 真实宿主验证
 
 1. 用隔离 `DSH_HOME`（如 `E:\DSH-Test-Home`）启动 DeepSeek Harness，安装 TGZ。
-2. 确认 **设置 → 环境备份** 显示 0.8.2，两个入口、备份准备与预检、授权、记录与帮助文案及助手文案符合 v0.8.2 说明。
+2. 确认 **设置 → 环境备份** 显示 0.8.3，两个入口、备份准备与预检、授权、记录与帮助文案及助手文案符合 v0.8.3 说明。
 3. 走一次完整冷备份：选择文件夹 → 助手接管 → 正常退出 → 完成 → 打开备份文件夹 / 复制恢复指令。
 4. 在**另一个**隔离 DSH 中，只给 Agent 备份文件夹路径与自然语言指令，观察它是否先只读检查、是否集中提问、是否实际验证。
 5. 截图必须来自真实运行界面，且不含真实私人数据、路径或密钥。

@@ -1,0 +1,75 @@
+{
+  "target": "C:\\Users\\37938\\Documents\\DSH-Backup-20261228-074925",
+  "elapsedMs": 1236573,
+  "packerVersion": "0.8.3",
+  "sourceDshVersion": null,
+  "format": "dsh-environment-backup/1",
+  "counts": {
+    "files": 61427,
+    "bytes": 807436273,
+    "directories": 4520,
+    "sessions": 34,
+    "plugins": 21,
+    "workspaces": 1,
+    "excludes": [
+      "manifest.json",
+      "checksums.sha256"
+    ],
+    "note": "files/bytes exclude manifest.json and checksums.sha256; checksumEntries = files + 1 (includes manifest.json); totalFiles = files + 2.",
+    "checksumEntries": 61428,
+    "totalFiles": 61429
+  },
+  "checksumLines": 61428,
+  "checksumsVerified": 61428,
+  "treeFiles": 61429,
+  "coverageComplete": true,
+  "gapsSummary": {
+    "total": 2,
+    "critical": 0,
+    "nonCritical": 2
+  },
+  "gaps": [
+    {
+      "code": "WORKSPACE_PLUGIN_DATA_NOT_CAPTURED",
+      "path": "J:\\Agent工作区",
+      "detail": "workspace root contains DSH-related entries outside the captured scope: .dsh-memory, .dsh_migration (only AGENTS.md, .dsh/ and .agents/skills/ are captured)",
+      "critical": false
+    },
+    {
+      "code": "ORIGINAL_PACKAGE_MISSING",
+      "plugin": "@local/dsh-sekai-simulator",
+      "critical": false
+    }
+  ],
+  "credentials": {
+    "policy": "api-keys-not-backed-up",
+    "excludedFiles": 2,
+    "redactedFiles": 2,
+    "opaqueFiles": 2,
+    "fieldPolicy": "JSON/YAML string values under secret key names are cleared (path-style field names are matched segment by segment; only scoped npm package keys whose value is not credential-like are exempt). File names that are credential stores, including .bak copies of them, are skipped entirely; .bak copies of configuration files are redacted like their originals."
+  },
+  "credentialPathHits": [],
+  "agentDocs": [
+    "01-restore.md",
+    "02-data-map.md",
+    "03-sessions.md",
+    "04-plugins.md",
+    "05-limits.md"
+  ],
+  "agentIndexes": [
+    "plugins.json",
+    "relationships.json",
+    "sessions.json",
+    "summary.json",
+    "verification.json",
+    "workspaces.json"
+  ],
+  "receipt": {
+    "files": 61428,
+    "bytes": 807279160,
+    "verified": true,
+    "cleanup": {
+      "tempRemoved": true
+    }
+  }
+}

@@ -1,11 +1,11 @@
-# 兼容性与验收边界（v0.8.2）
+# 兼容性与验收边界（v0.8.3）
 
 ## 支持范围
 
 | 项 | 状态 |
 | --- | --- |
 | 平台 | Windows x64 DSH Desktop |
-| 目标宿主 | **DSH 0.3.0-rc.4**（`engines.dsh: "0.3.0-rc.4"`，只声明实际验证过的精确版本） |
+| 目标宿主 | **DSH 0.4.0-rc.1**（`engines.dsh: "0.4.0-rc.1"`，只声明实际验证过的精确版本） |
 | 旧宿主运行 | 不要求支持 DSH 0.2.x 运行 Packer v0.8.1 |
 | 历史备份读取 | **支持**恢复 Agent 读取 v0.7.6 / v0.7.7 生成的 `dsh-environment-backup/1` 文件夹（含 v0.7.6 在 DSH 0.2.2-rc.5 上的历史备份） |
 | 备份格式 | `dsh-environment-backup/1`（结构化文件夹，与 v0.7.6 / v0.7.7 相同；v0.8.0 仅增加向后兼容的附加索引） |
@@ -45,7 +45,7 @@
 
 - 其他物理机器、虚拟机、网络盘或 OneDrive 目标、不同杀毒与 ACL 策略。
 - 超大真实环境（数十万文件、单文件数十 GB）的备份耗时；以及恢复时由 Agent 逐文件处理/验证的耗时与中断体验。
-- 跨 DSH 大版本的其他未测试组合；当前验收的是 0.2.2-rc.5 备份 → 0.3.0-rc.4 目标。
+- 跨 DSH 大版本的其他未测试组合；当前宿主为 DSH 0.4.0-rc.1，历史备份（0.2.2-rc.5 / 0.3.0-rc.4 生成）的跨版本恢复仍由目标 Agent 按实际数据判断。
 - 第三方插件私有数据库的**业务可读性**：备份只保证字节完整，不保证跨版本可解析；SQLite/二进制文件不应做文件级合并，冲突时应保留双方原件（由恢复 Agent 执行）。
 - 仅按 `engines.dsh` / DSH peer 范围做声明级兼容预判，不代表运行时 API 兼容，也不代表目标 DSH 版本兼容；`enginesNode` 需在目标侧核对。插件在运行时才暴露的 API 不兼容（例如宿主不再导出的子路径）不会被提前修复，仍由宿主报告，需要升级该插件。Packer 不修改第三方插件 `engines`、不创建兼容豁免。
 - 导航层（数据专用 README、增强索引、关系/验证索引与文档）在真实 20 插件环境中合计约 67.8KB → 140.0KB（+106.6%），绝对增加约 72.2KB，仅相当于约 732MB 实际备份体积的 0.01%：以较小存储开销换取更丰富的结构化信息与更直接的 Agent 导航路径；现有研究不保证所有 Agent 或恢复任务均获得性能提升。
@@ -63,6 +63,13 @@
 - `coverage.complete=true` = 声明范围内未发现关键覆盖缺口（尤其插件运行时入口文件）。恢复后的实际可用性必须通过启动宿主、列出/打开会话、加载插件来证明。
 - 恢复验收以独立 Agent 的自然语言恢复结果为准，不以 Packer 是否存在恢复程序为准；冲突项不是失败，分歧必须明确列出。
 - 历史验收记录（0.4.x–0.7.6）保留在 [docs/history/](https://github.com/379385796-sys/dsh-environment-packer/tree/main/docs/history) 与各 `RELEASE-*.md` 中，属于历史记录，不代表当前行为。
+
+## v0.8.3 兼容性说明
+
+- 目标宿主由 DSH 0.3.0-rc.4 升级为 **DSH 0.4.0-rc.1**（`engines.dsh: "0.4.0-rc.1"`）；与宿主 `dsh-app-boot` 的 `semver.satisfies(..., { includePrerelease: true })` 判定一致，RC  SemVer 精确匹配。不要求继续兼容 DSH 0.3.0-rc.4 或更早版本。
+- 实测宿主核心数据契约保持不变：会话仍为 v4 JSONL（`.jsonl.zstd`）位于 `$DSH_HOME/sessions`，存储域仍位于 `$DSH_HOME/storages`，用户设置仍在 Profile `cordis.patch.yml` / `cordis.patch.yml`，工作区登记 `storages/workspace.json` 的 `tables.workspaces` 结构不变，`webServer` 服务名、`getOrigin()`、`webserver/index-inject` 与 `prefix` 路由、客户端模块加载与 `dsh.client` 声明、`resolveDshHome` 均保持兼容。
+- DSH 0.4.0-rc.1 新增的 XDG 分类目录（`config` / `data` / `state` / `cache` / `backup`）、可选 SQLite 会话持久化、SQLite 会话搜索缓存及插件 Home 目录（如 `memory-vector`、`roleplay-lab`、`sessions-archive-E-AGENT`）沿用既有扫描策略：`cache` 作为运行时缓存省略，其它未知 Home 条目完整采集至惰性 `data/inbox/` 并标记待审，不会丢失数据也不会自动激活；现有 Agent 恢复指南与备份格式 `dsh-environment-backup/1` 不变。
+- 备份格式、Manifest/索引/逐文件 SHA-256、凭据排除与字段脱敏、覆盖完整性审计、冷备份安全边界、Agent 恢复协议及界面交互均不改变。
 
 ## v0.8.2 兼容性说明
 

@@ -1,0 +1,218 @@
+{
+  "elapsedMs": 116918,
+  "files": 61410,
+  "bytes": 794791486,
+  "directories": 4518,
+  "sessions": 1727,
+  "packages": 21,
+  "missing": [
+    {
+      "code": "WORKSPACE_PLUGIN_DATA_NOT_CAPTURED",
+      "path": "J:\\Agent工作区",
+      "critical": false,
+      "detail": "workspace root contains DSH-related entries outside the captured scope: .dsh-memory, .dsh_migration (only AGENTS.md, .dsh/ and .agents/skills/ are captured)"
+    },
+    {
+      "code": "ORIGINAL_PACKAGE_MISSING",
+      "plugin": "@local/dsh-sekai-simulator",
+      "critical": false
+    }
+  ],
+  "skipped": [],
+  "skippedCount": 0,
+  "links": 0,
+  "credentials": {
+    "excluded": 1,
+    "redacted": 0,
+    "opaque": 0,
+    "excludedSample": [
+      "data/inbox/.pre-restore-20261220-191146/.credentials.yaml"
+    ],
+    "redactedSample": []
+  },
+  "excluded": [
+    {
+      "name": ".anonymous-user-id",
+      "reason": "runtime-cache-history-or-task",
+      "needsReview": false
+    },
+    {
+      "name": ".credentials.yaml",
+      "reason": "credential-excluded",
+      "needsReview": false,
+      "credential": true
+    },
+    {
+      "name": ".dsh-paper-reader",
+      "reason": "captured-plugin-data",
+      "needsReview": false,
+      "pluginOwner": "@ggboy123/dsh-paper-reader",
+      "pluginEvidence": "directory-name",
+      "captured": true
+    },
+    {
+      "name": ".packer-cold",
+      "reason": "runtime-cache-history-or-task",
+      "needsReview": false
+    },
+    {
+      "name": ".pre-restore-20261220-191146",
+      "reason": "unclassified-home-entry",
+      "needsReview": true,
+      "captured": true
+    },
+    {
+      "name": "cache",
+      "reason": "runtime-cache-history-or-task",
+      "needsReview": false
+    },
+    {
+      "name": "dsh-chat-import",
+      "reason": "captured-plugin-data",
+      "needsReview": false,
+      "pluginOwner": "dsh-chat-import",
+      "pluginEvidence": "scan-cache-v1",
+      "captured": true
+    },
+    {
+      "name": "dsh-runtimes",
+      "reason": "runtime-cache-history-or-task",
+      "needsReview": false
+    },
+    {
+      "name": "logs",
+      "reason": "runtime-cache-history-or-task",
+      "needsReview": false
+    },
+    {
+      "name": "memory-vector",
+      "reason": "unclassified-home-entry",
+      "needsReview": true,
+      "captured": true
+    },
+    {
+      "name": "plugins-local",
+      "reason": "captured-local-plugin-source",
+      "needsReview": false
+    },
+    {
+      "name": "profiles",
+      "reason": "runtime-cache-history-or-task",
+      "needsReview": false
+    },
+    {
+      "name": "roleplay-lab",
+      "reason": "unclassified-home-entry",
+      "needsReview": true,
+      "captured": true
+    },
+    {
+      "name": "sessions-archive-E-AGENT",
+      "reason": "unclassified-home-entry",
+      "needsReview": true,
+      "captured": true
+    },
+    {
+      "name": "telemetry",
+      "reason": "runtime-cache-history-or-task",
+      "needsReview": false
+    }
+  ],
+  "pendingReview": [
+    {
+      "name": ".pre-restore-20261220-191146",
+      "archivePrefix": "data/inbox/.pre-restore-20261220-191146",
+      "fileCount": 27,
+      "bytes": 7345998,
+      "complete": true,
+      "skippedCount": 0,
+      "skipped": []
+    },
+    {
+      "name": "memory-vector",
+      "archivePrefix": "data/inbox/memory-vector",
+      "fileCount": 1,
+      "bytes": 83,
+      "complete": true,
+      "skippedCount": 0,
+      "skipped": []
+    },
+    {
+      "name": "roleplay-lab",
+      "archivePrefix": "data/inbox/roleplay-lab",
+      "fileCount": 19,
+      "bytes": 155476,
+      "complete": true,
+      "skippedCount": 0,
+      "skipped": []
+    },
+    {
+      "name": "sessions-archive-E-AGENT",
+      "archivePrefix": "data/inbox/sessions-archive-E-AGENT",
+      "fileCount": 35,
+      "bytes": 15885816,
+      "complete": true,
+      "skippedCount": 0,
+      "skipped": []
+    }
+  ],
+  "pluginHomes": [
+    {
+      "name": ".dsh-paper-reader",
+      "owner": "@ggboy123/dsh-paper-reader",
+      "evidence": "directory-name",
+      "archivePrefix": "data/home/.dsh-paper-reader",
+      "fileCount": 1,
+      "bytes": 76,
+      "complete": true
+    },
+    {
+      "name": "dsh-chat-import",
+      "owner": "dsh-chat-import",
+      "evidence": "scan-cache-v1",
+      "archivePrefix": "data/home/dsh-chat-import",
+      "fileCount": 2,
+      "bytes": 207010,
+      "complete": true
+    }
+  ],
+  "roots": [
+    {
+      "id": "home",
+      "kind": "home",
+      "path": "C:/Users/37938/.dsh"
+    },
+    {
+      "id": "profile",
+      "kind": "profile",
+      "path": "C:\\Users\\37938\\.dsh\\profiles\\desktop"
+    },
+    {
+      "id": "memory-c59b6b9fed318893",
+      "kind": "memory",
+      "path": "D:\\DSH-Data\\memory",
+      "exists": true
+    },
+    {
+      "id": "workspace-fbc0a9c153240c09",
+      "kind": "workspace",
+      "path": "J:\\Agent工作区",
+      "exists": true
+    }
+  ],
+  "tools": [],
+  "sourceTrees": [
+    {
+      "name": "plugins-local",
+      "archivePrefix": "data/home/plugins-local",
+      "restorePath": "plugins-local",
+      "fileCount": 113,
+      "bytes": 13164431,
+      "excluded": [
+        "node_modules"
+      ],
+      "complete": true
+    }
+  ],
+  "historicalData": []
+}

@@ -2,7 +2,7 @@
 
 **Back up as completely as possible. Restore on your own terms.**
 
-[![Version 0.8.2](https://img.shields.io/badge/version-0.8.2-4D6BFE)](https://github.com/379385796-sys/dsh-environment-packer/releases)
+[![Version 0.8.3](https://img.shields.io/badge/version-0.8.3-4D6BFE)](https://github.com/379385796-sys/dsh-environment-packer/releases)
 ![Windows x64](https://img.shields.io/badge/platform-Windows_x64-697586)
 [![MIT License](https://img.shields.io/badge/license-MIT-697586)](LICENSE)
 
@@ -91,12 +91,12 @@ Screenshots are from v0.8.1 running in DSH 0.3.0-rc.4 with a demo environment an
 
 ## Download and install
 
-Official version **v0.8.2** is for Windows x64 DSH Desktop targeting **DSH 0.3.0-rc.4**. Release assets are published under the [v0.8.2 release](https://github.com/379385796-sys/dsh-environment-packer/releases/tag/v0.8.2):
+Official version **v0.8.3** is for Windows x64 DSH Desktop targeting **DSH 0.4.0-rc.1**. The previous version is published under the [v0.8.2 release](https://github.com/379385796-sys/dsh-environment-packer/releases/tag/v0.8.2); the v0.8.3 candidate package is produced by the repository build at `dist/dsh-environment-packer-0.8.3.tgz` with `dist/SHA256SUMS.txt`, awaiting GitHub release publication:
 
-| Download | Purpose |
+| Asset | Purpose |
 | --- | --- |
-| [dsh-environment-packer-0.8.2.tgz](https://github.com/379385796-sys/dsh-environment-packer/releases/download/v0.8.2/dsh-environment-packer-0.8.2.tgz) | Plugin package |
-| [SHA256SUMS.txt](https://github.com/379385796-sys/dsh-environment-packer/releases/download/v0.8.2/SHA256SUMS.txt) | Verify downloads |
+| `dist/dsh-environment-packer-0.8.3.tgz` | Plugin package |
+| `dist/SHA256SUMS.txt` | Verify downloads |
 
 Save your work, fully quit all DSH instances, then install the TGZ through the Desktop plugin manager. With the CLI configured:
 
@@ -104,7 +104,7 @@ Save your work, fully quit all DSH instances, then install the TGZ through the D
 dsh plugin --profile desktop add "<TGZ absolute path>" --offline --ignore-scripts
 ```
 
-Restart and confirm **Settings → Environment Backup** shows `0.8.2`. The previous version remains available from the [v0.8.1 release](https://github.com/379385796-sys/dsh-environment-packer/releases/tag/v0.8.1).
+Restart and confirm **Settings → Environment Backup** shows `0.8.3`. The previous version remains available from the [v0.8.2 release](https://github.com/379385796-sys/dsh-environment-packer/releases/tag/v0.8.2).
 
 Market entry: [DSH Market directory](https://github.com/awesome-dsh-plugin/awesome-dsh-plugin/blob/main/data/plugins/379385796-sys__dsh-environment-packer.yml).
 
@@ -129,14 +129,14 @@ The Agent inspects the backup and target read-only first, restores within your a
 
 ## Scope and important notes
 
-Windows x64 DSH Desktop, target DSH **0.3.0-rc.4**.
+Windows x64 DSH Desktop, target DSH **0.4.0-rc.1**.
 
 - **Included**: selected Profile plugins and configuration, `DSH_HOME` user data (sessions, storages, memory, Skills, `AGENTS.md`, attachments, market records, rewind snapshots, model assets, etc.), recognized workspace instructions and Skills (including workspace `.dsh/` data), external data roots, local `file:` packages, the native Mnemon runtime, and unclassified home data (stored inert under `data/inbox/`).
 - **Not included**: workspace project source code, the DSH installer/runtime, caches/logs/telemetry, other Profiles, Windows metadata such as ACLs/ownership/timestamps, recognized credential files/fields (including `.bak` copies), and `.dsh*` sibling directories next to workspace `.dsh/` (disclosed only as a non-critical gap).
 - **Backups are unencrypted**: folders may contain private sessions, user data, plugin data and sensitive content pasted into conversation history earlier. Keep them safe; do not share them publicly or upload them to public repositories.
 - **Coverage has limits**: “as completely as possible” is not “absolutely complete”. Custom workspace configuration, caches, unrecognized plugin data or unreadable files may be outside the backup; `manifest.json`, `meta/coverage.json` and `checksums.sha256` record the scope, exclusions, redactions/opaque entries and gaps truthfully. Passing SHA-256 checks only proves included bytes match generation time; it does not prove every expected file was included, nor that restored business data is guaranteed to work.
 - **Restore results depend on the actual environment**: restore is executed by the Agent under your authorization; not every cross-version combination or third-party plugin can be guaranteed to work. Incompatible plugins need upgrading or reinstalling, API keys must be re-entered, and data that cannot be merged safely (e.g. SQLite/binary files) should keep both originals. If a historical v0.7.6 backup already lost files to the old filter, the missing bytes cannot be recreated.
-- **Target DSH version**: only the actually validated `0.3.0-rc.4` is declared (`engines.dsh: "0.3.0-rc.4"`); unvalidated future hosts are not claimed.
+- **Target DSH version**: only the actually validated `0.4.0-rc.1` is declared (`engines.dsh: "0.4.0-rc.1"`); unvalidated future hosts are not claimed.
 - **Local package audit notice**: if a local TGZ installed via `file:` contains a program file named `credentials.*` (for example this plugin's own `assets/credentials.cjs`), the backup static audit may record a `tar-entry-sensitive` notice. It does not affect installation, backup writing or restore, and will be improved in a later release.
 - **Known limits**: in a real 20-plugin environment, the navigation layer (data-specific README, enriched indexes, and relationships/verification indexes) measured about 67.8KB → 140.0KB (+106.6%) — an absolute increase of about 72.2KB, or roughly 0.01% of the ~732MB actual backup: a small storage cost that buys richer structured information and a more direct Agent navigation path. Existing research does not guarantee performance gains for every Agent or restore task; plugin compatibility is declaration-level only (`engines.dsh` / DSH peer ranges against the source DSH version), not a runtime API guarantee and not a prediction for the target DSH version, and `enginesNode` must be checked on the target; `relationships.json` is a heuristic scope hint, not a default restore set; credential protection covers only recognized credential files/copies and JSON/YAML config fields and does not promise that arbitrary session text, attachments, binaries or third-party private data contains no sensitive strings.
 
@@ -144,7 +144,7 @@ Windows x64 DSH Desktop, target DSH **0.3.0-rc.4**.
 
 - **Usage**: [Agent recovery guide](docs/AGENT-RECOVERY.md) · [Backup format](docs/BACKUP-FORMAT.md) · [UI notes](https://github.com/379385796-sys/dsh-environment-packer/blob/main/docs/ui-design.md)
 - **Maintenance**: [Compatibility and acceptance boundaries](docs/COMPATIBILITY.md) · [Upgrade and rollback](docs/UPGRADE-ROLLBACK.md) · [Uninstall and cleanup](docs/CLEANUP.md) · [Build and test](https://github.com/379385796-sys/dsh-environment-packer/blob/main/docs/BUILD-TEST.md)
-- **Releases**: [Changelog](CHANGELOG.md) · [v0.8.2 release notes](docs/RELEASE-0.8.2.md) · [v0.8.1 release notes](https://github.com/379385796-sys/dsh-environment-packer/blob/main/docs/RELEASE-0.8.1.md) · [v0.8.0 release notes](https://github.com/379385796-sys/dsh-environment-packer/blob/main/docs/RELEASE-0.8.0.md) · [All releases](https://github.com/379385796-sys/dsh-environment-packer/releases)
+- **Releases**: [Changelog](CHANGELOG.md) · [v0.8.3 release notes](docs/RELEASE-0.8.3.md) · [v0.8.2 release notes](https://github.com/379385796-sys/dsh-environment-packer/blob/main/docs/RELEASE-0.8.2.md) · [v0.8.1 release notes](https://github.com/379385796-sys/dsh-environment-packer/blob/main/docs/RELEASE-0.8.1.md) · [All releases](https://github.com/379385796-sys/dsh-environment-packer/releases)
 - **Issues**: [Open an issue](https://github.com/379385796-sys/dsh-environment-packer/issues)
 
 [MIT License](LICENSE). Do not attach backup contents, credentials or unredacted logs to issues.

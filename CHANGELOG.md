@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.8.3 — 2026-12-28（DSH 0.4.0-rc.1 宿主兼容维护）
+
+- **目标宿主适配**：按 DSH 0.4.0-rc.1 实际宿主源码与运行证据核对，`package.json#engines.dsh` 与 `description`、README/README.en、COMPATIBILITY、AGENTS.md、DESIGN.md、界面版本回退值与测试版本断言统一更新为 `0.4.0-rc.1` / `0.8.3`；RC SemVer 精确匹配宿主 `dsh-app-boot` 的 `semver.satisfies(..., { includePrerelease: true })` 判定。不要求继续兼容 DSH 0.3.0-rc.4 或更早版本。
+- **已确认无需修改的兼容面**：会话 v4 JSONL（`.jsonl.zstd`）、`$DSH_HOME/sessions` 与 `storages`、Profile `cordis.patch.yml` 与 `workspace.json` 结构、`webServer` 服务与 `prefix` 路由/`getOrigin()`/`webserver/index-inject`、客户端模块加载与 `resolveDshHome`、`readAsarVersion` 对 `dsh/package.json` 的读取均与 0.4.0-rc.1 一致。0.4.0-rc.1 新增的 XDG 分类目录、可选 SQLite 会话持久化与新增插件 Home 数据沿用现有扫描策略（缓存省略、未知 Home 条目惰性采集并待审），不丢失数据、不自动激活。
+- **保持不变**：备份格式 `dsh-environment-backup/1`、Manifest/索引/逐文件 SHA-256、覆盖完整性审计、凭据排除与字段脱敏、冷备份离线安全边界、Agent 恢复协议、产品边界与原有 UI/交互均不变；未新增恢复 CLI、恢复引擎、自动数据合并或其他恢复执行功能。
+- **测试与验证**：按实际变更范围执行定向版本/兼容/完整性/凭据保护与真实离线备份验收，详见 `docs/RELEASE-0.8.3.md`；不因版本更新执行全量回归。
+
 ## 0.8.2 — 2026-12-23（备份历史记录上限维护更新）
 
 - **历史记录仅保留最近 5 次**：`bin/cold-retention.ps1` 统一以最近 5 次备份记录作为唯一常规保留策略，成功、失败、取消均计入数量限制，不再因记录超过 10 天而淘汰最近 5 条；超出时按终态时间淘汰最早记录，兼容已有超过 5 条的历史记录。修复旧 ZIP 格式遗留的 `.zip` 扩展名校验，使 v0.7.6+ 文件夹备份记录可被既有安全清理机制处理；删除安全校验（`RetentionHandle` 句柄相对访问、锁与身份校验、未知文件/链接否决等）保持不变，不触碰实际备份文件夹。

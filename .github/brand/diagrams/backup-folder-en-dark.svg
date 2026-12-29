@@ -1,0 +1,69 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 436" width="960" height="436" role="img" aria-label="备份文件夹结构">
+  <title>备份文件夹结构</title>
+  <desc>展示 DSH-Backup 目录的 README、manifest、校验、docs、index、data 与 meta 结构</desc>
+  <defs>
+    <clipPath id="frame"><rect x="0" y="0" width="960" height="436" rx="18"/></clipPath>
+  </defs>
+<rect x="0" y="0" width="960" height="436" rx="16" fill="#0C1524" stroke="#2B405F" stroke-width="1.2"/>
+<path d="M12 24 V12 H24" fill="none" stroke="#2B405F" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" opacity="1"/>
+<path d="M936 12 H948 V24" fill="none" stroke="#2B405F" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" opacity="1"/>
+<path d="M12 412 V424 H24" fill="none" stroke="#2B405F" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" opacity="1"/>
+<path d="M936 424 H948 V412" fill="none" stroke="#2B405F" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" opacity="1"/>
+<text x="34" y="46" font-family="'Microsoft YaHei','PingFang SC','Noto Sans CJK SC','Segoe UI',Arial,sans-serif" font-size="21" font-weight="800" fill="#EDF3FC" text-anchor="start">A backup folder an Agent can read directly</text>
+<text x="34" y="70" font-family="'Microsoft YaHei','PingFang SC','Noto Sans CJK SC','Segoe UI',Arial,sans-serif" font-size="13.5" font-weight="400" fill="#8296B2" text-anchor="start">Format dsh-environment-backup/1 · original formats · no archive size cap · unencrypted</text>
+<rect x="30" y="92" width="440" height="316" rx="10" fill="#142238" stroke="#2B405F" stroke-width="1.2"/>
+<text x="48" y="116" font-family="'Cascadia Mono','Consolas','SFMono-Regular',Menlo,monospace" font-size="11" font-weight="700" fill="#8296B2" text-anchor="start" letter-spacing="1.2">FOLDER STRUCTURE</text>
+<text x="74" y="148" font-family="'Cascadia Mono','Consolas','SFMono-Regular',Menlo,monospace" font-size="12.2" font-weight="700" fill="#86A0FF" text-anchor="start">DSH-Backup-YYYYMMDD-HHMMSS/</text>
+<line x1="56" y1="155" x2="56" y2="172" stroke="#2B405F" stroke-width="1" stroke-linecap="round" opacity="1"/>
+<line x1="56" y1="165" x2="68" y2="165" stroke="#2B405F" stroke-width="1" stroke-linecap="round" opacity="1"/>
+<text x="74" y="169" font-family="'Cascadia Mono','Consolas','SFMono-Regular',Menlo,monospace" font-size="12.2" font-weight="600" fill="#52D7AE" text-anchor="start">README.md</text>
+<line x1="56" y1="176" x2="56" y2="193" stroke="#2B405F" stroke-width="1" stroke-linecap="round" opacity="1"/>
+<line x1="56" y1="186" x2="68" y2="186" stroke="#2B405F" stroke-width="1" stroke-linecap="round" opacity="1"/>
+<text x="74" y="190" font-family="'Cascadia Mono','Consolas','SFMono-Regular',Menlo,monospace" font-size="12.2" font-weight="600" fill="#EDF3FC" text-anchor="start">manifest.json</text>
+<line x1="56" y1="197" x2="56" y2="214" stroke="#2B405F" stroke-width="1" stroke-linecap="round" opacity="1"/>
+<line x1="56" y1="207" x2="68" y2="207" stroke="#2B405F" stroke-width="1" stroke-linecap="round" opacity="1"/>
+<text x="74" y="211" font-family="'Cascadia Mono','Consolas','SFMono-Regular',Menlo,monospace" font-size="12.2" font-weight="600" fill="#52D7AE" text-anchor="start">checksums.sha256</text>
+<line x1="56" y1="218" x2="56" y2="235" stroke="#2B405F" stroke-width="1" stroke-linecap="round" opacity="1"/>
+<line x1="56" y1="228" x2="68" y2="228" stroke="#2B405F" stroke-width="1" stroke-linecap="round" opacity="1"/>
+<text x="74" y="232" font-family="'Cascadia Mono','Consolas','SFMono-Regular',Menlo,monospace" font-size="12.2" font-weight="400" fill="#B4C4DC" text-anchor="start">docs/01-restore.md … 05-limits.md</text>
+<line x1="64" y1="239" x2="64" y2="256" stroke="#2B405F" stroke-width="1" stroke-linecap="round" opacity="1"/>
+<line x1="64" y1="249" x2="76" y2="249" stroke="#2B405F" stroke-width="1" stroke-linecap="round" opacity="1"/>
+<text x="82" y="253" font-family="'Cascadia Mono','Consolas','SFMono-Regular',Menlo,monospace" font-size="12.2" font-weight="400" fill="#86A0FF" text-anchor="start">index/plugins.json</text>
+<line x1="64" y1="260" x2="64" y2="277" stroke="#2B405F" stroke-width="1" stroke-linecap="round" opacity="1"/>
+<line x1="64" y1="270" x2="76" y2="270" stroke="#2B405F" stroke-width="1" stroke-linecap="round" opacity="1"/>
+<text x="82" y="274" font-family="'Cascadia Mono','Consolas','SFMono-Regular',Menlo,monospace" font-size="12.2" font-weight="400" fill="#86A0FF" text-anchor="start">index/sessions.json</text>
+<line x1="64" y1="281" x2="64" y2="298" stroke="#2B405F" stroke-width="1" stroke-linecap="round" opacity="1"/>
+<line x1="64" y1="291" x2="76" y2="291" stroke="#2B405F" stroke-width="1" stroke-linecap="round" opacity="1"/>
+<text x="82" y="295" font-family="'Cascadia Mono','Consolas','SFMono-Regular',Menlo,monospace" font-size="12.2" font-weight="400" fill="#86A0FF" text-anchor="start">index/workspaces.json</text>
+<line x1="64" y1="302" x2="64" y2="319" stroke="#2B405F" stroke-width="1" stroke-linecap="round" opacity="1"/>
+<line x1="64" y1="312" x2="76" y2="312" stroke="#2B405F" stroke-width="1" stroke-linecap="round" opacity="1"/>
+<text x="82" y="316" font-family="'Cascadia Mono','Consolas','SFMono-Regular',Menlo,monospace" font-size="12.2" font-weight="400" fill="#86A0FF" text-anchor="start">index/relationships.json</text>
+<line x1="64" y1="323" x2="64" y2="340" stroke="#2B405F" stroke-width="1" stroke-linecap="round" opacity="1"/>
+<line x1="64" y1="333" x2="76" y2="333" stroke="#2B405F" stroke-width="1" stroke-linecap="round" opacity="1"/>
+<text x="82" y="337" font-family="'Cascadia Mono','Consolas','SFMono-Regular',Menlo,monospace" font-size="12.2" font-weight="400" fill="#86A0FF" text-anchor="start">index/verification.json</text>
+<line x1="64" y1="344" x2="64" y2="361" stroke="#2B405F" stroke-width="1" stroke-linecap="round" opacity="1"/>
+<line x1="64" y1="354" x2="76" y2="354" stroke="#2B405F" stroke-width="1" stroke-linecap="round" opacity="1"/>
+<text x="82" y="358" font-family="'Cascadia Mono','Consolas','SFMono-Regular',Menlo,monospace" font-size="12.2" font-weight="400" fill="#B4C4DC" text-anchor="start">data/  original-format files</text>
+<line x1="64" y1="365" x2="64" y2="382" stroke="#2B405F" stroke-width="1" stroke-linecap="round" opacity="1"/>
+<line x1="64" y1="375" x2="76" y2="375" stroke="#2B405F" stroke-width="1" stroke-linecap="round" opacity="1"/>
+<text x="82" y="379" font-family="'Cascadia Mono','Consolas','SFMono-Regular',Menlo,monospace" font-size="12.2" font-weight="400" fill="#F2B866" text-anchor="start">meta/coverage.json</text>
+<rect x="492" y="92" width="438" height="94" rx="10" fill="#142238" stroke="#20344F" stroke-width="1.2"/>
+<rect x="492" y="92" width="4" height="94" rx="2" fill="#86A0FF" stroke="none" stroke-width="1"/>
+<text x="512" y="120" font-family="'Microsoft YaHei','PingFang SC','Noto Sans CJK SC','Segoe UI',Arial,sans-serif" font-size="15" font-weight="700" fill="#EDF3FC" text-anchor="start">Data-specific entry</text>
+<text x="512" y="144" font-family="'Microsoft YaHei','PingFang SC','Noto Sans CJK SC','Segoe UI',Arial,sans-serif" font-size="12" font-weight="400" fill="#B4C4DC" text-anchor="start">Root README.md summarizes version, counting rules, gap</text>
+<text x="512" y="161" font-family="'Microsoft YaHei','PingFang SC','Noto Sans CJK SC','Segoe UI',Arial,sans-serif" font-size="12" font-weight="400" fill="#B4C4DC" text-anchor="start">severity, plugin compatibility and restore points; docs/01–05</text>
+<text x="512" y="178" font-family="'Microsoft YaHei','PingFang SC','Noto Sans CJK SC','Segoe UI',Arial,sans-serif" font-size="12" font-weight="400" fill="#B4C4DC" text-anchor="start">carry the full guides.</text>
+<rect x="492" y="198" width="438" height="94" rx="10" fill="#142238" stroke="#20344F" stroke-width="1.2"/>
+<rect x="492" y="198" width="4" height="94" rx="2" fill="#52D7AE" stroke="none" stroke-width="1"/>
+<text x="512" y="226" font-family="'Microsoft YaHei','PingFang SC','Noto Sans CJK SC','Segoe UI',Arial,sans-serif" font-size="15" font-weight="700" fill="#EDF3FC" text-anchor="start">Verifiable facts</text>
+<text x="512" y="250" font-family="'Microsoft YaHei','PingFang SC','Noto Sans CJK SC','Segoe UI',Arial,sans-serif" font-size="12" font-weight="400" fill="#B4C4DC" text-anchor="start">manifest.json + checksums.sha256 record per-file hashes;</text>
+<text x="512" y="267" font-family="'Microsoft YaHei','PingFang SC','Noto Sans CJK SC','Segoe UI',Arial,sans-serif" font-size="12" font-weight="400" fill="#B4C4DC" text-anchor="start">meta/coverage.json and index/verification.json carry coverage</text>
+<text x="512" y="284" font-family="'Microsoft YaHei','PingFang SC','Noto Sans CJK SC','Segoe UI',Arial,sans-serif" font-size="12" font-weight="400" fill="#B4C4DC" text-anchor="start">and post-restore assertions.</text>
+<rect x="492" y="304" width="438" height="94" rx="10" fill="#142238" stroke="#20344F" stroke-width="1.2"/>
+<rect x="492" y="304" width="4" height="94" rx="2" fill="#F2B866" stroke="none" stroke-width="1"/>
+<text x="512" y="332" font-family="'Microsoft YaHei','PingFang SC','Noto Sans CJK SC','Segoe UI',Arial,sans-serif" font-size="15" font-weight="700" fill="#EDF3FC" text-anchor="start">Structured indexes</text>
+<text x="512" y="356" font-family="'Microsoft YaHei','PingFang SC','Noto Sans CJK SC','Segoe UI',Arial,sans-serif" font-size="12" font-weight="400" fill="#B4C4DC" text-anchor="start">plugins / sessions / workspaces / relationships record</text>
+<text x="512" y="373" font-family="'Microsoft YaHei','PingFang SC','Noto Sans CJK SC','Segoe UI',Arial,sans-serif" font-size="12" font-weight="400" fill="#B4C4DC" text-anchor="start">declaration-level compatibility, source activation, session</text>
+<text x="512" y="390" font-family="'Microsoft YaHei','PingFang SC','Noto Sans CJK SC','Segoe UI',Arial,sans-serif" font-size="12" font-weight="400" fill="#B4C4DC" text-anchor="start">ownership and related scope — facts only, no restore</text>
+<text x="512" y="407" font-family="'Microsoft YaHei','PingFang SC','Noto Sans CJK SC','Segoe UI',Arial,sans-serif" font-size="12" font-weight="400" fill="#B4C4DC" text-anchor="start">execution.</text>
+</svg>

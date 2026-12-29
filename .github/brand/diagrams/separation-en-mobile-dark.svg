@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 520 668" width="520" height="668" role="img" aria-label="备份与恢复分离示意（移动端）">
+  <title>备份与恢复分离示意（移动端）</title>
+  <desc>职责边界竖版图</desc>
+  <defs>
+    <clipPath id="frame"><rect x="0" y="0" width="520" height="668" rx="18"/></clipPath>
+  </defs>
+<rect x="0" y="0" width="520" height="668" rx="16" fill="#0C1524" stroke="#2B405F" stroke-width="1.2"/>
+<text x="26" y="44" font-family="'Microsoft YaHei','PingFang SC','Noto Sans CJK SC','Segoe UI',Arial,sans-serif" font-size="22" font-weight="800" fill="#EDF3FC" text-anchor="start">Backup / restore boundary</text>
+<text x="26" y="70" font-family="'Microsoft YaHei','PingFang SC','Noto Sans CJK SC','Segoe UI',Arial,sans-serif" font-size="14" font-weight="400" fill="#8296B2" text-anchor="start">Packer seals; an Agent restores on your terms</text>
+<rect x="20" y="92" width="480" height="234" rx="10" fill="#142238" stroke="#86A0FF" stroke-width="1.5"/>
+<rect x="34" y="106" width="180" height="24" rx="12.0" fill="#86A0FF" stroke="none" stroke-width="1"/>
+<text x="124.0" y="121.96" font-family="'Cascadia Mono','Consolas','SFMono-Regular',Menlo,monospace" font-size="11" font-weight="600" fill="#FFFFFF" text-anchor="middle">PACKER · BACKUP ONLY</text>
+<circle cx="42" cy="152" r="8" fill="#1D3058" stroke="none" stroke-width="1" opacity="1"/>
+<path d="M38 152 l2.8 2.8 5 -5.6" fill="none" stroke="#86A0FF" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" opacity="1"/>
+<text x="60" y="158" font-family="'Microsoft YaHei','PingFang SC','Noto Sans CJK SC','Segoe UI',Arial,sans-serif" font-size="14" font-weight="400" fill="#B4C4DC" text-anchor="start">Collect Profile, user data, sessions and workspaces</text>
+<circle cx="42" cy="192" r="8" fill="#1D3058" stroke="none" stroke-width="1" opacity="1"/>
+<path d="M38 192 l2.8 2.8 5 -5.6" fill="none" stroke="#86A0FF" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" opacity="1"/>
+<text x="60" y="198" font-family="'Microsoft YaHei','PingFang SC','Noto Sans CJK SC','Segoe UI',Arial,sans-serif" font-size="14" font-weight="400" fill="#B4C4DC" text-anchor="start">Exclude credentials and clear secret fields</text>
+<circle cx="42" cy="232" r="8" fill="#1D3058" stroke="none" stroke-width="1" opacity="1"/>
+<path d="M38 232 l2.8 2.8 5 -5.6" fill="none" stroke="#86A0FF" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" opacity="1"/>
+<text x="60" y="238" font-family="'Microsoft YaHei','PingFang SC','Noto Sans CJK SC','Segoe UI',Arial,sans-serif" font-size="14" font-weight="400" fill="#B4C4DC" text-anchor="start">Generate data-specific README, indexes and guides</text>
+<circle cx="42" cy="272" r="8" fill="#1D3058" stroke="none" stroke-width="1" opacity="1"/>
+<path d="M38 272 l2.8 2.8 5 -5.6" fill="none" stroke="#86A0FF" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" opacity="1"/>
+<text x="60" y="278" font-family="'Microsoft YaHei','PingFang SC','Noto Sans CJK SC','Segoe UI',Arial,sans-serif" font-size="14" font-weight="400" fill="#B4C4DC" text-anchor="start">Per-file SHA-256 verification and coverage audit</text>
+<line x1="26" y1="350" x2="494" y2="350" stroke="#F2B866" stroke-width="1.8" stroke-linecap="round" stroke-dasharray="6 5" opacity="1"/>
+<rect x="150" y="338" width="220" height="24" rx="12" fill="#3C2B19" stroke="#F2B866" stroke-width="1.2"/>
+<text x="260" y="355" font-family="'Microsoft YaHei','PingFang SC','Noto Sans CJK SC','Segoe UI',Arial,sans-serif" font-size="12" font-weight="700" fill="#F2B866" text-anchor="middle">BOUNDARY · no restore CLI</text>
+<rect x="20" y="378" width="480" height="234" rx="10" fill="#142238" stroke="#52D7AE" stroke-width="1.5"/>
+<rect x="34" y="392" width="200" height="24" rx="12.0" fill="#52D7AE" stroke="none" stroke-width="1"/>
+<text x="134.0" y="407.96" font-family="'Cascadia Mono','Consolas','SFMono-Regular',Menlo,monospace" font-size="11" font-weight="600" fill="#FFFFFF" text-anchor="middle">AGENT · NL RESTORE</text>
+<circle cx="42" cy="438" r="8" fill="#143B33" stroke="none" stroke-width="1" opacity="1"/>
+<path d="M38 438 l2.8 2.8 5 -5.6" fill="none" stroke="#52D7AE" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" opacity="1"/>
+<text x="60" y="444" font-family="'Microsoft YaHei','PingFang SC','Noto Sans CJK SC','Segoe UI',Arial,sans-serif" font-size="14" font-weight="400" fill="#B4C4DC" text-anchor="start">Read manifest, coverage gaps and guides</text>
+<circle cx="42" cy="478" r="8" fill="#143B33" stroke="none" stroke-width="1" opacity="1"/>
+<path d="M38 478 l2.8 2.8 5 -5.6" fill="none" stroke="#52D7AE" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" opacity="1"/>
+<text x="60" y="484" font-family="'Microsoft YaHei','PingFang SC','Noto Sans CJK SC','Segoe UI',Arial,sans-serif" font-size="14" font-weight="400" fill="#B4C4DC" text-anchor="start">Compare versions, paths and existing data</text>
+<circle cx="42" cy="518" r="8" fill="#143B33" stroke="none" stroke-width="1" opacity="1"/>
+<path d="M38 518 l2.8 2.8 5 -5.6" fill="none" stroke="#52D7AE" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" opacity="1"/>
+<text x="60" y="524" font-family="'Microsoft YaHei','PingFang SC','Noto Sans CJK SC','Segoe UI',Arial,sans-serif" font-size="14" font-weight="400" fill="#B4C4DC" text-anchor="start">Pause to confirm decisions, then act</text>
+<circle cx="42" cy="558" r="8" fill="#143B33" stroke="none" stroke-width="1" opacity="1"/>
+<path d="M38 558 l2.8 2.8 5 -5.6" fill="none" stroke="#52D7AE" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" opacity="1"/>
+<text x="60" y="564" font-family="'Microsoft YaHei','PingFang SC','Noto Sans CJK SC','Segoe UI',Arial,sans-serif" font-size="14" font-weight="400" fill="#B4C4DC" text-anchor="start">Handle incompatible plugins and verify DSH</text>
+<rect x="20" y="626" width="480" height="30" rx="6" fill="#3C2B19" stroke="none" stroke-width="1"/>
+<text x="260.0" y="646" font-family="'Microsoft YaHei','PingFang SC','Noto Sans CJK SC','Segoe UI',Arial,sans-serif" font-size="12.5" font-weight="700" fill="#F2B866" text-anchor="middle">No one-click restore · no Packer restore command</text>
+</svg>

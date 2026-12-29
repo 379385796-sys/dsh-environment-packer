@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 356" width="960" height="356" role="img" aria-label="备份与恢复分离示意">
+  <title>备份与恢复分离示意</title>
+  <desc>Packer 只负责备份，目标 Agent 通过自然语言负责恢复</desc>
+  <defs>
+    <clipPath id="frame"><rect x="0" y="0" width="960" height="356" rx="18"/></clipPath>
+  </defs>
+<rect x="0" y="0" width="960" height="356" rx="16" fill="#0C1524" stroke="#2B405F" stroke-width="1.2"/>
+<path d="M12 24 V12 H24" fill="none" stroke="#2B405F" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" opacity="1"/>
+<path d="M936 12 H948 V24" fill="none" stroke="#2B405F" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" opacity="1"/>
+<path d="M12 332 V344 H24" fill="none" stroke="#2B405F" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" opacity="1"/>
+<path d="M936 344 H948 V332" fill="none" stroke="#2B405F" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" opacity="1"/>
+<text x="34" y="46" font-family="'Microsoft YaHei','PingFang SC','Noto Sans CJK SC','Segoe UI',Arial,sans-serif" font-size="21" font-weight="800" fill="#EDF3FC" text-anchor="start">备份与恢复分离 · 职责边界</text>
+<text x="34" y="70" font-family="'Microsoft YaHei','PingFang SC','Noto Sans CJK SC','Segoe UI',Arial,sans-serif" font-size="13.5" font-weight="400" fill="#8296B2" text-anchor="start">每一次恢复面对的机器、版本与已有数据都不同，因此恢复决策留给你和目标 Agent</text>
+<rect x="30" y="92" width="410" height="214" rx="11" fill="#142238" stroke="#86A0FF" stroke-width="1.5"/>
+<rect x="48" y="108" width="176" height="24" rx="12.0" fill="#86A0FF" stroke="none" stroke-width="1"/>
+<text x="136.0" y="123.96" font-family="'Cascadia Mono','Consolas','SFMono-Regular',Menlo,monospace" font-size="11" font-weight="600" fill="#FFFFFF" text-anchor="middle">PACKER · 只负责备份</text>
+<circle cx="56" cy="153" r="8" fill="#1D3058" stroke="none" stroke-width="1" opacity="1"/>
+<path d="M52 153 l2.8 2.8 5 -5.6" fill="none" stroke="#86A0FF" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" opacity="1"/>
+<text x="74" y="158" font-family="'Microsoft YaHei','PingFang SC','Noto Sans CJK SC','Segoe UI',Arial,sans-serif" font-size="13" font-weight="400" fill="#B4C4DC" text-anchor="start">尽可能完整采集选定 Profile、用户数据、会话与工作区</text>
+<circle cx="56" cy="189" r="8" fill="#1D3058" stroke="none" stroke-width="1" opacity="1"/>
+<path d="M52 189 l2.8 2.8 5 -5.6" fill="none" stroke="#86A0FF" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" opacity="1"/>
+<text x="74" y="194" font-family="'Microsoft YaHei','PingFang SC','Noto Sans CJK SC','Segoe UI',Arial,sans-serif" font-size="13" font-weight="400" fill="#B4C4DC" text-anchor="start">排除真实凭据存储并结构化清空密钥字段</text>
+<circle cx="56" cy="225" r="8" fill="#1D3058" stroke="none" stroke-width="1" opacity="1"/>
+<path d="M52 225 l2.8 2.8 5 -5.6" fill="none" stroke="#86A0FF" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" opacity="1"/>
+<text x="74" y="230" font-family="'Microsoft YaHei','PingFang SC','Noto Sans CJK SC','Segoe UI',Arial,sans-serif" font-size="13" font-weight="400" fill="#B4C4DC" text-anchor="start">生成数据专用 README、增强索引与恢复指南</text>
+<circle cx="56" cy="261" r="8" fill="#1D3058" stroke="none" stroke-width="1" opacity="1"/>
+<path d="M52 261 l2.8 2.8 5 -5.6" fill="none" stroke="#86A0FF" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" opacity="1"/>
+<text x="74" y="266" font-family="'Microsoft YaHei','PingFang SC','Noto Sans CJK SC','Segoe UI',Arial,sans-serif" font-size="13" font-weight="400" fill="#B4C4DC" text-anchor="start">逐文件 SHA-256 复核 + 覆盖完整性审计</text>
+<rect x="520" y="92" width="410" height="214" rx="11" fill="#142238" stroke="#52D7AE" stroke-width="1.5"/>
+<rect x="538" y="108" width="204" height="24" rx="12.0" fill="#52D7AE" stroke="none" stroke-width="1"/>
+<text x="640.0" y="123.96" font-family="'Cascadia Mono','Consolas','SFMono-Regular',Menlo,monospace" font-size="11" font-weight="600" fill="#FFFFFF" text-anchor="middle">AGENT · 自然语言恢复</text>
+<circle cx="546" cy="153" r="8" fill="#143B33" stroke="none" stroke-width="1" opacity="1"/>
+<path d="M542 153 l2.8 2.8 5 -5.6" fill="none" stroke="#52D7AE" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" opacity="1"/>
+<text x="564" y="158" font-family="'Microsoft YaHei','PingFang SC','Noto Sans CJK SC','Segoe UI',Arial,sans-serif" font-size="13" font-weight="400" fill="#B4C4DC" text-anchor="start">读取备份结构、清单、覆盖缺口与恢复指南</text>
+<circle cx="546" cy="189" r="8" fill="#143B33" stroke="none" stroke-width="1" opacity="1"/>
+<path d="M542 189 l2.8 2.8 5 -5.6" fill="none" stroke="#52D7AE" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" opacity="1"/>
+<text x="564" y="194" font-family="'Microsoft YaHei','PingFang SC','Noto Sans CJK SC','Segoe UI',Arial,sans-serif" font-size="13" font-weight="400" fill="#B4C4DC" text-anchor="start">比对源/目标 DSH 版本、路径与已有数据</text>
+<circle cx="546" cy="225" r="8" fill="#143B33" stroke="none" stroke-width="1" opacity="1"/>
+<path d="M542 225 l2.8 2.8 5 -5.6" fill="none" stroke="#52D7AE" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" opacity="1"/>
+<text x="564" y="230" font-family="'Microsoft YaHei','PingFang SC','Noto Sans CJK SC','Segoe UI',Arial,sans-serif" font-size="13" font-weight="400" fill="#B4C4DC" text-anchor="start">就关键取舍暂停并向你确认，再按授权执行</text>
+<circle cx="546" cy="261" r="8" fill="#143B33" stroke="none" stroke-width="1" opacity="1"/>
+<path d="M542 261 l2.8 2.8 5 -5.6" fill="none" stroke="#52D7AE" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" opacity="1"/>
+<text x="564" y="266" font-family="'Microsoft YaHei','PingFang SC','Noto Sans CJK SC','Segoe UI',Arial,sans-serif" font-size="13" font-weight="400" fill="#B4C4DC" text-anchor="start">处理不兼容插件与缺失运行时，启动 DSH 验证</text>
+<line x1="480" y1="92" x2="480" y2="306" stroke="#F2B866" stroke-width="1.8" stroke-linecap="round" stroke-dasharray="6 5" opacity="1"/>
+<rect x="432" y="182" width="96" height="34" rx="17" fill="#3C2B19" stroke="#F2B866" stroke-width="1.2"/>
+<text x="480" y="203" font-family="'Microsoft YaHei','PingFang SC','Noto Sans CJK SC','Segoe UI',Arial,sans-serif" font-size="12" font-weight="700" fill="#F2B866" text-anchor="middle">职责边界</text>
+<rect x="30" y="320" width="900" height="26" rx="6" fill="#3C2B19" stroke="none" stroke-width="1"/>
+<text x="480" y="338" font-family="'Microsoft YaHei','PingFang SC','Noto Sans CJK SC','Segoe UI',Arial,sans-serif" font-size="12" font-weight="600" fill="#F2B866" text-anchor="middle">不存在：Packer 原生恢复 CLI · 恢复引擎 · 一键恢复按钮 · 自动合并回滚；你不需要学习或运行任何 Packer 专用恢复命令</text>
+</svg>

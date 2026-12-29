@@ -1,0 +1,71 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 400" width="960" height="400" role="img" aria-label="离线冷备份流水线">
+  <title>离线冷备份流水线</title>
+  <desc>六阶段冷备份流程与安全边界</desc>
+  <defs>
+    <clipPath id="frame"><rect x="0" y="0" width="960" height="400" rx="18"/></clipPath>
+  </defs>
+<rect x="0" y="0" width="960" height="400" rx="16" fill="#0C1524" stroke="#2B405F" stroke-width="1.2"/>
+<path d="M12 24 V12 H24" fill="none" stroke="#2B405F" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" opacity="1"/>
+<path d="M936 12 H948 V24" fill="none" stroke="#2B405F" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" opacity="1"/>
+<path d="M12 376 V388 H24" fill="none" stroke="#2B405F" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" opacity="1"/>
+<path d="M936 388 H948 V376" fill="none" stroke="#2B405F" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" opacity="1"/>
+<text x="34" y="46" font-family="'Microsoft YaHei','PingFang SC','Noto Sans CJK SC','Segoe UI',Arial,sans-serif" font-size="21" font-weight="800" fill="#EDF3FC" text-anchor="start">离线冷备份流水线</text>
+<text x="34" y="70" font-family="'Microsoft YaHei','PingFang SC','Noto Sans CJK SC','Segoe UI',Arial,sans-serif" font-size="13.5" font-weight="400" fill="#8296B2" text-anchor="start">独立备份助手驱动 · 唯一任务锁 · 读租约 · 中断保护</text>
+<rect x="30" y="100" width="140" height="210" rx="10" fill="#142238" stroke="#2B405F" stroke-width="1.2"/>
+<rect x="30" y="100" width="140" height="4" rx="2" fill="#86A0FF" stroke="none" stroke-width="1"/>
+<circle cx="56" cy="132" r="16" fill="#1D3058" stroke="none" stroke-width="1" opacity="1"/>
+<text x="56" y="137" font-family="'Cascadia Mono','Consolas','SFMono-Regular',Menlo,monospace" font-size="12" font-weight="800" fill="#86A0FF" text-anchor="middle">01</text>
+<text x="44" y="174" font-family="'Microsoft YaHei','PingFang SC','Noto Sans CJK SC','Segoe UI',Arial,sans-serif" font-size="14.5" font-weight="700" fill="#EDF3FC" text-anchor="start">只读预检</text>
+<text x="44" y="204" font-family="'Microsoft YaHei','PingFang SC','Noto Sans CJK SC','Segoe UI',Arial,sans-serif" font-size="11.8" font-weight="400" fill="#B4C4DC" text-anchor="start">估算范围、容量与检查项；阻断错误与警告分离</text>
+<line x1="172" y1="198" x2="180" y2="198" stroke="#86A0FF" stroke-width="1.8" stroke-linecap="round" opacity="1"/>
+<path d="M176 194 l4 4 -4 4" fill="none" stroke="#86A0FF" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" opacity="1"/>
+<rect x="182" y="100" width="140" height="210" rx="10" fill="#142238" stroke="#2B405F" stroke-width="1.2"/>
+<rect x="182" y="100" width="140" height="4" rx="2" fill="#86A0FF" stroke="none" stroke-width="1"/>
+<circle cx="208" cy="132" r="16" fill="#1D3058" stroke="none" stroke-width="1" opacity="1"/>
+<text x="208" y="137" font-family="'Cascadia Mono','Consolas','SFMono-Regular',Menlo,monospace" font-size="12" font-weight="800" fill="#86A0FF" text-anchor="middle">02</text>
+<text x="196" y="174" font-family="'Microsoft YaHei','PingFang SC','Noto Sans CJK SC','Segoe UI',Arial,sans-serif" font-size="14.5" font-weight="700" fill="#EDF3FC" text-anchor="start">明确授权</text>
+<text x="196" y="204" font-family="'Microsoft YaHei','PingFang SC','Noto Sans CJK SC','Segoe UI',Arial,sans-serif" font-size="11.8" font-weight="400" fill="#B4C4DC" text-anchor="start">准备页勾选授权 +</text>
+<text x="196" y="221" font-family="'Microsoft YaHei','PingFang SC','Noto Sans CJK SC','Segoe UI',Arial,sans-serif" font-size="11.8" font-weight="400" fill="#B4C4DC" text-anchor="start">后端 authorized</text>
+<text x="196" y="238" font-family="'Microsoft YaHei','PingFang SC','Noto Sans CJK SC','Segoe UI',Arial,sans-serif" font-size="11.8" font-weight="400" fill="#B4C4DC" text-anchor="start">双重约束</text>
+<line x1="324" y1="198" x2="332" y2="198" stroke="#86A0FF" stroke-width="1.8" stroke-linecap="round" opacity="1"/>
+<path d="M328 194 l4 4 -4 4" fill="none" stroke="#86A0FF" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" opacity="1"/>
+<rect x="334" y="100" width="140" height="210" rx="10" fill="#142238" stroke="#2B405F" stroke-width="1.2"/>
+<rect x="334" y="100" width="140" height="4" rx="2" fill="#86A0FF" stroke="none" stroke-width="1"/>
+<circle cx="360" cy="132" r="16" fill="#1D3058" stroke="none" stroke-width="1" opacity="1"/>
+<text x="360" y="137" font-family="'Cascadia Mono','Consolas','SFMono-Regular',Menlo,monospace" font-size="12" font-weight="800" fill="#86A0FF" text-anchor="middle">03</text>
+<text x="348" y="174" font-family="'Microsoft YaHei','PingFang SC','Noto Sans CJK SC','Segoe UI',Arial,sans-serif" font-size="14.5" font-weight="700" fill="#EDF3FC" text-anchor="start">退出 DSH</text>
+<text x="348" y="204" font-family="'Microsoft YaHei','PingFang SC','Noto Sans CJK SC','Segoe UI',Arial,sans-serif" font-size="11.8" font-weight="400" fill="#B4C4DC" text-anchor="start">保存工作，正常退出全部实例（含托盘）并静默检测</text>
+<line x1="476" y1="198" x2="484" y2="198" stroke="#86A0FF" stroke-width="1.8" stroke-linecap="round" opacity="1"/>
+<path d="M480 194 l4 4 -4 4" fill="none" stroke="#86A0FF" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" opacity="1"/>
+<rect x="486" y="100" width="140" height="210" rx="10" fill="#142238" stroke="#2B405F" stroke-width="1.2"/>
+<rect x="486" y="100" width="140" height="4" rx="2" fill="#86A0FF" stroke="none" stroke-width="1"/>
+<circle cx="512" cy="132" r="16" fill="#1D3058" stroke="none" stroke-width="1" opacity="1"/>
+<text x="512" y="137" font-family="'Cascadia Mono','Consolas','SFMono-Regular',Menlo,monospace" font-size="12" font-weight="800" fill="#86A0FF" text-anchor="middle">04</text>
+<text x="500" y="174" font-family="'Microsoft YaHei','PingFang SC','Noto Sans CJK SC','Segoe UI',Arial,sans-serif" font-size="14.5" font-weight="700" fill="#EDF3FC" text-anchor="start">扫描与脱敏</text>
+<text x="500" y="204" font-family="'Microsoft YaHei','PingFang SC','Noto Sans CJK SC','Segoe UI',Arial,sans-serif" font-size="11.8" font-weight="400" fill="#B4C4DC" text-anchor="start">域分类、凭据文件排除与</text>
+<text x="500" y="221" font-family="'Microsoft YaHei','PingFang SC','Noto Sans CJK SC','Segoe UI',Arial,sans-serif" font-size="11.8" font-weight="400" fill="#B4C4DC" text-anchor="start">JSON/YAML</text>
+<text x="500" y="238" font-family="'Microsoft YaHei','PingFang SC','Noto Sans CJK SC','Segoe UI',Arial,sans-serif" font-size="11.8" font-weight="400" fill="#B4C4DC" text-anchor="start">字段清空</text>
+<line x1="628" y1="198" x2="636" y2="198" stroke="#86A0FF" stroke-width="1.8" stroke-linecap="round" opacity="1"/>
+<path d="M632 194 l4 4 -4 4" fill="none" stroke="#86A0FF" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" opacity="1"/>
+<rect x="638" y="100" width="140" height="210" rx="10" fill="#142238" stroke="#2B405F" stroke-width="1.2"/>
+<rect x="638" y="100" width="140" height="4" rx="2" fill="#86A0FF" stroke="none" stroke-width="1"/>
+<circle cx="664" cy="132" r="16" fill="#1D3058" stroke="none" stroke-width="1" opacity="1"/>
+<text x="664" y="137" font-family="'Cascadia Mono','Consolas','SFMono-Regular',Menlo,monospace" font-size="12" font-weight="800" fill="#86A0FF" text-anchor="middle">05</text>
+<text x="652" y="174" font-family="'Microsoft YaHei','PingFang SC','Noto Sans CJK SC','Segoe UI',Arial,sans-serif" font-size="14.5" font-weight="700" fill="#EDF3FC" text-anchor="start">复制与索引</text>
+<text x="652" y="204" font-family="'Microsoft YaHei','PingFang SC','Noto Sans CJK SC','Segoe UI',Arial,sans-serif" font-size="11.8" font-weight="400" fill="#B4C4DC" text-anchor="start">流式复制原始格式，生成</text>
+<text x="652" y="221" font-family="'Microsoft YaHei','PingFang SC','Noto Sans CJK SC','Segoe UI',Arial,sans-serif" font-size="11.8" font-weight="400" fill="#B4C4DC" text-anchor="start">README / docs /</text>
+<text x="652" y="238" font-family="'Microsoft YaHei','PingFang SC','Noto Sans CJK SC','Segoe UI',Arial,sans-serif" font-size="11.8" font-weight="400" fill="#B4C4DC" text-anchor="start">index</text>
+<line x1="780" y1="198" x2="788" y2="198" stroke="#86A0FF" stroke-width="1.8" stroke-linecap="round" opacity="1"/>
+<path d="M784 194 l4 4 -4 4" fill="none" stroke="#86A0FF" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" opacity="1"/>
+<rect x="790" y="100" width="140" height="210" rx="10" fill="#142238" stroke="#2B405F" stroke-width="1.2"/>
+<rect x="790" y="100" width="140" height="4" rx="2" fill="#52D7AE" stroke="none" stroke-width="1"/>
+<circle cx="816" cy="132" r="16" fill="#1D3058" stroke="none" stroke-width="1" opacity="1"/>
+<text x="816" y="137" font-family="'Cascadia Mono','Consolas','SFMono-Regular',Menlo,monospace" font-size="12" font-weight="800" fill="#86A0FF" text-anchor="middle">06</text>
+<text x="804" y="174" font-family="'Microsoft YaHei','PingFang SC','Noto Sans CJK SC','Segoe UI',Arial,sans-serif" font-size="14.5" font-weight="700" fill="#EDF3FC" text-anchor="start">校验与提交</text>
+<text x="804" y="204" font-family="'Microsoft YaHei','PingFang SC','Noto Sans CJK SC','Segoe UI',Arial,sans-serif" font-size="11.8" font-weight="400" fill="#B4C4DC" text-anchor="start">逐文件 SHA-256</text>
+<text x="804" y="221" font-family="'Microsoft YaHei','PingFang SC','Noto Sans CJK SC','Segoe UI',Arial,sans-serif" font-size="11.8" font-weight="400" fill="#B4C4DC" text-anchor="start">复核，临时目录重命名原子提交</text>
+<rect x="30" y="328" width="900" height="52" rx="9" fill="#1B2D48" stroke="#20344F" stroke-width="1"/>
+<circle cx="54" cy="354" r="10" fill="#143B33" stroke="none" stroke-width="1" opacity="1"/>
+<path d="M49.5 354 l3 3 6 -6" fill="none" stroke="#52D7AE" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" opacity="1"/>
+<text x="74" y="350" font-family="'Microsoft YaHei','PingFang SC','Noto Sans CJK SC','Segoe UI',Arial,sans-serif" font-size="13" font-weight="400" fill="#B4C4DC" text-anchor="start">安全边界：目标已存在即明确失败（TARGET_EXISTS），从不覆盖；未完成目录不会发布为有效备份；不新增恢复按钮或恢复命令。</text>
+</svg>

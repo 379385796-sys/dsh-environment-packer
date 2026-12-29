@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 520 838" width="520" height="838" role="img" aria-label="离线冷备份流水线（移动端）">
+  <title>离线冷备份流水线（移动端）</title>
+  <desc>竖版六阶段流程</desc>
+  <defs>
+    <clipPath id="frame"><rect x="0" y="0" width="520" height="838" rx="18"/></clipPath>
+  </defs>
+<rect x="0" y="0" width="520" height="838" rx="16" fill="#0C1524" stroke="#2B405F" stroke-width="1.2"/>
+<text x="26" y="44" font-family="'Microsoft YaHei','PingFang SC','Noto Sans CJK SC','Segoe UI',Arial,sans-serif" font-size="22" font-weight="800" fill="#EDF3FC" text-anchor="start">Cold-backup pipeline</text>
+<text x="26" y="70" font-family="'Microsoft YaHei','PingFang SC','Noto Sans CJK SC','Segoe UI',Arial,sans-serif" font-size="13.5" font-weight="400" fill="#8296B2" text-anchor="start">Standalone assistant · unique lock · never overwrites</text>
+<rect x="20" y="94" width="480" height="96" rx="10" fill="#142238" stroke="#2B405F" stroke-width="1.2"/>
+<circle cx="48" cy="122" r="16" fill="#1D3058" stroke="none" stroke-width="1" opacity="1"/>
+<text x="48" y="127" font-family="'Cascadia Mono','Consolas','SFMono-Regular',Menlo,monospace" font-size="12" font-weight="800" fill="#86A0FF" text-anchor="middle">01</text>
+<text x="78" y="127" font-family="'Microsoft YaHei','PingFang SC','Noto Sans CJK SC','Segoe UI',Arial,sans-serif" font-size="16" font-weight="700" fill="#EDF3FC" text-anchor="start">Read-only preflight</text>
+<text x="38" y="158" font-family="'Microsoft YaHei','PingFang SC','Noto Sans CJK SC','Segoe UI',Arial,sans-serif" font-size="13" font-weight="400" fill="#B4C4DC" text-anchor="start">Estimate scope and size; separate blockers from warnings</text>
+<line x1="48" y1="190" x2="48" y2="202" stroke="#86A0FF" stroke-width="1.6" stroke-linecap="round" stroke-dasharray="3 3" opacity="1"/>
+<rect x="20" y="202" width="480" height="96" rx="10" fill="#142238" stroke="#2B405F" stroke-width="1.2"/>
+<circle cx="48" cy="230" r="16" fill="#1D3058" stroke="none" stroke-width="1" opacity="1"/>
+<text x="48" y="235" font-family="'Cascadia Mono','Consolas','SFMono-Regular',Menlo,monospace" font-size="12" font-weight="800" fill="#86A0FF" text-anchor="middle">02</text>
+<text x="78" y="235" font-family="'Microsoft YaHei','PingFang SC','Noto Sans CJK SC','Segoe UI',Arial,sans-serif" font-size="16" font-weight="700" fill="#EDF3FC" text-anchor="start">Explicit authorization</text>
+<text x="38" y="266" font-family="'Microsoft YaHei','PingFang SC','Noto Sans CJK SC','Segoe UI',Arial,sans-serif" font-size="13" font-weight="400" fill="#B4C4DC" text-anchor="start">Preparation checkbox plus backend authorized check</text>
+<line x1="48" y1="298" x2="48" y2="310" stroke="#86A0FF" stroke-width="1.6" stroke-linecap="round" stroke-dasharray="3 3" opacity="1"/>
+<rect x="20" y="310" width="480" height="96" rx="10" fill="#142238" stroke="#2B405F" stroke-width="1.2"/>
+<circle cx="48" cy="338" r="16" fill="#1D3058" stroke="none" stroke-width="1" opacity="1"/>
+<text x="48" y="343" font-family="'Cascadia Mono','Consolas','SFMono-Regular',Menlo,monospace" font-size="12" font-weight="800" fill="#86A0FF" text-anchor="middle">03</text>
+<text x="78" y="343" font-family="'Microsoft YaHei','PingFang SC','Noto Sans CJK SC','Segoe UI',Arial,sans-serif" font-size="16" font-weight="700" fill="#EDF3FC" text-anchor="start">Quit all DSH</text>
+<text x="38" y="374" font-family="'Microsoft YaHei','PingFang SC','Noto Sans CJK SC','Segoe UI',Arial,sans-serif" font-size="13" font-weight="400" fill="#B4C4DC" text-anchor="start">Save work, quit every instance including tray, wait for quiet</text>
+<line x1="48" y1="406" x2="48" y2="418" stroke="#86A0FF" stroke-width="1.6" stroke-linecap="round" stroke-dasharray="3 3" opacity="1"/>
+<rect x="20" y="418" width="480" height="96" rx="10" fill="#142238" stroke="#2B405F" stroke-width="1.2"/>
+<circle cx="48" cy="446" r="16" fill="#1D3058" stroke="none" stroke-width="1" opacity="1"/>
+<text x="48" y="451" font-family="'Cascadia Mono','Consolas','SFMono-Regular',Menlo,monospace" font-size="12" font-weight="800" fill="#86A0FF" text-anchor="middle">04</text>
+<text x="78" y="451" font-family="'Microsoft YaHei','PingFang SC','Noto Sans CJK SC','Segoe UI',Arial,sans-serif" font-size="16" font-weight="700" fill="#EDF3FC" text-anchor="start">Scan &amp; redact</text>
+<text x="38" y="482" font-family="'Microsoft YaHei','PingFang SC','Noto Sans CJK SC','Segoe UI',Arial,sans-serif" font-size="13" font-weight="400" fill="#B4C4DC" text-anchor="start">Domain discovery, credential exclusion and field clearing</text>
+<line x1="48" y1="514" x2="48" y2="526" stroke="#86A0FF" stroke-width="1.6" stroke-linecap="round" stroke-dasharray="3 3" opacity="1"/>
+<rect x="20" y="526" width="480" height="96" rx="10" fill="#142238" stroke="#2B405F" stroke-width="1.2"/>
+<circle cx="48" cy="554" r="16" fill="#1D3058" stroke="none" stroke-width="1" opacity="1"/>
+<text x="48" y="559" font-family="'Cascadia Mono','Consolas','SFMono-Regular',Menlo,monospace" font-size="12" font-weight="800" fill="#86A0FF" text-anchor="middle">05</text>
+<text x="78" y="559" font-family="'Microsoft YaHei','PingFang SC','Noto Sans CJK SC','Segoe UI',Arial,sans-serif" font-size="16" font-weight="700" fill="#EDF3FC" text-anchor="start">Copy &amp; index</text>
+<text x="38" y="590" font-family="'Microsoft YaHei','PingFang SC','Noto Sans CJK SC','Segoe UI',Arial,sans-serif" font-size="13" font-weight="400" fill="#B4C4DC" text-anchor="start">Stream original-format files; write README / docs / index</text>
+<line x1="48" y1="622" x2="48" y2="634" stroke="#86A0FF" stroke-width="1.6" stroke-linecap="round" stroke-dasharray="3 3" opacity="1"/>
+<rect x="20" y="634" width="480" height="96" rx="10" fill="#142238" stroke="#2B405F" stroke-width="1.2"/>
+<circle cx="48" cy="662" r="16" fill="#1D3058" stroke="none" stroke-width="1" opacity="1"/>
+<text x="48" y="667" font-family="'Cascadia Mono','Consolas','SFMono-Regular',Menlo,monospace" font-size="12" font-weight="800" fill="#86A0FF" text-anchor="middle">06</text>
+<text x="78" y="667" font-family="'Microsoft YaHei','PingFang SC','Noto Sans CJK SC','Segoe UI',Arial,sans-serif" font-size="16" font-weight="700" fill="#EDF3FC" text-anchor="start">Verify &amp; commit</text>
+<text x="38" y="698" font-family="'Microsoft YaHei','PingFang SC','Noto Sans CJK SC','Segoe UI',Arial,sans-serif" font-size="13" font-weight="400" fill="#B4C4DC" text-anchor="start">Per-file SHA-256 re-read, then atomic rename commit</text>
+<rect x="20" y="748" width="480" height="74" rx="9" fill="#1B2D48" stroke="#20344F" stroke-width="1"/>
+<text x="36" y="776" font-family="'Microsoft YaHei','PingFang SC','Noto Sans CJK SC','Segoe UI',Arial,sans-serif" font-size="13" font-weight="400" fill="#B4C4DC" text-anchor="start">An existing target fails loudly and is never overwritten;</text>
+<text x="36" y="795" font-family="'Microsoft YaHei','PingFang SC','Noto Sans CJK SC','Segoe UI',Arial,sans-serif" font-size="13" font-weight="400" fill="#B4C4DC" text-anchor="start">incomplete folders are never published.</text>
+</svg>

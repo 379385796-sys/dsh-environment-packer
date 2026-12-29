@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 520 760" width="520" height="760" role="img" aria-label="备份文件夹结构（移动端）">
+  <title>备份文件夹结构（移动端）</title>
+  <desc>竖版目录结构说明</desc>
+  <defs>
+    <clipPath id="frame"><rect x="0" y="0" width="520" height="760" rx="18"/></clipPath>
+  </defs>
+<rect x="0" y="0" width="520" height="760" rx="16" fill="#F3F7FC" stroke="#CBD9EB" stroke-width="1.2"/>
+<text x="26" y="44" font-family="'Microsoft YaHei','PingFang SC','Noto Sans CJK SC','Segoe UI',Arial,sans-serif" font-size="22" font-weight="800" fill="#132238" text-anchor="start">Backup folder anatomy</text>
+<text x="26" y="70" font-family="'Microsoft YaHei','PingFang SC','Noto Sans CJK SC','Segoe UI',Arial,sans-serif" font-size="13.5" font-weight="400" fill="#7589A4" text-anchor="start">Readable · verifiable · original formats</text>
+<rect x="20" y="90" width="480" height="286" rx="10" fill="#FFFFFF" stroke="#CBD9EB" stroke-width="1.2"/>
+<text x="38" y="122" font-family="'Cascadia Mono','Consolas','SFMono-Regular',Menlo,monospace" font-size="12" font-weight="700" fill="#3B5BDB" text-anchor="start">DSH-Backup-YYYYMMDD-HHMMSS/</text>
+<text x="52" y="143" font-family="'Cascadia Mono','Consolas','SFMono-Regular',Menlo,monospace" font-size="12" font-weight="600" fill="#137E5F" text-anchor="start">README.md</text>
+<text x="52" y="164" font-family="'Cascadia Mono','Consolas','SFMono-Regular',Menlo,monospace" font-size="12" font-weight="600" fill="#132238" text-anchor="start">manifest.json</text>
+<text x="52" y="185" font-family="'Cascadia Mono','Consolas','SFMono-Regular',Menlo,monospace" font-size="12" font-weight="600" fill="#137E5F" text-anchor="start">checksums.sha256</text>
+<text x="52" y="206" font-family="'Cascadia Mono','Consolas','SFMono-Regular',Menlo,monospace" font-size="12" font-weight="400" fill="#43566F" text-anchor="start">docs/01-restore.md … 05-limits.md</text>
+<text x="52" y="227" font-family="'Cascadia Mono','Consolas','SFMono-Regular',Menlo,monospace" font-size="12" font-weight="400" fill="#3B5BDB" text-anchor="start">index/plugins.json</text>
+<text x="52" y="248" font-family="'Cascadia Mono','Consolas','SFMono-Regular',Menlo,monospace" font-size="12" font-weight="400" fill="#3B5BDB" text-anchor="start">index/sessions.json</text>
+<text x="52" y="269" font-family="'Cascadia Mono','Consolas','SFMono-Regular',Menlo,monospace" font-size="12" font-weight="400" fill="#3B5BDB" text-anchor="start">index/workspaces.json</text>
+<text x="52" y="290" font-family="'Cascadia Mono','Consolas','SFMono-Regular',Menlo,monospace" font-size="12" font-weight="400" fill="#3B5BDB" text-anchor="start">index/relationships.json</text>
+<text x="52" y="311" font-family="'Cascadia Mono','Consolas','SFMono-Regular',Menlo,monospace" font-size="12" font-weight="400" fill="#3B5BDB" text-anchor="start">index/verification.json</text>
+<text x="52" y="332" font-family="'Cascadia Mono','Consolas','SFMono-Regular',Menlo,monospace" font-size="12" font-weight="400" fill="#43566F" text-anchor="start">data/  original-format files</text>
+<text x="52" y="353" font-family="'Cascadia Mono','Consolas','SFMono-Regular',Menlo,monospace" font-size="12" font-weight="400" fill="#B06612" text-anchor="start">meta/coverage.json</text>
+<rect x="20" y="392" width="480" height="106" rx="10" fill="#FFFFFF" stroke="#E1EAF5" stroke-width="1.2"/>
+<rect x="20" y="392" width="4" height="106" rx="2" fill="#3B5BDB" stroke="none" stroke-width="1"/>
+<text x="38" y="420" font-family="'Microsoft YaHei','PingFang SC','Noto Sans CJK SC','Segoe UI',Arial,sans-serif" font-size="15.5" font-weight="700" fill="#132238" text-anchor="start">Data-specific entry</text>
+<text x="38" y="446" font-family="'Microsoft YaHei','PingFang SC','Noto Sans CJK SC','Segoe UI',Arial,sans-serif" font-size="13" font-weight="400" fill="#43566F" text-anchor="start">Root README.md gives version, counting rules, gaps and restore</text>
+<text x="38" y="464" font-family="'Microsoft YaHei','PingFang SC','Noto Sans CJK SC','Segoe UI',Arial,sans-serif" font-size="13" font-weight="400" fill="#43566F" text-anchor="start">points; docs/01–05 hold full guides.</text>
+<rect x="20" y="510" width="480" height="106" rx="10" fill="#FFFFFF" stroke="#E1EAF5" stroke-width="1.2"/>
+<rect x="20" y="510" width="4" height="106" rx="2" fill="#137E5F" stroke="none" stroke-width="1"/>
+<text x="38" y="538" font-family="'Microsoft YaHei','PingFang SC','Noto Sans CJK SC','Segoe UI',Arial,sans-serif" font-size="15.5" font-weight="700" fill="#132238" text-anchor="start">Verifiable facts</text>
+<text x="38" y="564" font-family="'Microsoft YaHei','PingFang SC','Noto Sans CJK SC','Segoe UI',Arial,sans-serif" font-size="13" font-weight="400" fill="#43566F" text-anchor="start">manifest.json and checksums.sha256 record per-file hashes;</text>
+<text x="38" y="582" font-family="'Microsoft YaHei','PingFang SC','Noto Sans CJK SC','Segoe UI',Arial,sans-serif" font-size="13" font-weight="400" fill="#43566F" text-anchor="start">meta/coverage.json records gaps.</text>
+<rect x="20" y="628" width="480" height="106" rx="10" fill="#FFFFFF" stroke="#E1EAF5" stroke-width="1.2"/>
+<rect x="20" y="628" width="4" height="106" rx="2" fill="#B06612" stroke="none" stroke-width="1"/>
+<text x="38" y="656" font-family="'Microsoft YaHei','PingFang SC','Noto Sans CJK SC','Segoe UI',Arial,sans-serif" font-size="15.5" font-weight="700" fill="#132238" text-anchor="start">Structured indexes</text>
+<text x="38" y="682" font-family="'Microsoft YaHei','PingFang SC','Noto Sans CJK SC','Segoe UI',Arial,sans-serif" font-size="13" font-weight="400" fill="#43566F" text-anchor="start">plugins / sessions / workspaces / relationships expose</text>
+<text x="38" y="700" font-family="'Microsoft YaHei','PingFang SC','Noto Sans CJK SC','Segoe UI',Arial,sans-serif" font-size="13" font-weight="400" fill="#43566F" text-anchor="start">compatibility, ownership and scope.</text>
+</svg>

@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 129 26" width="129" height="26" role="img" aria-label="format backup/1">
+  <title>format backup/1</title>
+  <rect x="0.5" y="0.5" width="128" height="25" rx="6" fill="#1B283E"/>
+  <path d="M56 1 H122 a6 6 0 0 1 6 6 v12 a6 6 0 0 1 -6 6 H56 Z" fill="#137E5F"/>
+  <text x="28" y="17.2" font-family="'Cascadia Mono','Consolas','SFMono-Regular',Menlo,monospace" font-size="10.5" font-weight="600" fill="#D7E2F2" text-anchor="middle">format</text>
+  <text x="92" y="17.2" font-family="'Cascadia Mono','Consolas','SFMono-Regular',Menlo,monospace" font-size="10.5" font-weight="700" fill="#FFFFFF" text-anchor="middle">backup/1</text>
+</svg>

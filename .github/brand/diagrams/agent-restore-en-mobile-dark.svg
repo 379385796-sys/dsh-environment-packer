@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 520 796" width="520" height="796" role="img" aria-label="自然语言恢复流程（移动端）">
+  <title>自然语言恢复流程（移动端）</title>
+  <desc>竖版五步恢复流程</desc>
+  <defs>
+    <clipPath id="frame"><rect x="0" y="0" width="520" height="796" rx="18"/></clipPath>
+  </defs>
+<rect x="0" y="0" width="520" height="796" rx="16" fill="#0C1524" stroke="#2B405F" stroke-width="1.2"/>
+<text x="26" y="44" font-family="'Microsoft YaHei','PingFang SC','Noto Sans CJK SC','Segoe UI',Arial,sans-serif" font-size="22" font-weight="800" fill="#EDF3FC" text-anchor="start">NL restore flow</text>
+<text x="26" y="70" font-family="'Microsoft YaHei','PingFang SC','Noto Sans CJK SC','Segoe UI',Arial,sans-serif" font-size="13.5" font-weight="600" fill="#F2B866" text-anchor="start">Run by the target Agent · not built into Packer</text>
+<rect x="20" y="92" width="480" height="106" rx="10" fill="#142238" stroke="#2B405F" stroke-width="1.2"/>
+<circle cx="48" cy="120" r="15" fill="#143B33" stroke="none" stroke-width="1" opacity="1"/>
+<text x="48" y="125" font-family="'Cascadia Mono','Consolas','SFMono-Regular',Menlo,monospace" font-size="12.5" font-weight="800" fill="#52D7AE" text-anchor="middle">1</text>
+<text x="76" y="125" font-family="'Microsoft YaHei','PingFang SC','Noto Sans CJK SC','Segoe UI',Arial,sans-serif" font-size="15.5" font-weight="700" fill="#EDF3FC" text-anchor="start">Path + intent</text>
+<text x="38" y="154" font-family="'Microsoft YaHei','PingFang SC','Noto Sans CJK SC','Segoe UI',Arial,sans-serif" font-size="12.8" font-weight="400" fill="#B4C4DC" text-anchor="start">Give the backup folder path to an Agent in the target DSH and</text>
+<text x="38" y="172" font-family="'Microsoft YaHei','PingFang SC','Noto Sans CJK SC','Segoe UI',Arial,sans-serif" font-size="12.8" font-weight="400" fill="#B4C4DC" text-anchor="start">describe your request</text>
+<line x1="48" y1="198" x2="48" y2="210" stroke="#52D7AE" stroke-width="1.5" stroke-linecap="round" stroke-dasharray="3 3" opacity="1"/>
+<rect x="20" y="210" width="480" height="106" rx="10" fill="#142238" stroke="#2B405F" stroke-width="1.2"/>
+<circle cx="48" cy="238" r="15" fill="#143B33" stroke="none" stroke-width="1" opacity="1"/>
+<text x="48" y="243" font-family="'Cascadia Mono','Consolas','SFMono-Regular',Menlo,monospace" font-size="12.5" font-weight="800" fill="#52D7AE" text-anchor="middle">2</text>
+<text x="76" y="243" font-family="'Microsoft YaHei','PingFang SC','Noto Sans CJK SC','Segoe UI',Arial,sans-serif" font-size="15.5" font-weight="700" fill="#EDF3FC" text-anchor="start">Verify read-only</text>
+<text x="38" y="272" font-family="'Microsoft YaHei','PingFang SC','Noto Sans CJK SC','Segoe UI',Arial,sans-serif" font-size="12.8" font-weight="400" fill="#B4C4DC" text-anchor="start">Check checksums.sha256, read manifest, coverage gaps and version</text>
+<text x="38" y="290" font-family="'Microsoft YaHei','PingFang SC','Noto Sans CJK SC','Segoe UI',Arial,sans-serif" font-size="12.8" font-weight="400" fill="#B4C4DC" text-anchor="start">differences</text>
+<line x1="48" y1="316" x2="48" y2="328" stroke="#52D7AE" stroke-width="1.5" stroke-linecap="round" stroke-dasharray="3 3" opacity="1"/>
+<rect x="20" y="328" width="480" height="106" rx="10" fill="#142238" stroke="#2B405F" stroke-width="1.2"/>
+<circle cx="48" cy="356" r="15" fill="#143B33" stroke="none" stroke-width="1" opacity="1"/>
+<text x="48" y="361" font-family="'Cascadia Mono','Consolas','SFMono-Regular',Menlo,monospace" font-size="12.5" font-weight="800" fill="#52D7AE" text-anchor="middle">3</text>
+<text x="76" y="361" font-family="'Microsoft YaHei','PingFang SC','Noto Sans CJK SC','Segoe UI',Arial,sans-serif" font-size="15.5" font-weight="700" fill="#EDF3FC" text-anchor="start">Confirm decisions</text>
+<text x="38" y="390" font-family="'Microsoft YaHei','PingFang SC','Noto Sans CJK SC','Segoe UI',Arial,sans-serif" font-size="12.8" font-weight="400" fill="#B4C4DC" text-anchor="start">Pause on overwrite, merge, incompatible plugins and missing</text>
+<text x="38" y="408" font-family="'Microsoft YaHei','PingFang SC','Noto Sans CJK SC','Segoe UI',Arial,sans-serif" font-size="12.8" font-weight="400" fill="#B4C4DC" text-anchor="start">runtimes</text>
+<line x1="48" y1="434" x2="48" y2="446" stroke="#52D7AE" stroke-width="1.5" stroke-linecap="round" stroke-dasharray="3 3" opacity="1"/>
+<rect x="20" y="446" width="480" height="106" rx="10" fill="#142238" stroke="#2B405F" stroke-width="1.2"/>
+<circle cx="48" cy="474" r="15" fill="#143B33" stroke="none" stroke-width="1" opacity="1"/>
+<text x="48" y="479" font-family="'Cascadia Mono','Consolas','SFMono-Regular',Menlo,monospace" font-size="12.5" font-weight="800" fill="#52D7AE" text-anchor="middle">4</text>
+<text x="76" y="479" font-family="'Microsoft YaHei','PingFang SC','Noto Sans CJK SC','Segoe UI',Arial,sans-serif" font-size="15.5" font-weight="700" fill="#EDF3FC" text-anchor="start">Restore as authorized</text>
+<text x="38" y="508" font-family="'Microsoft YaHei','PingFang SC','Noto Sans CJK SC','Segoe UI',Arial,sans-serif" font-size="12.8" font-weight="400" fill="#B4C4DC" text-anchor="start">Restore or merge only as intended; preserve existing sessions,</text>
+<text x="38" y="526" font-family="'Microsoft YaHei','PingFang SC','Noto Sans CJK SC','Segoe UI',Arial,sans-serif" font-size="12.8" font-weight="400" fill="#B4C4DC" text-anchor="start">credentials and model config</text>
+<line x1="48" y1="552" x2="48" y2="564" stroke="#52D7AE" stroke-width="1.5" stroke-linecap="round" stroke-dasharray="3 3" opacity="1"/>
+<rect x="20" y="564" width="480" height="106" rx="10" fill="#142238" stroke="#2B405F" stroke-width="1.2"/>
+<circle cx="48" cy="592" r="15" fill="#143B33" stroke="none" stroke-width="1" opacity="1"/>
+<text x="48" y="597" font-family="'Cascadia Mono','Consolas','SFMono-Regular',Menlo,monospace" font-size="12.5" font-weight="800" fill="#52D7AE" text-anchor="middle">5</text>
+<text x="76" y="597" font-family="'Microsoft YaHei','PingFang SC','Noto Sans CJK SC','Segoe UI',Arial,sans-serif" font-size="15.5" font-weight="700" fill="#EDF3FC" text-anchor="start">Start &amp; verify</text>
+<text x="38" y="626" font-family="'Microsoft YaHei','PingFang SC','Noto Sans CJK SC','Segoe UI',Arial,sans-serif" font-size="12.8" font-weight="400" fill="#B4C4DC" text-anchor="start">Start DSH and check sessions, plugins and data; keep both</text>
+<text x="38" y="644" font-family="'Microsoft YaHei','PingFang SC','Noto Sans CJK SC','Segoe UI',Arial,sans-serif" font-size="12.8" font-weight="400" fill="#B4C4DC" text-anchor="start">originals for unsafe binary merges</text>
+<rect x="20" y="692" width="480" height="88" rx="9" fill="#1B2D48" stroke="#20344F" stroke-width="1"/>
+<text x="36" y="720" font-family="'Microsoft YaHei','PingFang SC','Noto Sans CJK SC','Segoe UI',Arial,sans-serif" font-size="13" font-weight="400" fill="#B4C4DC" text-anchor="start">API keys must be re-entered; legacy ZIP is incompatible; backups</text>
+<text x="36" y="739" font-family="'Microsoft YaHei','PingFang SC','Noto Sans CJK SC','Segoe UI',Arial,sans-serif" font-size="13" font-weight="400" fill="#B4C4DC" text-anchor="start">are unencrypted — set clear authorization.</text>
+</svg>

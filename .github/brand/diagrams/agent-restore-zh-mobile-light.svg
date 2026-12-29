@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 520 796" width="520" height="796" role="img" aria-label="自然语言恢复流程（移动端）">
+  <title>自然语言恢复流程（移动端）</title>
+  <desc>竖版五步恢复流程</desc>
+  <defs>
+    <clipPath id="frame"><rect x="0" y="0" width="520" height="796" rx="18"/></clipPath>
+  </defs>
+<rect x="0" y="0" width="520" height="796" rx="16" fill="#F3F7FC" stroke="#CBD9EB" stroke-width="1.2"/>
+<text x="26" y="44" font-family="'Microsoft YaHei','PingFang SC','Noto Sans CJK SC','Segoe UI',Arial,sans-serif" font-size="22" font-weight="800" fill="#132238" text-anchor="start">自然语言恢复流程</text>
+<text x="26" y="70" font-family="'Microsoft YaHei','PingFang SC','Noto Sans CJK SC','Segoe UI',Arial,sans-serif" font-size="13.5" font-weight="600" fill="#B06612" text-anchor="start">由目标环境的 Agent 执行 · 非 Packer 内置</text>
+<rect x="20" y="92" width="480" height="106" rx="10" fill="#FFFFFF" stroke="#CBD9EB" stroke-width="1.2"/>
+<circle cx="48" cy="120" r="15" fill="#DFF5EC" stroke="none" stroke-width="1" opacity="1"/>
+<text x="48" y="125" font-family="'Cascadia Mono','Consolas','SFMono-Regular',Menlo,monospace" font-size="12.5" font-weight="800" fill="#137E5F" text-anchor="middle">1</text>
+<text x="76" y="125" font-family="'Microsoft YaHei','PingFang SC','Noto Sans CJK SC','Segoe UI',Arial,sans-serif" font-size="15.5" font-weight="700" fill="#132238" text-anchor="start">提供路径与意图</text>
+<text x="38" y="154" font-family="'Microsoft YaHei','PingFang SC','Noto Sans CJK SC','Segoe UI',Arial,sans-serif" font-size="12.8" font-weight="400" fill="#43566F" text-anchor="start">将备份文件夹路径交给目标 DSH 的 Agent，用自然语言说明要恢复什么</text>
+<line x1="48" y1="198" x2="48" y2="210" stroke="#137E5F" stroke-width="1.5" stroke-linecap="round" stroke-dasharray="3 3" opacity="1"/>
+<rect x="20" y="210" width="480" height="106" rx="10" fill="#FFFFFF" stroke="#CBD9EB" stroke-width="1.2"/>
+<circle cx="48" cy="238" r="15" fill="#DFF5EC" stroke="none" stroke-width="1" opacity="1"/>
+<text x="48" y="243" font-family="'Cascadia Mono','Consolas','SFMono-Regular',Menlo,monospace" font-size="12.5" font-weight="800" fill="#137E5F" text-anchor="middle">2</text>
+<text x="76" y="243" font-family="'Microsoft YaHei','PingFang SC','Noto Sans CJK SC','Segoe UI',Arial,sans-serif" font-size="15.5" font-weight="700" fill="#132238" text-anchor="start">只读校验与判断</text>
+<text x="38" y="272" font-family="'Microsoft YaHei','PingFang SC','Noto Sans CJK SC','Segoe UI',Arial,sans-serif" font-size="12.8" font-weight="400" fill="#43566F" text-anchor="start">校验 checksums.sha256，读取 manifest、覆盖缺口及源/目标版本差异</text>
+<line x1="48" y1="316" x2="48" y2="328" stroke="#137E5F" stroke-width="1.5" stroke-linecap="round" stroke-dasharray="3 3" opacity="1"/>
+<rect x="20" y="328" width="480" height="106" rx="10" fill="#FFFFFF" stroke="#CBD9EB" stroke-width="1.2"/>
+<circle cx="48" cy="356" r="15" fill="#DFF5EC" stroke="none" stroke-width="1" opacity="1"/>
+<text x="48" y="361" font-family="'Cascadia Mono','Consolas','SFMono-Regular',Menlo,monospace" font-size="12.5" font-weight="800" fill="#137E5F" text-anchor="middle">3</text>
+<text x="76" y="361" font-family="'Microsoft YaHei','PingFang SC','Noto Sans CJK SC','Segoe UI',Arial,sans-serif" font-size="15.5" font-weight="700" fill="#132238" text-anchor="start">暂停确认关键决定</text>
+<text x="38" y="390" font-family="'Microsoft YaHei','PingFang SC','Noto Sans CJK SC','Segoe UI',Arial,sans-serif" font-size="12.8" font-weight="400" fill="#43566F" text-anchor="start">覆盖、合并、不兼容插件与缺失运行时等事项先向你确认</text>
+<line x1="48" y1="434" x2="48" y2="446" stroke="#137E5F" stroke-width="1.5" stroke-linecap="round" stroke-dasharray="3 3" opacity="1"/>
+<rect x="20" y="446" width="480" height="106" rx="10" fill="#FFFFFF" stroke="#CBD9EB" stroke-width="1.2"/>
+<circle cx="48" cy="474" r="15" fill="#DFF5EC" stroke="none" stroke-width="1" opacity="1"/>
+<text x="48" y="479" font-family="'Cascadia Mono','Consolas','SFMono-Regular',Menlo,monospace" font-size="12.5" font-weight="800" fill="#137E5F" text-anchor="middle">4</text>
+<text x="76" y="479" font-family="'Microsoft YaHei','PingFang SC','Noto Sans CJK SC','Segoe UI',Arial,sans-serif" font-size="15.5" font-weight="700" fill="#132238" text-anchor="start">按授权恢复</text>
+<text x="38" y="508" font-family="'Microsoft YaHei','PingFang SC','Noto Sans CJK SC','Segoe UI',Arial,sans-serif" font-size="12.8" font-weight="400" fill="#43566F" text-anchor="start">按你的意愿恢复或合并数据，保留不该覆盖的现有会话、凭据与模型配置</text>
+<line x1="48" y1="552" x2="48" y2="564" stroke="#137E5F" stroke-width="1.5" stroke-linecap="round" stroke-dasharray="3 3" opacity="1"/>
+<rect x="20" y="564" width="480" height="106" rx="10" fill="#FFFFFF" stroke="#CBD9EB" stroke-width="1.2"/>
+<circle cx="48" cy="592" r="15" fill="#DFF5EC" stroke="none" stroke-width="1" opacity="1"/>
+<text x="48" y="597" font-family="'Cascadia Mono','Consolas','SFMono-Regular',Menlo,monospace" font-size="12.5" font-weight="800" fill="#137E5F" text-anchor="middle">5</text>
+<text x="76" y="597" font-family="'Microsoft YaHei','PingFang SC','Noto Sans CJK SC','Segoe UI',Arial,sans-serif" font-size="15.5" font-weight="700" fill="#132238" text-anchor="start">启动并验证</text>
+<text x="38" y="626" font-family="'Microsoft YaHei','PingFang SC','Noto Sans CJK SC','Segoe UI',Arial,sans-serif" font-size="12.8" font-weight="400" fill="#43566F" text-anchor="start">启动 DSH，核对会话、插件与数据；无法安全合并的二进制保留双方原件</text>
+<rect x="20" y="692" width="480" height="88" rx="9" fill="#EBF2FB" stroke="#E1EAF5" stroke-width="1"/>
+<text x="36" y="720" font-family="'Microsoft YaHei','PingFang SC','Noto Sans CJK SC','Segoe UI',Arial,sans-serif" font-size="13" font-weight="400" fill="#43566F" text-anchor="start">API Key 需重新填写；旧版 ZIP 不兼容；备份未加密，请明确授权范围。</text>
+</svg>

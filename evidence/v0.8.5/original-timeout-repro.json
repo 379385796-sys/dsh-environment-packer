@@ -1,0 +1,45 @@
+{
+  "mode": "scaled-time comparison (15s stands in for the fixed 30min total timer; not a 30-minute wall-clock run)",
+  "realFieldTimeoutEvidence": {
+    "taskIdPrefix": "aa406c5c",
+    "error": "BACKUP_TIMEOUT",
+    "phase": "failed",
+    "files": 0,
+    "terminalAtIso": "2026-12-30T08:25:16.143Z"
+  },
+  "armV084": {
+    "arm": "v084-fixed-cap",
+    "useV084": true,
+    "scaledBudgetMs": 15000,
+    "exitCode": 1,
+    "elapsedMs": 30602,
+    "terminalError": "BACKUP_TIMEOUT",
+    "terminalPhase": "failed",
+    "maxFilesObservedInStatus": 40,
+    "msSinceLastFileIncreaseAtExit": 2313,
+    "stallDiagnostic": [
+      {
+        "event": "failed",
+        "code": "BACKUP_TIMEOUT",
+        "details": null
+      }
+    ],
+    "stderrTail": "",
+    "writerExitCode": null
+  },
+  "armV085": {
+    "arm": "v085-progress-watchdog",
+    "useV084": false,
+    "scaledBudgetMs": 15000,
+    "exitCode": 0,
+    "elapsedMs": 35877,
+    "terminalError": null,
+    "terminalPhase": "success",
+    "maxFilesObservedInStatus": 73,
+    "msSinceLastFileIncreaseAtExit": 616,
+    "stallDiagnostic": [],
+    "stderrTail": "",
+    "writerExitCode": null
+  },
+  "conclusion": "Under identical continuous slow I/O exceeding 15s, v0.8.4 fixed total wall-clock timer aborts an actively progressing task with BACKUP_TIMEOUT, while v0.8.5 progress-based watchdog completes successfully."
+}

@@ -40,7 +40,8 @@ if (!isMainThread) {
         parentPort.postMessage({leaseStage:'ready',leaseOpened:lease.files,leaseTotal:files.length});
       },
       onPhase:phase=>parentPort.postMessage({phase}),onFile:(files)=>parentPort.postMessage({files}),
-      onScanProgress:s=>parentPort.postMessage({scanFiles:s.files,scanDirectories:s.directories}),
+      onScanProgress:s=>parentPort.postMessage({scanFiles:s.files,scanVisited:s.visited??s.files}),
+      onIoProgress:value=>parentPort.postMessage({ioBytes:value}),
       onVerify:(verified,verifyTotal)=>parentPort.postMessage({verified,verifyTotal}),
       beforeCommit:()=>{
         // Final commit safety gate: retry bounded communication failures of probe
@@ -79,7 +80,7 @@ if (!isMainThread) {
     const lock=path.join(path.dirname(dir),'active.lock');
     if(fs.readFileSync(lock,'utf8')!==job.id) fail('TASK_LOCK_LOST');
     let phase='waiting',files=0,scanFiles=0,finished=false,writers=0,exitConfirmed=false,quitVerified=false,verified=0,verifyTotal=null;
-    let leaseStage=null,leaseOpened=0,lastProgressAt=Date.now(),lastLeaseKey='';
+    let leaseStage=null,leaseOpened=0,lastProgressAt=Date.now(),lastLeaseKey='',ioBytes=0,scanVisited=0;
     const status=extra=>{guard.assertHeld();writeRecord(path.join(dir,'status.json'),{id:job.id,phase,files,scanFiles,leaseStage,leaseOpened,writers,exitConfirmed,quitVerified,verified,verifyTotal,at:Date.now(),...extra});};
     const guardedStatus=()=>{try{status();}catch(e){asyncFailure=codeOf(e);if(bits)Atomics.store(bits,0,1);diagnostic('status-write-failed',asyncFailure);}};
     const cancel=()=>fs.existsSync(path.join(dir,'cancel'));
@@ -147,7 +148,7 @@ if (!isMainThread) {
     if((await queryWriters()).length) fail('WRITERS_RESTARTED');
     validateJob(job);
     const flag=new SharedArrayBuffer(4);bits=new Int32Array(flag);
-    phase='scanning';status();
+    phase='scanning';lastProgressAt=Date.now();status();
     worker=new Worker(new URL(import.meta.url),{workerData:{job,uiPid,flag}});
     let gateFailure;
     monitor=setInterval(()=>{
@@ -185,7 +186,8 @@ if (!isMainThread) {
         try {
         if(m.phase&&m.phase!==phase){phase=m.phase;lastProgressAt=Date.now();}else if(m.phase)phase=m.phase;
         if(m.files!==undefined){if(m.files>files)lastProgressAt=Date.now();files=m.files;}
-        if(m.scanFiles!==undefined){if(m.scanFiles>scanFiles){lastProgressAt=Date.now();}scanFiles=m.scanFiles;}
+        if(m.scanFiles!==undefined){if(m.scanFiles>scanFiles||(m.scanVisited||0)>scanVisited){lastProgressAt=Date.now();}scanFiles=m.scanFiles;scanVisited=m.scanVisited||scanVisited;}
+        if(m.ioBytes!==undefined){if(m.ioBytes>ioBytes){ioBytes=m.ioBytes;lastProgressAt=Date.now();}}
         if(m.leaseStage){const key=`${m.leaseStage}:${m.leaseOpened||0}`;if(key!==lastLeaseKey){lastLeaseKey=key;lastProgressAt=Date.now();}leaseStage=m.leaseStage;leaseOpened=m.leaseOpened||0;}
         if(m.verified!==undefined){if(m.verified>verified)lastProgressAt=Date.now();verified=m.verified;verifyTotal=m.verifyTotal;}
         if(m.error) {finished=true;reject(Object.assign(new Error(m.error),{code:gateFailure||m.error}));}

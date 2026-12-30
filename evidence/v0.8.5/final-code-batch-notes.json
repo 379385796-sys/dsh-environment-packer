@@ -1,0 +1,20 @@
+{
+  "finalCodeBatch": {
+    "exitCode": 1,
+    "passed": 30,
+    "total": 32,
+    "elapsedMs": 1848386
+  },
+  "folder-capacity-test.mjs": {
+    "batch": "timedOut=true at 1500.07s in test's own fixture cleanup AFTER printing PASS at 749.9s (files=62128, bytes=2338776108, singleFileBytes=136314880, gigabytes=2.18)",
+    "priorStandaloneEvidence": "exit 0 PASS, 31.0min total (see standalone-verified-entries.json)"
+  },
+  "assistant-minimize-test.ps1": {
+    "batch": "exit 1, RESTORE_PAINT_DIFF_light_1 0.440 (threshold 0.08) under batch load",
+    "finalCodeStandaloneRetest": {
+      "command": "assistant-minimize-test.ps1 standalone (STA, isolated TestRoot)",
+      "exitCode": 0,
+      "stdoutObserved": "PASS minimize/restore: 8 checks"
+    }
+  }
+}

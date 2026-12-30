@@ -1,202 +1,113 @@
 # v0.8.5 — 慢速存储可靠性修复（Slow Storage Reliability）
 
-
-
-发布日期：2026-12-30（本地候选验收）  
-
+发布日期：2026-12-30  
 适用宿主：DSH 0.4.0-rc.1（Windows x64）  
-
 备份格式：`dsh-environment-backup/1`（与 v0.7.6–v0.8.4 兼容）
-
-
 
 > 本版本只解决慢速存储（机械硬盘）环境下的正式备份超时问题。预检查继续沿用 v0.8.4 的毫秒级轻量只读实现，设置页继续跟随宿主主题，正式备份的范围、SHA-256 重读校验、覆盖审计与凭据保护不削弱。Packer 只负责备份；恢复由目标 DSH 中的 Agent 按自然语言完成，无恢复按钮或恢复 CLI。
 
-
-
-## 1. 根因分析（含真实任务证据）
-
-
+## 1. 根因分析（含真实任务证据与复现）
 
 ### 1.1 现场证据
 
-
-
-对本机 `.dsh/.packer-cold` 历史任务记录做只读有界投影，最近一次失败任务（ID `aa406c5c89787834f173d76f1fefd7c7`）的 `terminal.json` 为：
-
-
+对本机 `.dsh/.packer-cold` 历史任务记录做只读有界投影，失败任务（ID `aa406c5c89787834f173d76f1fefd7c7`）的 `terminal.json` 记录：
 
 - `phase: "failed"`，`error: "BACKUP_TIMEOUT"`，`files: 0`，`at: 1798619116143`（2026-12-30 08:25:16.143 UTC）；
+- `events.ndjson` 最后一条任务启动记录为 `2026-12-30T07:54:59.520Z`，到 `08:25:16.143Z` 正好约 **30 分钟**；
+- `files` 为 0 说明任务处于 `scanning` 阶段（Worker 内 `SCAN.inventory` 全量盘点与源读租约），尚未进入文件复制计数阶段就被 30 分钟固定总墙钟定时器杀死；同期 `status.json` 仍由协调器心跳持续刷新，说明协调器未死锁，是正常慢速盘点/租约被固定总时长误判。
 
-- `events.ndjson` 最后一条任务启动记录为 `2026-12-30T07:54:59.520Z`，之后到 `08:25:16.143Z` 正好约 **30 分钟**；
+### 1.2 原始超时场景复现（真实墙钟证据 + 缩放时间对照实验）
 
-- `files` 为 0 说明任务卡在 `scanning` 阶段（`onPhase('scanning')` 在 `new Worker` 前写入，Worker 内依次执行 `SCAN.inventory` 全量盘点与源读租约），尚未进入文件复制计数阶段就被 30 分钟硬定时器杀死。`status.json` 仍由协调器心跳持续刷新，说明协调器本身并未死锁，而是 Worker 正在慢速执行盘点/租约，被固定总时长定时器误判为超时。
+未再占用 60 分钟以上真实墙钟做两次 30 分钟空等，采用「现场真实 30 分钟记录 + 缩放时间 A/B 对照」完成复现（如实说明：缩放实验把 30 分钟固定预算等比替换为 15 秒，其余流程与注入负载一致，不冒充真实 30 分钟运行）：
 
+| 对照臂 | 代码与定时器设置 | 同一持续慢 I/O 负载结果 |
+| --- | --- | --- |
+| A：v0.8.4 原始固定总墙钟 | `git show v0.8.4` 的 `cold-backup.mjs` / `cold-task.js` / `task-guard.js`，仅把固定总定时器 `30*60*1000` 缩放为 `15000` | **复现失败**：`exit=1`，`terminal.error = BACKUP_TIMEOUT`，协调器总耗时 **30,602ms**（其中 Worker 固定墙钟满 15s 即杀）；被杀前状态记录已复制文件数 `maxFilesObservedInStatus = 40`，证明任务在持续推进而非卡死 |
+| B：v0.8.5 进度看门狗 | 候选代码，`stallTimeoutMs = 15000`（同为 15s，但作为无进展窗口而非总时限） | **正常通过**：`exit=0`、`phase = success`、`verified = true`，总耗时 **35,877ms**（远超 15s，但持续有进展故未超时），包体 SHA-256 独立复核与锁释放通过 |
 
+机器可读复现结果归档于 `evidence/v0.8.5/original-timeout-repro.json`。
 
-### 1.2 完整备份调用链超时机制审计与分类
+### 1.3 完整备份调用链超时机制审计与分类
 
-
-
-| 位置 | 原机制 | 原性质与慢盘问题 | 本版分类与处理 |
-
+| 位置 | 原机制 | 原性质与慢盘问题 | 本版处理 |
 | --- | --- | --- | --- |
+| `bin/cold-backup.mjs` `backupTimer` | 整个 Worker 固定 30 分钟总墙钟上限 | 正常慢速 I/O 被当超时（违背 v0.7.6 起扩大备份范围方向） | 30 分钟无进展停滞兜底：扫描已访问条目数、租约阶段/打开数、复制文件数与字节进度、阶段切换、校验计数/字节进度任一推进均续期；真无进展才报 `BACKUP_TIMEOUT` |
+| `assets/backup-scan.cjs` `inventory` | 无扫描进度通报 | 无法区分慢盘点与卡死 | 只读咨询性 `onScanProgress`（每 500 个已访问条目及结束时触发，按 `seen.size` 计数使凭据排除密集目录也能续期，并周期检查取消信号），不改变范围、排除与排序 |
+| 复制与重读校验进度粒度 | `onFile` 仅单文件完成后触发；`onVerify` 每 128 个文件或最后一个文件才触发；`hashFile` 无块级进度/块内取消检查 | **单超大文件或不足 128 个大文件的持续复制/哈希超过 30 分钟无回调，会被误杀**（最终发行独立审查发现并修复） | 接入 `copyFileStable` 既有 1 MiB 块 `onProgress`，`hashFile` 增加可选块级 `onProgress` 与块内 `aborted` 检查；统一经节流（200ms）+ 每文件强制刷新的 `onIoProgress` 字节进度通报 Worker 主线程续期；取消在单大文件哈希中也可及时中止 |
+| `onInventory` 租约等待（60s 固定） | PowerShell 解析大 JSON 后逐文件 `File.Open`，Worker 最多等 60s | 机械盘随机寻道开十余万句柄远超 60s | 按 UI `lease-progress.json` 进度续期的无进展超时（默认 30 分钟），持续打开就不过期 |
+| 租约失败 vs 取消顺序 | 先查 `lease-failed.json` 再查 `cancel` | UI 取消释放句柄也写 `lease-failed.json`，取消被误报为 `SOURCE_NOT_QUIESCENT` 失败 | 先查 `cancel`/中止位，取消统一归类 `BACKUP_ABORTED` |
+| `processSnapshot`（15s）+ `monitor`（1.2s 同步 `spawnSync` 异常即杀） | 一次 PowerShell/CIM 超时即 `WRITER_QUERY_FAILED`；同步阻塞饿死心跳 | 通信超时与写入重启/卡死混淆 | 单次快照通信预算 60s，监控间隔 5s；按连续失败预算（默认 8，上限 64）容错并记诊断，成功即清零；正向返回写入进程仍立即 `WRITERS_RESTARTED` |
+| `taskOwners`（10s）与 UI 存活判断 | 属主查询异常直接抛出终止 | 通信异常与 UI 确认退出混淆 | 单次 30s 预算；三态 `yes`/`no`/`unknown`，确认退出立即 `BACKUP_ABORTED`，连续 `unknown` 超预算报 `COLD_IDENTITY_UNPROVEN` |
+| `beforeCommit` 最终安全门 | 单次查询异常即失败 | 长备份后一次探针超时前功尽弃 | 通信异常有界重试（1s 间隔，上限 `min(stallTimeoutMs, 5min)`），正向取消/UI 退出/写入重启零豁免立即抛错 |
+| 启动握手与 `writeRecord` | guard 10s、宿主交接 20s、协调器/UI 25s；`writeRecord` 原子重命名对 `EACCES/EPERM/EBUSY` 仅重试 2s | 慢盘冷启动与杀软/索引器短暂句柄争用误杀任务或触发 `status-write-failed` | guard 60s；宿主/协调器/UI 启动统一 120s（真实启动错误立即失败）；`writeRecord` 仅对三种瞬时共享错误重试窗口放宽至 10s，其余错误与预算不变 |
+| 锁释放与文件共享读取 | `releaseTaskLock` 争用 5s；UI/探针 `Get-Content` 无 `FileShare.Delete` | 收尾锁争用、状态文件原子替换冲突 | `releaseTaskLock` 60s 有界重试；`Read-SharedText` 使用 `FileShare.ReadWrite \| Delete` |
+| `job.waitMs`（默认 10 分钟） | 等待用户手动退出 DSH 的时间窗 | 面向人工操作，不是磁盘 I/O | **保持不变**（刻意取舍） |
 
-| `bin/cold-backup.mjs` `backupTimer`（`30*60*1000`） | 整个 Worker（盘点+租约+复制+索引+重读校验+提交）固定 30 分钟总墙钟上限 | **正常慢速 I/O 被当超时**：机械盘扫描+复制+重读几十至数百 GB 极易超 30 分钟 | 改为 30 分钟**无进展停滞兜底**：扫描进度（每 500 文件）、租约进度、复制计数、阶段切换、校验计数任一进展均续期；真正无进展才报 `BACKUP_TIMEOUT` |
+### 1.4 明确结论：缺陷还是扩大兼容性的取舍
 
-| `assets/backup-scan.cjs` `inventory` | 无扫描进度通报，长扫描期间进度计数一直为 0 | 无法区分慢盘点与卡死 | 新增只读咨询性 `onScanProgress`（每 500 文件与结束时触发），只报计数，不改变发现、范围、顺序与校验规则 |
-
-| `bin/cold-backup.mjs` `onInventory` 租约等待（60s 固定） | PowerShell UI 解析全量路径 JSON 后逐个 `File.Open` 持租约，Worker 最多等 60 秒 | **慢 I/O 被判失败**：冷盘逐文件寻道开十余万句柄远超 60 秒 | 改为按 UI `lease-progress.json` 进度续期的无进展超时（默认 30 分钟，有界可测），持续打开文件就永不超时 |
-
-| 租约失败 vs 取消顺序 | 先查 `lease-failed.json`（`SOURCE_NOT_QUIESCENT`）再查 `cancel`（`BACKUP_ABORTED`） | UI 取消释放句柄的 catch 也写 `lease-failed.json`，导致取消显示为失败 | 先查取消（`cancel` 或中止位）再查 `lease-failed.json`，取消统一归类 `BACKUP_ABORTED` |
-
-| `lib/cold-task.js` `processSnapshot`（15s 超时）+ `cold-backup.mjs` `monitor`（1.2s 一次、捕获异常即杀） | 同步 `spawnSync` PowerShell + CIM 全进程表；一次超时/报错立即置 `WRITER_QUERY_FAILED` | **通信超时当卡死/写入重启**：慢盘下 PowerShell 冷启动+CIM 常超 15s；同时同步 `spawnSync` 阻塞事件循环饿死 `heartbeat` 造成进度假死表象 | 单次快照预算升至 60s，监控间隔放宽至 5s；探针超时按连续失败预算（默认 8 次）容错重试并记诊断；仅探针成功返回写入进程才报 `WRITERS_RESTARTED`；连续失败超预算仍安全失败 |
-
-| `taskOwners`（10s 超时）与 `uiAlive` | 属主查询异常直接抛出并在等待循环/监控中终止任务 | 通信超时与 UI 确认退出混淆 | 单次预算升至 30s；三态区分（`yes` 活着 / `no` 确认退出 / `unknown` 通信异常）：确认退出立即 `BACKUP_ABORTED`，`unknown` 受连续失败预算约束，超预算报 `COLD_IDENTITY_UNPROVEN` |
-
-| `beforeCommit` 最终安全门 | 单次 `taskOwners` / `processSnapshot` 异常即失败 | 复制与校验数小时后因一次慢盘查询超时前功尽弃 | 对通信类异常有界重试（间隔 1s，总窗口不超过 5 分钟与停滞预算），正向证据（取消、UI 死亡、写入进程重启）零豁免、立即终止 |
-
-| 启动握手（宿主 20s `ASSISTANT_HANDOFF_TIMEOUT`、协调器 25s `HANDOFF_NOT_ACCEPTED`、UI 25s 未就绪取消、guard 10s `GUARD_TIMEOUT`） | 固定短启动时限 | 慢盘冷启动 PowerShell/WinForms/Worker 超过 25s 即被误取消 | guard 握手上限 60s；宿主、协调器与 UI 启动预算统一 120s；真实启动错误/子进程退出仍立即失败 |
-
-| `releaseTaskLock`（5s 争用重试） | 锁释放遇 `operation.guard` 繁忙 5s 后失败 | 收尾阶段争用导致已完成备份报 `ASSISTANT_CLEANUP_UNCONFIRMED` | 有界争用重试窗口延长至 60s |
-
-| UI / 探针读 `status.json` | `Get-Content`（不带 `FILE_SHARE_DELETE`）与 `writeRecord` 原子重命名冲突 | 慢盘读取窗口长，可能令 `status.json` 重命名 EBUSY 触发 `status-write-failed` 杀任务 | 统一 `Read-SharedText`（`FileShare.ReadWrite \| FileShare.Delete`）读取，允许写入端原子替换 |
-
-| `job.waitMs`（默认 10 分钟）`DSH_EXIT_TIMEOUT` | 等待用户手动退出 DSH 的时间窗 | 面向用户操作，不是磁盘 I/O | **保持不变** |
-
-
-
-### 1.3 明确结论：缺陷还是扩大兼容性的取舍
-
-超时问题中既有刻意取舍也有代码缺陷：**`job.waitMs` 人工退出窗口、任务排他锁、正向写入进程重启阻断、真实读租约失败、NTFS 目录 ACL 私有保护均属于刻意安全取舍，本版原样保留**。而固定 30 分钟总墙钟超时并不符合 v0.7.6 起“取消单文件/总量/条目上限以扩大备份范围兼容性”的方向——它在机械盘大范围场景下**缩小了兼容性**，属于实现缺陷；把探针通信超时等同于写入重启/卡死、租约不读进度且把取消误报为读锁失败、读取文件缺少 `Delete` 共享权限则均为明确的代码缺陷。
+超时问题中既有刻意取舍也有代码缺陷：**`job.waitMs` 人工退出窗口、guard/operation 排他锁、正向写入进程重启阻断、真实读租约失败、NTFS 目录 ACL 私有保护以及“防止真死锁无限持锁”的兜底意图均属于刻意安全取舍，本版原样保留**。固定 30 分钟**总**墙钟超时与 v0.7.6 起取消单文件/总量/条目上限以扩大范围的方向矛盾，在大范围机械盘场景下缩小了兼容性，属于代码缺陷；把探针通信超时当正向不安全证据、租约不看进度且把取消误报为读锁失败、读取文件缺少 `Delete` 共享权限、以及复制/校验粒度对单大文件不可见，则均为实现缺陷。
 
 ## 2. 代码修改范围
 
-
-
-- `bin/cold-backup.mjs`：进度驱动的停滞看门狗、租约进度续期与取消优先判定、`beforeCommit` 通信重试、三态 UI 探针与有界快照重试、监控降频与连续失败预算。
-
-- `assets/backup-scan.cjs`：仅新增咨询性 `onScanProgress` 计数通报（发现/排除/范围/排序逻辑零改动）。
-
-- `lib/cold-task.js`：进程快照单次通信超时 15s→60s，宿主交接 20s→120s，新增三个可选有界预算字段合法性校验（默认生产值不变，主要用于回归测试注入短预算）。
-
-- `lib/task-guard.js`：guard 握手上限 60s，`taskOwners` 超时 30s，锁释放争用重试窗口 60s。
-
-- `bin/cold-window.ps1`：租约分阶段进度落盘与窗口提示更新、共享读取 `status.json`、启动未就绪阈值对齐 120s、扫描阶段显示已扫描文件计数。
-
-- `bin/cold-processes.ps1`：读 `status.json`/`ready.json` 改用带 `Delete` 共享权限的读取，避免探针阻塞协调器状态替换。
-
-- 版本与发行文档：`package.json` 版本 `0.8.5`（`engines.dsh` 仍为 `0.4.0-rc.1`）、`client.js` 回退版本号、`CHANGELOG.md`、README/兼容性/测试文档与发行白名单；预检查与主题代码零改动。
-
-
-
-## 3. 慢速存储与备份安全边界
-
-
-
-- 正常慢速 I/O：只要扫描、租约打开、复制、校验或阶段在推进，**不设置总时长上限**，绝不因总耗时较长终止任务。
-
-- 通信超时：PowerShell/CIM 探针超时按有界连续失败预算重试，不把通信异常当作写入进程重启或任务卡死。
-
-- 真实卡死 / 不安全状态：超过 30 分钟无任何扫描、租约、复制或校验进展仍报 `BACKUP_TIMEOUT` 并安全终止 Worker、释放任务锁；探针连续失败超预算或确认写入进程重启、任务锁丢失、用户取消仍立即停止且不发布半成品目录（保留冷备份既有故障证据用于诊断）。
-
-
-
-## 4. 验证结果
-
-
-
-### 4.1 针对性慢存储回归（`test/v085-slow-storage-test.mjs`）
-
-
-
-全部 7 组场景通过（隔离夹具 Home/Profile、独立硬拷贝 `runtime-node.exe` 路径隔离、沙箱插件副本内注入延迟/探针故障，正式 DSH 与用户数据零接触）：
-
-
-
-- 扫描进度通报：1,251 文件回调严格递增、末值等于真实文件数，与无回调盘点结果逐路径一致。
-
-- 连续慢 I/O：租约、复制与校验注入延迟，总耗时约 **41.4 秒**，远超测试用 5s/4s 无活动窗口，最终 `success`、`verified=true`、独立核对 `checksums.sha256` 全部通过、`active.lock` 正常退役。
-
-- 短暂探针超时容错：注入探针查询失败被容错记录（`writer-query-deferred`），备份完成且校验全过。
-
-- 真实无进展卡死：注入长同步阻塞，约 **15.4 秒**内按 3s 测试停滞预算报 `BACKUP_TIMEOUT`，Worker 被安全终止、不发布目标、锁正常释放。
-
-- 持续探针失败：连续 3 次探针失败后（共观测 3 次失败）按预算报 `WRITER_QUERY_FAILED` 安全失败，目标不发布、锁释放。
-
-- 租约阶段取消：`cancel` 与 `lease-failed.json` 并存时正确报 `BACKUP_ABORTED`，UI 概览投影为 `cancelled`、无活动锁。
-
-- 慢复制阶段取消：复制中取消报 `BACKUP_ABORTED`，目标不发布、无活动锁、UI 概览为 `cancelled`。
-
-
-
-### 4.2 现有全量自动化回归
-
-
-
-执行命令：`node test/run-regressions.mjs`（PowerShell 通道，隔离 `DSH_PACKER_TEST_ROOT`/`TEMP`/`TMP`，`PATH` 将 `C:\Windows\System32` 置于最前）。
-
-
-
-**测试运行环境说明（重要且如实披露）**：
-
-- 首轮直接在默认 Agent 会话环境运行时得到 `23/32`，9 项失败中 7 项的 stderr 均为 WorkBuddy 注入的 `node-language-shim`（`node-safe-delete-shim.cjs`）抛出的 `[safe-delete][SAFE_DELETE_BULK_GUARD_ERROR] state lock timeout`：连 stdout 已打印 PASS 的 `v077-release-consistency-test`、`v081-route-test` 都在最后清理临时目录 `fs.rmSync` 时被该非生产钩子卡死；容量测试也在 556.2s 打印 PASS 后卡在该回收站重定向删除中超过 25 分钟上限。正式 DSH 宿主（Electron as Node）并不加载 WorkBuddy 的 `NODE_OPTIONS`。因此在清除 `NODE_OPTIONS`（`CODEBUDDY_SAFE_DELETE_ENABLED='0'`）的干净 Node 环境下重跑，**不修改任何测试代码或测试断言**。
-
-- **第二轮批量 `run-regressions.mjs` 原始结果：`30/32` PASS（exit 1，报告原件归档在 `evidence/v0.8.5/full-regression-batch-result.json`，绝不改写或伪标为 32/32）**：
-
-  - 通过的 30 项包括全部功能与安全用例、`v077-release-consistency-test`（包体一致性）、`v081-coldflow-test`（中断清理）、`preflight-*` 三项（证明 v0.8.4 轻量预检不变）、新增 `v085-slow-storage-test.mjs`（一次通过），以及 `cold-view` / `appearance-controls` / `cold-paint-log` / `final-layout` / `result-state` / `v070-motion` 六项 PowerShell 视图测试。
-
-  - 未在批量中取得 PASS 的 2 项均已单独重跑并真实取得 **exit 0 PASS**（证据见 `evidence/v0.8.5/standalone-verified-entries.json` 与 `folder-capacity-batch-stdout.txt`）：
-
-    1. `folder-capacity-test.mjs`：批量中备份与全部断言在 **648.8s** 已通过并打印 `{"status":"PASS","files":62128,"bytes":2338776078,"singleFileBytes":136314880,"gigabytes":2.18}`，但随后测试自身 `finally` 逐文件删除约 12.5 万个夹具文件（25 分钟超时点仍有 14,434 个文件待删，即已删约 88%）超过清单原有 `timeoutMs: 1500000`（25 分钟，未修改该配置）。单独在空闲机器不设外层强杀预算重跑时，**完整运行 exit 0 PASS**（`CAPACITY_SOLO_EXIT=0`，总耗时 1,861,461ms = 31.0 分钟，其中备份+校验 732.6s 第三次独立 PASS）。
-
-    2. `assistant-minimize-test.ps1`：批量中一次报 `RESTORE_PAINT_DIFF_light_1 0.565`（阈值 0.08）；其视图脚本 `cold-window-view.ps1`、资源 `.cs` 与测试脚本相对 v0.8.4 `git diff` 为空（非本次改动代码）。在空闲环境单独重跑 **8/8 通过（exit 0，`PASS minimize/restore: 8 checks`）**。
-
-- 结论：32 个回归条目均具备真实 exit 0 通过证据；批量 runner 的一次运行结果为 30/32，原因（容量测试自身清理超出清单 25 分钟固定超时、最小化恢复像素重绘在批量负载下抖动）已完整披露。
-
-
-
-### 4.3 机械盘验收
-
-
-
-在具备条件时已完成真实机械硬盘 I/O 的完整备份验收（`evidence/v0.8.5/mechanical-hdd-acceptance.json`）：
-
-
-
-- **硬件与路径边界（如实说明）**：本机唯一机械硬盘为 USB 外接 **Seagate BUP Slim**（物理盘 MediaType Unspecified USB、型号名 Backup Plus Slim，挂载于 J:，exFAT 文件系统）；其余 C/D/E 均为 NVMe SSD。J: 作为**目标目录**时，既有 `privateAccess` 对 exFAT 目录调用目录 ACL `icacls` 返回 `PRIVATE_ACL_FAILED`（NTFS 目录 ACL 保护无法应用），属于我们明确不削弱的私有权限安全取舍。因此验收采用：**全部源数据位于 J: 机械硬盘**（承担全部机械盘目录遍历、元数据寻道、文件读取、会话解析与源读租约 I/O），**备份目标位于 E: NTFS**（正常执行 NTFS ACL 保护、写入与逐文件 SHA-256 重读校验）。
-
-- **测试数据**：在 J: 机械盘上真实生成独立合成环境（12,210 个源文件：60×12 目录结构的 12,000 个小文件、200 个有效 v4 会话（含 zstd 压缩与普通 JSONL）、128 MiB 不可压缩附件、Profile `node_modules/demo-plugin` 运行时、8 个工作区 `AGENTS.md`、以及假凭据 `.credentials.yaml` 和含假 `apiKey` 的配置文件）。仅夹具写入到 J: 机械盘即耗时约 252.7s，印证机械盘小文件写入吞吐较低。
-
-- **正式备份结果**：调用未修改的 `createFolderBackup` 完整流水线，耗时 **117,668 ms（约 117.7 秒）**：
-
-  - 阶段时间线：扫描约 43.4s（含盘点）→ 复制约 55.2s → 校验/索引/提交约 19.1s；`copyEvents` 12,217 次、`verifyEvents` 97 次，末次 `[12232, 12232]`。
-
-  - 目标文件 12,232 个（内容字节 173,823,421 B），Packer 内部全量重读 SHA-256 校验通过；随后**外部独立脚本逐条重算 `checksums.sha256` 全部 12,232 条记录（耗时 13,338ms），12,232/12,232 全部一致**。
-
-  - `coverage.complete = true`、关键缺口 **0**、会话数 **200**、插件覆盖完整。
-
-  - 凭据保护：`.credentials.yaml` 按文件排除（`excludedFiles: 1`），含假 `apiKey` 配置完成字段脱敏（`redactedFiles: 1`），备份目标全树扫描假密钥标记 `sk-FAKE-HDD-` 命中 **0**。
-
-- **机械盘租约实测**：用 AST/源码原位截取发货 `bin/cold-window.ps1` 的 `Read-SharedText` 与 `Write-LeaseProgress` 函数，在 J: 机械盘上对全部 **12,210** 个源文件依次 `[IO.File]::Open` 持 `FileShare.Read` 读租约并写 `lease-progress.json`，**8,391 ms** 全部打开成功，`progressWrites=24` 次，`stage='ready'`、`progressOpened=12,210` 与总数一致，句柄全部正常释放。
-
-
-
-### 4.4 包体校验与边界核验
-
-
-
-候选包在回归过程中已通过 `v077-release-consistency-test`（53 文件、无测试/证据/构建工具泄漏、包内文档链接与图片引用有效）。填入最终验证数值并同步 `RELEASE_NOTES.md`、`dist/RELEASE-NOTES-0.8.5.md` 后会重新构建一次最终 TGZ（保证包内文档与工作树逐字节一致）并再次执行 `v077-release-consistency-test` 与 `tgz-test`；最终包 SHA-256 以包外 `dist/SHA256SUMS.txt` 为准。
-
-
-
-## 5. 下载与安装
-
-
-
-本地候选包：`dist/dsh-environment-packer-0.8.5.tgz`（SHA-256 见 `dist/SHA256SUMS.txt`）。本次任务仅要求完成修复、测试与发行报告，**未推送 GitHub `main`、未创建 GitHub Release 或 Market PR、未自动覆盖正式环境已装插件**。正式安装与发布需在作者确认后按既有流程执行；升级后格式与历史备份完全兼容。
-
-
-
-回退与兼容性说明见 [升级与回退](UPGRADE-ROLLBACK.md) 与 [兼容性与验收边界](COMPATIBILITY.md)。
-
+- `bin/cold-backup.mjs`：进度驱动停滞看门狗（Worker 启动前重置 `lastProgressAt`）、字节级 `ioBytes` 与扫描/租约/复制/校验进展续期、租约取消优先、三态 UI 探针与快照连续失败预算、`beforeCommit` 通信重试。
+- `lib/folder-backup.js`：新增节流 `onIoProgress` 咨询回调与 `copyStreaming` 包装；`hashFile` 增加可选块级 `onProgress`/`aborted`（默认参数下原行为与返回完全不变）。范围、凭据排除/脱敏、覆盖审计、SHA-256 重读比对、提交前身份检查零改动。
+- `assets/backup-scan.cjs`：仅新增咨询性 `onScanProgress`（按 `seen.size` 已访问条目计数并周期检查 `signal.aborted`）与 `signal` 透传，发现/排除/范围/排序逻辑零改动。
+- `assets/backup-core.cjs`：**零改动**（复用既有 `copyFileStable` 的 `onProgress` 与 `aborted`）。
+- `lib/cold-task.js`：`processSnapshot` 超时 15s→60s，宿主交接 20s→120s，`writeRecord` 瞬时共享冲突重试 2s→10s，三个可选有界预算字段合法性校验。
+- `lib/task-guard.js`：guard 握手 60s，`taskOwners` 30s，锁释放争用重试 60s。
+- `bin/cold-window.ps1`：发货 `Read-SharedText` 与 `Write-LeaseProgress` 函数、租约进度落盘与提示、启动未就绪阈值对齐 120s、扫描文件计数显示。
+- `bin/cold-processes.ps1`：读状态/就绪文件改用共享删除权限读取。
+- 版本与发行文档：`package.json` `0.8.5`（`engines.dsh` 仍为 `0.4.0-rc.1`）、`client.js` 仅回退版本号、CHANGELOG、README、兼容性与测试文档、发行白名单。预检查（`lib/preflight*.js`）、路由锁（`index.js`）与主题 CSS/逻辑相对 v0.8.4 **零改动**。
+
+## 3. v0.8.4 减法成果与安全边界核验
+
+- `git diff v0.8.4` 对 `lib/preflight-core.js`、`lib/preflight.js`、`index.js` 输出为空；`client.js` 仅版本回退字符串 `0.8.4`→`0.8.5`，无独立主题、无主题按钮、无 `localStorage` 主题键。
+- 预检查定向测试复跑通过：`preflight-test`（实测预检毫秒级、`fullScanCalls: 0`、正式备份完整性不受影响）、`preflight-async-test`、`preflight-lifecycle-test` 全过。
+- 安全边界：`folder-backup-test.mjs`（10 项）、`credentials-test.mjs`（7 项）、`v077-backup-integrity-test.mjs`（3 项）、`v081-route-test.mjs`（24 项含预检不占 `busy` 锁）在最终审查修复后全部 PASS；本轮 `icacls` 原生可用，未使用任何 ACL 垫片或绕过。
+
+## 4. 验证结果（如实披露，未通过项不标通过）
+
+### 4.1 针对性慢存储回归（最终代码，9/9 通过）
+
+`test/v085-slow-storage-test.mjs` 已扩充为 **9 组场景 + 1 组 `hashFile` 块级单元断言**，在清除 WorkBuddy `NODE_OPTIONS` 注入的干净 Node 环境（`icacls` 原生可用、无 ACL 垫片）单次完整运行 **exit 0 PASS**：
+
+1. 扫描进度：1,251 文件回调严格递增、与无回调盘点结果逐路径一致。
+2. 连续慢 I/O：总耗时 **76.5s** 远超 25s 测试无活动窗口，`success` 且独立 SHA-256 核对通过。
+3. 短暂探针超时容错：2 次探针失败被容错记录，持续慢 I/O **43.6s** 后正常成功。
+4. 真实无进展卡死：约 **17.9s** 内按 3s 测试停滞预算报 `BACKUP_TIMEOUT`，不发布目标、锁释放。
+5. 持续探针失败：3 次失败后按预算报 `WRITER_QUERY_FAILED` 安全失败。
+6. 租约阶段取消：`cancel` 与 `lease-failed.json` 并存时报 `BACKUP_ABORTED`，UI 投影 `cancelled`、无锁。
+7. 慢复制取消：报 `BACKUP_ABORTED`、不发布目标、UI 投影 `cancelled`。
+8. **单超大文件持续字节进度（本次独立审查新增）**：12 MiB 单文件在复制与校验阶段均注入每 1 MiB 块 350ms 慢 I/O（每趟单文件约 4.2s，无 `onFile`/`onVerify` 中间回调，且全备份不足 128 文件使 `onVerify` 中间不触发），测试停滞窗口设为 1.8s——最终总耗时 **36.0s** 正常 `success` 并完成全树 SHA-256 独立核对，证明字节级进度续期生效。
+9. **退出等待后看门狗时钟重置（本次独立审查新增）**：人工退出 DSH 等待 8s 后才确认退出，测试停滞预算 4s——Worker 启动后正常 `success`（总耗时 24.3s），证明人工等待时间不再占用 Worker 停滞预算。
+- 单元断言：`hashFile` 块级 `onProgress` 末值精确等于 4 MiB 文件大小、SHA-256 正确；`aborted` 回调在第 3 块触发时立即抛 `BACKUP_ABORTED`。
+
+### 4.2 既有全量自动化回归（保留历史批量 30/32 与单独补测 2/2）
+
+保留开发阶段既有证据的原始口径，绝不改写历史批量报告：
+
+- 首轮批量在默认 Agent 会话环境运行得到 **23/32**：9 项失败中 7 项 stderr 为 WorkBuddy `node-language-shim`（safe-delete 回收站重定向）抛出的 `SAFE_DELETE_BULK_GUARD_ERROR state lock timeout`（非正式 DSH 运行时组件，连 stdout 已 PASS 的用例也在清理阶段被卡）。因此在清除 `NODE_OPTIONS` 的干净 Node 环境重跑，未修改任何测试断言。
+- **第二轮批量 `run-regressions.mjs` 原始结果：`30/32` PASS（exit 1，原件归档 `evidence/v0.8.5/full-regression-batch-result.json`）**。未在批量直接 PASS 的 2 项，经在空闲环境单独重跑取得 **单独补测 2/2 PASS**（`evidence/v0.8.5/standalone-verified-entries.json`）：
+  1. `folder-capacity-test.mjs`：批量中备份与断言在 648.8s 已 PASS（62,128 文件 / 2.18 GiB），但测试自身 `finally` 删除约 12.5 万夹具文件超过清单原有 25 分钟 `timeoutMs`（未改该配置）。单独不设外层强杀完整运行 **exit 0 PASS**（总耗时 31.0 分钟，备份+校验 732.6s）。
+  2. `assistant-minimize-test.ps1`：批量负载下一次像素重绘差 0.565（阈值 0.08），视图脚本与资源相对 v0.8.4 `git diff` 为空。空闲单独重跑 **8/8 通过（exit 0）**。
+- **审查修复后最终代码的全量批量复跑结果同样为 `30/32` PASS**（exit 1，总耗时 1,848,386ms ≈ 30.8 分钟，原件归档 `evidence/v0.8.5/final-code-batch-result.json` 与 `final-code-batch-notes.json`，不覆盖上述历史 `30/32` 与单独补测 `2/2` 记录）：其中 `v085-slow-storage-test.mjs`（9 场景）、`v077-release-consistency-test`、全部备份完整性/凭据/预检测试与 7 项 PowerShell 视图测试中除最小化外的 6 项均 PASS；未直接 PASS 的仍是同样 2 项——`folder-capacity-test.mjs` 在 **749.9s** 已打印完整 PASS（62,128 文件 / 2.18 GiB），随后自身清理在 1500.07s 触发清单 25 分钟超时；`assistant-minimize-test.ps1` 批量中像素重绘差 0.440（阈值 0.08），随即在空闲环境于同一最终代码单独重跑 **8/8 PASS（exit 0，`PASS minimize/restore: 8 checks`）**。因此全部 32 个条目在最终代码上均具备真实 PASS 证据，批量 runner 原始单次计数如实保留为 30/32。
+
+### 4.3 真实机械盘验收（明确：机械盘作为源盘已验收，机械盘目标卷尚未验收）
+
+- **硬件与边界**：本机唯一机械硬盘为 USB 外接 **Seagate BUP Slim**（J:，exFAT）；C/D/E 均为 NVMe SSD。J: 作为**目标目录**时，既有 `privateAccess` 对 exFAT 目录应用 NTFS ACL 失败（`PRIVATE_ACL_FAILED`）。为不削弱目录私有权限保护，**未绕过该限制，因此机械盘作为备份目标卷的完整备份尚未验收（机械盘目标卷尚未验收）**；本机也没有第二块可格式化为 NTFS 测试分区的机械硬盘用于目标卷测试。J: 上验证后产生的合成源数据与目标副本均已移入 Windows 回收站清理。
+- **已完成并通过的机械盘验收是「J: 机械盘源 → E: NTFS 目标」**（证据 `evidence/v0.8.5/mechanical-hdd-acceptance.json`）：
+  - 源数据全部在 J: 机械盘（12,210 源文件：12,000 小文件、200 有效会话、128 MiB 附件、`node_modules` 模拟插件、假凭据等；仅夹具写入即耗时约 252.7s）。
+  - 完整 `createFolderBackup` 流水线耗时 **117.7s**；目标 12,232 文件（173,823,421 B）经 Packer 内部重读校验通过，外部独立脚本逐条重算 `checksums.sha256` **12,232/12,232 全部一致**（13.3s）。
+  - `coverage.complete=true`、关键缺口 0、会话 200；凭据排除 1、字段脱敏 1、假密钥标记命中 0。
+  - 发货 `Read-SharedText` / `Write-LeaseProgress` 在 J: 机械盘对 12,210 文件开读租约 **8.39s** 全部成功、进度落盘 24 次。
+  - 注：该次机械盘源验收在独立审查增加 `onIoProgress` 块级通报前执行；新增的块级通报属于节流（200ms）只读字节计数转发，已在 4.1 的 9 场景与 4.2/包体一致性测试中覆盖验证，不宣称它在机械盘上重新跑过一次完整备份。
+
+## 5. 独立审查结论与包体校验
+
+- 最终代码独立审查重点覆盖：停滞看门狗续期源与计时起点、超大文件持续 I/O 进度、探针通信重试预算（连续计数、成功清零、1–64 上界）、取消分类与传播延迟、最终提交门禁与 Worker 终止后释放锁顺序。审查发现的 4 项实质问题（单超大文件/<128 大文件校验无字节进度续期、大文件哈希块内不响应取消、人工退出等待消耗 Worker 停滞计时起点、`writeRecord` 2s 重试过短与扫描排除密集目录进展盲区）均已在本报告第 2 节最小修复并补充回归测试通过。
+- 已知非阻断边界（不扩大范围、不在本版重构）：提交原子 `renameSync` 与点击取消之间存在毫秒级固有时序窗口，若重命名已先落盘则备份目录已生成，属于 v0.8.4 既有的非事务文件系统提交语义，未改动。
+- 包体通过 `bin/build-tgz.mjs` 从冻结工作树构建，并通过 `test/v077-release-consistency-test.mjs`（53 文件逐字节等于工作树、`SHA256SUMS.txt` 匹配）与 `test/tgz-test.mjs`。最终包 SHA-256 以包外 `dist/SHA256SUMS.txt` 为准。
+
+## 6. 发布与安装
+
+正式发行渠道：GitHub `main`、Tag `v0.8.5` 与 GitHub Release（资产 `dsh-environment-packer-0.8.5.tgz` 和 `SHA256SUMS.txt`）。线上 Release 资产远端 digest 与下载回读 SHA-256 核验结果在发布交付摘要中给出。本轮正式发行步骤仅含 GitHub 代码/Tag/Release 发布与线上核验，不自动覆盖本机正在运行的正式 DSH 插件安装；升级后格式与历史备份完全兼容，回退与兼容性说明见 [升级与回退](UPGRADE-ROLLBACK.md) 与 [兼容性与验收边界](COMPATIBILITY.md)。

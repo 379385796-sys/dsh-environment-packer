@@ -11,6 +11,7 @@ import { spawn, spawnSync } from 'node:child_process';
 import { createRequire } from 'node:module';
 import { prepareGuard } from '../lib/task-guard.js';
 import { readUiOverview } from '../lib/ui-overview.js';
+import { __internals } from '../lib/folder-backup.js';
 
 if (!process.env.DSH_PACKER_TEST_ROOT) throw Error('Explicit isolated test root required');
 const require = createRequire(import.meta.url);
@@ -72,7 +73,7 @@ function verifyPublishedTree(target) {
   assert.ok(ticks.every((v, i) => i === 0 || v > ticks[i - 1]), 'scan progress files are strictly increasing');
   assert.equal(ticks.at(-1), observed.files.length, 'final scan progress equals full file count');
   assert.deepEqual(observed.files.map(f => f.path), plain.files.map(f => f.path), 'progress callback never alters inventory membership or order');
-  console.log(`[1/7] scan progress callback PASS (${observed.files.length} files, ${ticks.length} ticks)`);
+  console.log(`[1/9] scan progress callback PASS (${observed.files.length} files, ${ticks.length} ticks)`);
 }
 
 const harnessPid = process.pid;
@@ -102,6 +103,7 @@ async function runCoordinatorScenario(name, opts) {
   for (let i = 0; i < (opts.sourceFiles || 80); i += 1) {
     put(path.join(home, 'storages', 'bulk', `d${i % 10}`, `item-${String(i).padStart(3, '0')}.txt`), `content-${i}-` + 'x'.repeat(200));
   }
+  if (opts.largeFileBytes) put(path.join(home, 'storages', 'big-blob.bin'), crypto.randomBytes(opts.largeFileBytes));
 
   // Sandbox plugin copy (small files only) with test-only fault injection.
   for (const dirName of ['lib', 'assets', 'vendor']) {
@@ -126,6 +128,27 @@ async function runCoordinatorScenario(name, opts) {
     if (opts.copyDelayMs) assert.ok(fb.includes('__fault.copyDelayMs'), 'copyDelayMs injection anchor matched');
     if (opts.stallMs) assert.ok(fb.includes('__fault.stallMs'), 'stallMs injection anchor matched');
     fs.writeFileSync(fbFile, fb);
+  }
+  if (opts.ioChunkDelayMs) {
+    // Slow per-1MiB-chunk I/O inside ONE large file: onFile/onVerify do not fire
+    // per chunk (and onVerify only every 128 files), only byte onProgress fires.
+    const fbFile = path.join(plugin, 'lib', 'folder-backup.js');
+    let fb = fs.readFileSync(fbFile, 'utf8').replace(/\r\n/g, '\n');
+    const hAnchor = '      hash.update(chunk.subarray(0, n));\n      total += n;\n      options.onProgress?.(total);\n';
+    assert.ok(fb.includes(hAnchor), 'hashFile progress anchor matched');
+    fb = fb.replace(hAnchor, `      if (__fault.ioChunkDelayMs) Atomics.wait(__stall, 0, 0, __fault.ioChunkDelayMs);\n${hAnchor}`);
+    if (!fb.includes('const __fault =')) {
+      fb = fb.replace('let cachedData;', 'const __fault = JSON.parse(fs.readFileSync(process.env.PACKER_SCENARIO_FAULT, \'utf8\'));\nconst __stall = new Int32Array(new SharedArrayBuffer(4));\nlet cachedData;');
+    }
+    fs.writeFileSync(fbFile, fb);
+    const coreFile = path.join(plugin, 'assets', 'backup-core.cjs');
+    let core = fs.readFileSync(coreFile, 'utf8').replace(/\r\n/g, '\n');
+    const cAnchor = '      total += n;\n      options.onProgress?.(total);\n';
+    assert.ok(core.includes(cAnchor), 'copyFileStable progress anchor matched');
+    core = core.replace('function copyFileStable(source, destination, options = {}) {',
+      `const __ioCoreDelay = ${Number(opts.ioChunkDelayMs)};\nconst __ioCoreStall = new Int32Array(new SharedArrayBuffer(4));\nfunction copyFileStable(source, destination, options = {}) {`);
+    core = core.replace(cAnchor, `      total += n;\n      options.onProgress?.(total);\n      if (__ioCoreDelay) Atomics.wait(__ioCoreStall, 0, 0, __ioCoreDelay);\n`);
+    fs.writeFileSync(coreFile, core);
   }
   if (opts.failProbesUntilCopy !== undefined) {
     const ctFile = path.join(plugin, 'lib', 'cold-task.js');
@@ -153,6 +176,7 @@ export function processSnapshot(job, excludePids = [], trackedPids = []) {
   const faultFile = path.join(root, 'fault.json');
   fs.writeFileSync(faultFile, JSON.stringify({
     copyDelayMs: opts.copyDelayMs || 0, verifyDelayMs: opts.verifyDelayMs || 0, stallMs: opts.stallMs || 0,
+    ioChunkDelayMs: opts.ioChunkDelayMs || 0,
     ...(opts.failProbesUntilCopy !== undefined ? { failProbesUntilCopy: opts.failProbesUntilCopy } : {}),
   }));
 
@@ -246,6 +270,7 @@ export function processSnapshot(job, excludePids = [], trackedPids = []) {
     // Host startColdTask writes accepted.json after ready handshake; do the same
     // for this headless UI stand-in so coordinator proceeds past handoff.
     fs.writeFileSync(path.join(dir, 'accepted.json'), JSON.stringify({ id: taskId }));
+    if (opts.waitBeforeExitMs) await sleep(opts.waitBeforeExitMs);
     fs.writeFileSync(path.join(dir, 'exit-confirmed.json'), JSON.stringify({ id: taskId }));
     try { writer.kill(); } catch {}
 
@@ -304,7 +329,7 @@ export function processSnapshot(job, excludePids = [], trackedPids = []) {
   });
   assert.ok(r.durationMs > 25000, `scenario should run well past short inactivity windows (${r.durationMs}ms)`);
   assert.ok(Number(fs.readFileSync(path.join(suiteRoot, 'slow-progress', 'copy-count.txt'), 'utf8')) >= 90, 'slow copy injection executed across source files');
-  console.log('[2/7] continuous slow I/O completes without false timeout PASS');
+  console.log('[2/9] continuous slow I/O completes without false timeout PASS');
 }
 
 // 3. Transient probe communication timeouts during slow I/O are tolerated and retried.
@@ -315,7 +340,7 @@ export function processSnapshot(job, excludePids = [], trackedPids = []) {
   });
   assert.ok(r.probeFailures >= 1, 'simulated probe timeouts actually occurred');
   assert.ok(r.eventsText.includes('writer-query-deferred'), `expected deferred probe diagnostics, got ${r.eventsText}`);
-  console.log('[3/7] transient probe communication timeouts tolerated PASS');
+  console.log('[3/9] transient probe communication timeouts tolerated PASS');
 }
 
 // 4. Genuine prolonged stall (zero progress) still triggers BACKUP_TIMEOUT and safe cleanup.
@@ -326,7 +351,7 @@ export function processSnapshot(job, excludePids = [], trackedPids = []) {
   });
   assert.ok(r.durationMs < 60000, `stall should be caught in seconds, took ${r.durationMs}ms`);
   assert.equal(fs.readdirSync(path.join(r.terminal.target, '..')).some(n => n === path.basename(r.terminal.target)), false);
-  console.log('[4/7] genuine stall still times out and releases lock PASS');
+  console.log('[4/9] genuine stall still times out and releases lock PASS');
 }
 
 // 5. Persistent inability to query writers exhausts bounded retry budget and fails safe.
@@ -336,7 +361,7 @@ export function processSnapshot(job, excludePids = [], trackedPids = []) {
     failProbesUntilCopy: 999999, job: { stallTimeoutMs: 60000, probeFailureLimit: 3 },
   });
   assert.ok(r.probeFailures >= 3, `expected >=3 failed probes, saw ${r.probeFailures}`);
-  console.log('[5/7] persistent unproven writer state fails safe PASS');
+  console.log('[5/9] persistent unproven writer state fails safe PASS');
 }
 
 // 6. Cancel during slow lease acquisition reports BACKUP_ABORTED (not SOURCE_NOT_QUIESCENT).
@@ -347,7 +372,7 @@ export function processSnapshot(job, excludePids = [], trackedPids = []) {
   const overview = readUiOverview(r.home);
   assert.equal(overview.state, 'no-lock', 'cancelled lease task holds no active lock');
   assert.ok(overview.history.some(h => h.id === r.taskId && h.result?.outcome === 'cancelled'), 'UI overview projects cancelled outcome');
-  console.log('[6/7] cancellation during lease classified as BACKUP_ABORTED PASS');
+  console.log('[6/9] cancellation during lease classified as BACKUP_ABORTED PASS');
 }
 
 // 7. Cancel during slow copy aborts promptly, never publishes and releases lock.
@@ -358,7 +383,45 @@ export function processSnapshot(job, excludePids = [], trackedPids = []) {
   const overview = readUiOverview(r.home);
   assert.equal(overview.state, 'no-lock', 'cancelled copy task holds no active lock');
   assert.ok(overview.history.some(h => h.id === r.taskId && h.result?.outcome === 'cancelled'), 'UI overview projects cancelled outcome');
-  console.log('[7/7] cancellation during slow copy clean and safe PASS');
+  console.log('[7/9] cancellation during slow copy clean and safe PASS');
 }
 
-console.log(JSON.stringify({ status: 'PASS', suiteRoot, checks: 7 }));
+// 8. Single large file (well under 128 files total, so onVerify only fires at 0
+// and final count) copied and re-read with slow per-chunk I/O lasting >2s per
+// file without file-count callbacks: byte-level onIoProgress keeps watchdog fed.
+{
+  const r = await runCoordinatorScenario('large-file-byte-io', {
+    mode: 'success', sourceFiles: 4, largeFileBytes: 12 * 1024 * 1024, ioChunkDelayMs: 350,
+    job: { stallTimeoutMs: 1800 },
+  });
+  const manifest = JSON.parse(fs.readFileSync(path.join(r.target, 'manifest.json'), 'utf8'));
+  assert.ok(manifest.counts.files < 128, `test requires <128 files so onVerify stays silent mid-phase (got ${manifest.counts.files})`);
+  assert.ok(r.durationMs > 8000, `expected >=2 slow passes over a 12MiB single file (>8s), took ${r.durationMs}ms`);
+  console.log('[8/9] single large file continuous copy+verify byte progress PASS');
+}
+
+// 9. Watchdog clock is armed fresh at worker start, not before a long manual DSH
+// exit wait (waiting time belongs to job.waitMs, not the stall budget).
+{
+  const r = await runCoordinatorScenario('watchdog-reset-after-wait', {
+    mode: 'success', sourceFiles: 30, waitBeforeExitMs: 8000,
+    job: { stallTimeoutMs: 4000 },
+  });
+  assert.ok(r.durationMs > 8000, 'manual exit wait was really exercised');
+  console.log('[9/9] stall watchdog clock reset after manual exit wait PASS');
+}
+
+// Unit check: hashFile reports per-chunk progress and honors mid-chunk-loop cancel.
+{
+  const f = path.join(suiteRoot, 'hash-unit.bin');
+  const buf = crypto.randomBytes(4 * 1024 * 1024);
+  fs.writeFileSync(f, buf);
+  const seen = [];
+  const digest = __internals.hashFile(f, { onProgress: n => seen.push(n) });
+  assert.equal(digest, crypto.createHash('sha256').update(buf).digest('hex'));
+  assert.ok(seen.length >= 4 && seen.at(-1) === buf.length, `hashFile progress reached exact size (${seen.length} callbacks)`);
+  let calls = 0;
+  assert.throws(() => __internals.hashFile(f, { aborted: () => ++calls > 2 }), e => e?.code === 'BACKUP_ABORTED');
+}
+
+console.log(JSON.stringify({ status: 'PASS', suiteRoot, checks: 9 }));

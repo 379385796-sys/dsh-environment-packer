@@ -1,0 +1,9 @@
+prepared single file 0.4s
+prepared bulk payload 6.7s
+prepared entry payload 138.8s
+phase scanning 139.0s
+phase writing 276.9s
+phase verifying 544.6s
+backup finished 647.9s
+verified 648.8s
+{"status":"PASS","files":62128,"bytes":2338776078,"singleFileBytes":136314880,"gigabytes":2.18,"seconds":648.8}

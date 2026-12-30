@@ -1,0 +1,51 @@
+{
+  "status": "PASS",
+  "scope": "全部源数据（Home、Profile/node_modules、200 会话、12,000 小文件、128MiB 附件、工作区指令）位于真实 USB 机械硬盘 Seagate BUP Slim（J:）；目标位于 E: NTFS（J: 为 exFAT，目录级 privateAccess 返回 PRIVATE_ACL_FAILED，属未改动的 NTFS 私有权限安全边界，不绕过）",
+  "srcRoot": "J:/packer-hdd-acceptance-20261230103821",
+  "target": "E:\\AGENT工作区\\_packer-v085-evidence\\hdd-target\\DSH-Backup-HDD-timed-1798627535560",
+  "targetFiles": 12232,
+  "bytesCopied": 173823421,
+  "backupDurationMs": 117668,
+  "independentChecksumVerifyMs": 13338,
+  "checksumEntriesIndependentlyVerified": 12232,
+  "phases": [
+    {
+      "phase": "scanning",
+      "at": 1798627535714
+    },
+    {
+      "phase": "writing",
+      "at": 1798627579134
+    },
+    {
+      "phase": "verifying",
+      "at": 1798627634382
+    }
+  ],
+  "copyEvents": 12217,
+  "verifyEvents": 97,
+  "lastVerifyPair": [
+    12232,
+    12232
+  ],
+  "coverageComplete": true,
+  "criticalGaps": 0,
+  "sessions": 200,
+  "credentialLeakHits": 0,
+  "credentialsSummary": {
+    "policy": "api-keys-not-backed-up",
+    "excludedFiles": 1,
+    "redactedFiles": 1,
+    "opaqueFiles": 0,
+    "fieldPolicy": "JSON/YAML string values under secret key names are cleared (path-style field names are matched segment by segment; only scoped npm package keys whose value is not credential-like are exempt). File names that are credential stores, including .bak copies of them, are skipped entirely; .bak copies of configuration files are redacted like their originals."
+  },
+  "mechanicalLease": {
+    "progressOpened": 12210,
+    "progressStage": "ready",
+    "progressWrites": 24,
+    "expected": 12210,
+    "opened": 12210,
+    "leaseMs": 8391
+  },
+  "mechanicalLeaseWallMs": 8938
+}

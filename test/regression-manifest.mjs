@@ -27,6 +27,7 @@ export const nodeEntries = [
   { file: 'preflight-lifecycle-test.mjs' },
   { file: 'v081-route-test.mjs' },
   { file: 'v081-coldflow-test.mjs' },
+  { file: 'v085-slow-storage-test.mjs', timeoutMs: 600000 },
   { file: 'history-layout-test.mjs' }
 ];
 export const psEntries = [

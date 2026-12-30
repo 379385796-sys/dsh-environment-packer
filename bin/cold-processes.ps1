@@ -1,5 +1,13 @@
 ﻿param([string]$HomePath, [string]$RuntimePath, [string]$ExcludePids = '', [string]$TrackedPids = '', [string]$TaskId = '', [string]$Roots64 = '')
 $ErrorActionPreference = 'Stop'
+function Read-SharedText([string]$Path) {
+  # FileShare.ReadWrite|Delete avoids blocking coordinator atomic status renames.
+  $stream=[IO.File]::Open($Path,[IO.FileMode]::Open,[IO.FileAccess]::Read,([IO.FileShare]::ReadWrite -bor [IO.FileShare]::Delete))
+  try {
+    $reader=New-Object IO.StreamReader($stream,[Text.Encoding]::UTF8,$true)
+    try { return $reader.ReadToEnd() } finally { $reader.Dispose() }
+  } finally { if($null -ne $stream){$stream.Dispose()} }
+}
 try {
   $excluded = @($ExcludePids.Split(',') | Where-Object { $_ -match '^\d+$' } | ForEach-Object { [int]$_ })
   $tracked = @($TrackedPids.Split(',') | Where-Object { $_ -match '^\d+$' } | ForEach-Object { [int]$_ })
@@ -73,8 +81,8 @@ try {
     foreach ($task in @(Get-ChildItem -LiteralPath $tasks -Directory -ErrorAction Stop)) {
       if ($task.Name -notmatch '^[a-f0-9]{32}$' -or ($task.Attributes -band [IO.FileAttributes]::ReparsePoint)) { continue }
       try {
-        $s = Get-Content -LiteralPath (Join-Path $task.FullName 'status.json') -Raw -Encoding UTF8 | ConvertFrom-Json
-        $r = Get-Content -LiteralPath (Join-Path $task.FullName 'ready.json') -Raw -Encoding UTF8 | ConvertFrom-Json
+        $s = Read-SharedText (Join-Path $task.FullName 'status.json') | ConvertFrom-Json
+        $r = Read-SharedText (Join-Path $task.FullName 'ready.json') | ConvertFrom-Json
         if ($s.id -ne $task.Name -or $r.id -ne $task.Name -or $s.phase -notin @('success','failed')) { continue }
         $worker = $all | Where-Object { $_.ProcessId -eq [int]$r.workerPid }
         if ($worker) {

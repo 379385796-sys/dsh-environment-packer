@@ -1,0 +1,21 @@
+{
+  "folder-capacity-test.standalone": {
+    "exitCode": 0,
+    "elapsedMs": 1861461,
+    "stdoutPassJson": {
+      "status": "PASS",
+      "files": 62128,
+      "bytes": 2338776102,
+      "singleFileBytes": 136314880,
+      "gigabytes": 2.18,
+      "seconds": 732.6
+    },
+    "note": "在空闲机器、干净 NODE_OPTIONS 下直接运行 node test/folder-capacity-test.mjs 自然完成（无外层 25 分钟强杀），exit 0。备份+校验本身 732.6s 通过并打印 PASS，之后测试自身 finally 逐文件清理约 12.5 万夹具文件耗时约 18.8 分钟。仓库 regression-manifest.mjs 原有 25 分钟 timeoutMs 未修改。"
+  },
+  "assistant-minimize-test.ps1.standalone": {
+    "exitCode": 0,
+    "stdout": "PASS minimize/restore: 8 checks",
+    "gitDiffVsV084ForViewAndScript": "",
+    "note": "与 v0.8.4 的 bin/cold-window-view.ps1 / assistant-controls.cs / 测试脚本 git diff 为空；批量回归在连续高负载用例后一次出现 RESTORE_PAINT_DIFF_light_1 0.565 (>0.08)，空闲环境单独运行 8/8 通过。"
+  }
+}

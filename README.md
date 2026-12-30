@@ -6,8 +6,8 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/379385796-sys/dsh-environment-packer/releases/tag/v0.8.4"><img src="https://raw.githubusercontent.com/379385796-sys/dsh-environment-packer/main/.github/brand/badges/version.svg" alt="version 0.8.4" width="112"></a>
-  <a href="https://github.com/379385796-sys/dsh-environment-packer/releases/tag/v0.8.4"><img src="https://raw.githubusercontent.com/379385796-sys/dsh-environment-packer/main/.github/brand/badges/host.svg" alt="host DSH 0.4.0-rc.1" width="166"></a>
+  <a href="https://github.com/379385796-sys/dsh-environment-packer/releases/tag/v0.8.5"><img src="https://raw.githubusercontent.com/379385796-sys/dsh-environment-packer/main/.github/brand/badges/version.svg" alt="version 0.8.5" width="112"></a>
+  <a href="https://github.com/379385796-sys/dsh-environment-packer/releases/tag/v0.8.5"><img src="https://raw.githubusercontent.com/379385796-sys/dsh-environment-packer/main/.github/brand/badges/host.svg" alt="host DSH 0.4.0-rc.1" width="166"></a>
   <a href="docs/BACKUP-FORMAT.md"><img src="https://raw.githubusercontent.com/379385796-sys/dsh-environment-packer/main/.github/brand/badges/format.svg" alt="format dsh-environment-backup/1" width="130"></a>
   <a href="#支持范围与重要提醒"><img src="https://raw.githubusercontent.com/379385796-sys/dsh-environment-packer/main/.github/brand/badges/platform.svg" alt="Windows x64" width="150"></a>
   <a href="LICENSE"><img src="https://raw.githubusercontent.com/379385796-sys/dsh-environment-packer/main/.github/brand/badges/license.svg" alt="license MIT" width="106"></a>
@@ -90,7 +90,7 @@
   </picture>
 </p>
 
-备份格式 `dsh-environment-backup/1`（v0.7.6–v0.8.4 兼容），保持原始文件格式，人和 Agent 都可以直接阅读：
+备份格式 `dsh-environment-backup/1`（v0.7.6–v0.8.5 兼容），保持原始文件格式，人和 Agent 都可以直接阅读：
 
 ```text
 DSH-Backup-YYYYMMDD-HHMMSS/
@@ -111,6 +111,7 @@ DSH-Backup-YYYYMMDD-HHMMSS/
 
 ## 核心能力
 
+- **慢速存储可靠性修复（v0.8.5）**：正式备份取消 30 分钟总时长硬超时，改为按真实进度续期的无活动兜底；区分慢速磁盘 I/O、进程查询通信超时与真实任务卡死，慢盘持续复制/校验或短暂进程查询超时时不再误杀正常任务；保留写入进程重启、任务锁丢失与用户取消等安全阻断。预检查仍保持 v0.8.4 的毫秒级轻量只读实现。
 - **性能与主题修复（v0.8.4）**：设置页取消独立主题体系与「切换主题」按钮，统一跟随 DSH 当前主题及第三方皮肤（如 Claude Style）实时变化；备份前预检不再提前执行全量盘点或哈希校验，仅做毫秒级路径/安全/空间检查与目录级会话计数，不占用全局操作锁，打开页面立即可用。
 - **统一备份体验（v0.8.1）**：插件页面与独立备份助手，支持实时任务进度、最近 5 次历史备份记录与克制的动效语言；正式备份容量、文件数与分类明细以正式备份生成的 `manifest.json` 为准。
 - **历史记录有界保留（v0.8.2）**：仅保留最近 5 次备份记录（成功、失败、取消均计入），超出时安全淘汰最早记录；「记录与帮助」同步显示最近 5 次记录，实际备份文件夹不受影响。
@@ -170,16 +171,16 @@ Agent 会先校验 `checksums.sha256`、读取 `manifest.json` 与覆盖缺口�
 | :---: | :---: |
 | <img src="https://raw.githubusercontent.com/379385796-sys/dsh-environment-packer/main/docs/images/packer-plugin-0.8.4-claude.png" width="440" alt="Packer v0.8.4 设置页在 Claude Style 皮肤下的实际运行界面"> | <img src="https://raw.githubusercontent.com/379385796-sys/dsh-environment-packer/main/docs/images/packer-plugin-0.8.4-dark.png" width="440" alt="Packer v0.8.4 设置页在宿主深色主题下的实际运行界面"> |
 
-上图来自 **v0.8.4 在 DSH 0.4.0-rc.1 真实宿主中的隔离运行截图**（无真实用户数据）。另见：[宿主浅色主题截图](https://raw.githubusercontent.com/379385796-sys/dsh-environment-packer/main/docs/images/packer-plugin-0.8.4-light.png)。独立离线备份助手在 DSH 完全退出后独立运行，保留原有界面与主题切换（[v0.8.1 助手界面参考](https://raw.githubusercontent.com/379385796-sys/dsh-environment-packer/main/docs/images/packer-assistant-0.8.1.png)）。
+上图来自 **v0.8.4 在 DSH 0.4.0-rc.1 真实宿主中的隔离运行截图**（无真实用户数据；v0.8.5 未改设置页布局、预检与主题，截图仍代表当前界面）。另见：[宿主浅色主题截图](https://raw.githubusercontent.com/379385796-sys/dsh-environment-packer/main/docs/images/packer-plugin-0.8.4-light.png)。独立离线备份助手在 DSH 完全退出后独立运行，保留原有界面与主题切换（[v0.8.1 助手界面参考](https://raw.githubusercontent.com/379385796-sys/dsh-environment-packer/main/docs/images/packer-assistant-0.8.1.png)）。
 
 ## 下载与安装
 
-正式版本 **v0.8.4** 面向 Windows x64 的 DSH Desktop，目标宿主为 **DSH 0.4.0-rc.1**（`engines.dsh: "0.4.0-rc.1"`）。发行资产见 [v0.8.4 Release](https://github.com/379385796-sys/dsh-environment-packer/releases/tag/v0.8.4)：
+正式版本 **v0.8.5** 面向 Windows x64 的 DSH Desktop，目标宿主为 **DSH 0.4.0-rc.1**（`engines.dsh: "0.4.0-rc.1"`）。发行资产见 [v0.8.5 Release](https://github.com/379385796-sys/dsh-environment-packer/releases/tag/v0.8.5)：
 
 | 资产 | 用途 |
 | --- | --- |
-| [`dsh-environment-packer-0.8.4.tgz`](https://github.com/379385796-sys/dsh-environment-packer/releases/download/v0.8.4/dsh-environment-packer-0.8.4.tgz) | 插件安装包 |
-| [`SHA256SUMS.txt`](https://github.com/379385796-sys/dsh-environment-packer/releases/download/v0.8.4/SHA256SUMS.txt) | 校验下载文件 |
+| [`dsh-environment-packer-0.8.5.tgz`](https://github.com/379385796-sys/dsh-environment-packer/releases/download/v0.8.5/dsh-environment-packer-0.8.5.tgz) | 插件安装包 |
+| [`SHA256SUMS.txt`](https://github.com/379385796-sys/dsh-environment-packer/releases/download/v0.8.5/SHA256SUMS.txt) | 校验下载文件 |
 
 `tgz` 的 SHA-256 请对照同版本 Release 的 `SHA256SUMS.txt` 核对（Windows 可用 `certutil -hashfile <tgz路径> SHA256` 计算）。
 
@@ -189,7 +190,7 @@ Agent 会先校验 `checksums.sha256`、读取 `manifest.json` 与覆盖缺口�
 dsh plugin --profile desktop add "<TGZ 绝对路径>" --offline --ignore-scripts
 ```
 
-重启或重新加载插件后，在 **设置 → 环境备份** 确认版本为 `0.8.4`。上一版本可从 [v0.8.3 Release](https://github.com/379385796-sys/dsh-environment-packer/releases/tag/v0.8.3) 获取。
+重启或重新加载插件后，在 **设置 → 环境备份** 确认版本为 `0.8.5`。上一版本可从 [v0.8.4 Release](https://github.com/379385796-sys/dsh-environment-packer/releases/tag/v0.8.4) 获取。
 
 Market 条目：[DSH Market 目录](https://github.com/awesome-dsh-plugin/awesome-dsh-plugin/blob/main/data/plugins/379385796-sys__dsh-environment-packer.yml)。
 
@@ -239,7 +240,7 @@ Agent 会先只读检查备份与目标环境，再按你的授权执行恢复�
 
 - **使用**：[Agent 恢复指南](docs/AGENT-RECOVERY.md) · [备份格式](docs/BACKUP-FORMAT.md) · [界面说明](https://github.com/379385796-sys/dsh-environment-packer/blob/main/docs/ui-design.md)
 - **维护**：[兼容性与验收边界](docs/COMPATIBILITY.md) · [升级与回退](docs/UPGRADE-ROLLBACK.md) · [卸载与清理](docs/CLEANUP.md) · [构建与测试](https://github.com/379385796-sys/dsh-environment-packer/blob/main/docs/BUILD-TEST.md)
-- **版本**：[更新记录](CHANGELOG.md) · [v0.8.4 发行说明](docs/RELEASE-0.8.4.md) · [v0.8.3 发行说明](https://github.com/379385796-sys/dsh-environment-packer/blob/main/docs/RELEASE-0.8.3.md) · [v0.8.2 发行说明](https://github.com/379385796-sys/dsh-environment-packer/blob/main/docs/RELEASE-0.8.2.md) · [v0.8.1 发行说明](https://github.com/379385796-sys/dsh-environment-packer/blob/main/docs/RELEASE-0.8.1.md) · [全部 Releases](https://github.com/379385796-sys/dsh-environment-packer/releases)
+- **版本**：[更新记录](CHANGELOG.md) · [v0.8.5 发行说明](docs/RELEASE-0.8.5.md) · [v0.8.4 发行说明](https://github.com/379385796-sys/dsh-environment-packer/blob/main/docs/RELEASE-0.8.4.md) · [v0.8.3 发行说明](https://github.com/379385796-sys/dsh-environment-packer/blob/main/docs/RELEASE-0.8.3.md) · [v0.8.2 发行说明](https://github.com/379385796-sys/dsh-environment-packer/blob/main/docs/RELEASE-0.8.2.md) · [v0.8.1 发行说明](https://github.com/379385796-sys/dsh-environment-packer/blob/main/docs/RELEASE-0.8.1.md) · [全部 Releases](https://github.com/379385796-sys/dsh-environment-packer/releases)
 - **问题与建议**：[提交 Issue](https://github.com/379385796-sys/dsh-environment-packer/issues)
 
 采用 [MIT License](LICENSE)。反馈时请勿附上备份文件夹内容、凭据或未脱敏日志。

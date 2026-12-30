@@ -1,0 +1,14 @@
+[1/7] scan progress callback PASS (1251 files, 3 ticks)
+[scenario slow-progress] exit=0 phase=success error=- durationMs=76898 probeFailures=0
+[2/7] continuous slow I/O completes without false timeout PASS
+[scenario probe-deferred] exit=0 phase=success error=- durationMs=43343 probeFailures=2
+[3/7] transient probe communication timeouts tolerated PASS
+[scenario genuine-stall] exit=1 phase=failed error=BACKUP_TIMEOUT durationMs=17979 probeFailures=0
+[4/7] genuine stall still times out and releases lock PASS
+[scenario probe-persistent-fail] exit=1 phase=failed error=WRITER_QUERY_FAILED durationMs=29677 probeFailures=3
+[5/7] persistent unproven writer state fails safe PASS
+[scenario cancel-in-lease] exit=1 phase=failed error=BACKUP_ABORTED durationMs=15196 probeFailures=0
+[6/7] cancellation during lease classified as BACKUP_ABORTED PASS
+[scenario cancel-in-copy] exit=1 phase=failed error=BACKUP_ABORTED durationMs=19148 probeFailures=0
+[7/7] cancellation during slow copy clean and safe PASS
+{"status":"PASS","suiteRoot":"E:\\AGENT工作区\\_packer-v085-lab\\full-reg-root2\\v085-slow-LRR16Z","checks":7}

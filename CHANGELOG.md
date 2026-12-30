@@ -1,5 +1,19 @@
 # Changelog
 
+## 0.8.5 — 2026-12-30（慢速存储可靠性修复 / Slow Storage Reliability）
+
+- **实际根因（机械盘 30 分钟超时）**：本机真实失败任务 `aa406c5c…` 记录 `BACKUP_TIMEOUT`（08:25:16 触发，距 07:55 进入扫描约 30 分钟，`files=0` 停在 `scanning` 阶段）。`bin/cold-backup.mjs` 对整个备份 Worker 设置了固定 30 分钟墙钟总时限 `backupTimer`：在机械盘上仅全量盘点（逐级 `noLinks`/`realpathSync`、大量目录 `lstat`）就可能超过 30 分钟，期间 Worker 实际在正常慢速推进，仍被硬杀。
+- **固定租约 60 秒上限与取消误分类**：`onInventory` 租约等待固定 60 秒，而 UI 在 PowerShell 线程中解析包含十余万路径的 JSON 并逐个 `[IO.File]::Open` 打开文件，机械盘随机寻道下远超 60 秒（本机机械盘 J: 热缓存实测 3,000 文件打开租约约 888ms，冷盘未缓存随机寻道会慢一个数量级以上）。此外用户取消时 UI 也会写 `lease-failed.json`，旧代码先检查它导致取消被误报为 `SOURCE_NOT_QUIESCENT`（失败）而非 `BACKUP_ABORTED`（取消）。
+- **进程/属主探针通信超时直接误杀任务**：协调器 `monitor` 每 1.2s 通过同步 `spawnSync` 运行 PowerShell（`processSnapshot` 的 `cold-processes.ps1` 执行 CIM 查询，`taskOwners` 的 `task-owners.ps1` 每次冷启动约 400ms、本机实测 `cold-processes.ps1` 约 790ms）。机械盘高负载时 PowerShell/CIM 冷启动超过 10s/15s `spawnSync` 超时，`monitor` 捕获任何异常立即置 `WRITER_QUERY_FAILED` 终止备份；同步 `spawnSync` 还饿死协调器 `heartbeat`，造成进度停滞表象。`beforeCommit` 终检处单次查询超时同样直接使已复制数小时的任务失败。启动握手（宿主 20s、协调器接收 25s、UI 未就绪 25s、guard 10s）在慢盘冷启动下也偏紧。
+- **修复（最小改动、复用现有状态与进程管理）**：
+  - 固定 30 分钟总时长 `backupTimer` 改为 **30 分钟无进展停滞兜底**（每 200ms–10s 自适应巡检，默认无活动窗口 30 分钟、测试可通过有界可选字段调整），扫描（新增 `onScanProgress` 每 500 文件通报，不改扫描规则与范围）、租约进度、复制文件数、阶段切换、逐文件校验计数任一真实进展都会续期；正常慢盘备份无论总耗时多长都不会因耗时长被终止，真正无进展卡死仍安全终止并释放锁。
+  - 租约等待改为按 `lease-progress.json` 进度续期（UI 在解析前、解析后及每打开 500 文件写入进度并更新窗口状态文字，写入包在独立 `try/catch` 中绝不因进度落盘失败破坏租约），无进展超过租约停滞预算才报 `SOURCE_LEASE_TIMEOUT`；Worker 先检查取消再检查 `lease-failed.json`，取消统一正确归类为 `BACKUP_ABORTED`。
+  - 区分探针通信超时与正向安全证据：`processSnapshot` 超时上限调至 60s、`taskOwners` 30s；协调器监控间隔放宽至 5s 降低机械盘额外 PowerShell/CIM 负载；探针超时/异常按连续失败预算（默认 8 次）延迟重试并记 `events.ndjson`（`writer-query-deferred` / `ui-probe-deferred`），只有探针成功返回写入进程（`WRITERS_RESTARTED`）、属主确认不存在（`BACKUP_ABORTED`）、任务锁句柄丢失或取消文件存在等正向证据才立即中止；连续失败超预算仍按 `WRITER_QUERY_FAILED`/`COLD_IDENTITY_UNPROVEN` 安全失败。`beforeCommit` 终检对通信错误做有界重试（最长不超过 5 分钟且受停滞预算约束），正向证据零豁免。启动首次与退出确认后的快照检查有 3 次有限重试。
+  - 通信握手与文件共享：guard 握手上限 10s→60s，宿主交接等待 20s→120s、协调器接收预算 25s→120s（失败退出仍立即报错）、UI 未就绪取消阈值对齐为 120s；`releaseTaskLock` 争用重试窗口 5s→60s；UI 与进程探针读取 `status.json` 等改用带 `FileShare.Delete` 的共享读取，避免慢盘下读句柄阻塞 `status.json` 原子重命名。等待用户手动退出 DSH 的 `job.waitMs`（默认 10 分钟）语义保持不变。
+- **边界与 v0.8.4 成果完整保留**：备份格式 `dsh-environment-backup/1`、扫描范围与规则、凭据排除与字段脱敏、覆盖审计、逐文件 SHA-256 重读校验、`preserveFailureArtifacts` 诊断保留均不变；不新增恢复引擎、独立机械盘模式或恢复功能。`lib/preflight-core.js`、`lib/preflight.js` 零改动，无独立主题与主题切换按钮，`engines.dsh` 继续仅为 `0.4.0-rc.1`。
+- **验证与测试**：新增 `test/v085-slow-storage-test.mjs`（登记入全量回归清单）覆盖扫描进度不改变盘点结果、连续慢 I/O 超过无活动窗口仍完成、短暂探针超时容错后成功、真卡死按停滞预算超时清理、持续探针失败按预算安全失败、租约取消与慢复制取消归类及解锁；并完成现有全量自动化回归与机械盘验收（详见 `docs/RELEASE-0.8.5.md`）。
+
+
 ## 0.8.4 — 2026-12-30（Performance & Theme Fix：性能与主题修复）
 
 - **预检查卡顿根因修复（机制减法）**：原 `lib/preflight-core.js` 直接调用正式备份 `SCAN.inventory()` 全量盘点——递归遍历含 `node_modules` 在内的整个 Profile（真实环境约 12.4 万文件）并逐级重复 `noLinks`/`realpath` 检查，读取会话内容提取工作区路径、计算本地 tgz 与原生运行时 SHA-256、执行通配符导出匹配；同时预检与其他 POST 操作共用全局路由 `busy` 锁（原生选目录对话框打开期间一直持锁），不同目标请求还在串行 Worker 队列排队。真实环境实测原预检单次 171.7–186.3 秒，表现为预计大小/文件数/会话数长时间未知、预检报错或看似卡死。

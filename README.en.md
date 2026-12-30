@@ -6,8 +6,8 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/379385796-sys/dsh-environment-packer/releases/tag/v0.8.4"><img src="https://raw.githubusercontent.com/379385796-sys/dsh-environment-packer/main/.github/brand/badges/version.svg" alt="version 0.8.4" width="112"></a>
-  <a href="https://github.com/379385796-sys/dsh-environment-packer/releases/tag/v0.8.4"><img src="https://raw.githubusercontent.com/379385796-sys/dsh-environment-packer/main/.github/brand/badges/host.svg" alt="host DSH 0.4.0-rc.1" width="166"></a>
+  <a href="https://github.com/379385796-sys/dsh-environment-packer/releases/tag/v0.8.5"><img src="https://raw.githubusercontent.com/379385796-sys/dsh-environment-packer/main/.github/brand/badges/version.svg" alt="version 0.8.5" width="112"></a>
+  <a href="https://github.com/379385796-sys/dsh-environment-packer/releases/tag/v0.8.5"><img src="https://raw.githubusercontent.com/379385796-sys/dsh-environment-packer/main/.github/brand/badges/host.svg" alt="host DSH 0.4.0-rc.1" width="166"></a>
   <a href="docs/BACKUP-FORMAT.md"><img src="https://raw.githubusercontent.com/379385796-sys/dsh-environment-packer/main/.github/brand/badges/format.svg" alt="format dsh-environment-backup/1" width="130"></a>
   <a href="#scope-and-important-notes"><img src="https://raw.githubusercontent.com/379385796-sys/dsh-environment-packer/main/.github/brand/badges/platform.svg" alt="Windows x64" width="150"></a>
   <a href="LICENSE"><img src="https://raw.githubusercontent.com/379385796-sys/dsh-environment-packer/main/.github/brand/badges/license.svg" alt="license MIT" width="106"></a>
@@ -90,7 +90,7 @@ Current DSH environment                    Target DSH environment
   </picture>
 </p>
 
-Format `dsh-environment-backup/1` (compatible with v0.7.6–v0.8.4). Original file formats are preserved so both people and Agents can read the folder directly:
+Format `dsh-environment-backup/1` (compatible with v0.7.6–v0.8.5). Original file formats are preserved so both people and Agents can read the folder directly:
 
 ```text
 DSH-Backup-YYYYMMDD-HHMMSS/
@@ -111,6 +111,7 @@ DSH-Backup-YYYYMMDD-HHMMSS/
 
 ## What it does
 
+- **Slow-storage reliability fix (v0.8.5)**: formal cold backup drops the fixed 30-minute total wall-clock timeout in favor of a progress-based stall backstop. It separates normal slow disk I/O and transient process-query communication timeouts from real task stalls, so slow progress or brief probe timeouts no longer abort healthy backups. Writer-restart, lock-loss and user-cancel blocks remain intact. Preflight keeps the lightweight v0.8.4 implementation.
 - **Performance & Theme Fix (v0.8.4)**: the settings page drops its independent theme system and theme toggle button, following the active DSH theme and third-party skins (including Claude Style) in real time. Preflight no longer runs a full inventory or file hashing; it performs only fast path/safety/space checks and directory-level session counting without holding the global busy lock.
 - **Unified backup experience (v0.8.1)**: plugin page and standalone backup assistant with live task progress and bounded history; formal backup size, file counts and category breakdowns are recorded in the formal backup `manifest.json`.
 - **Bounded backup history (v0.8.2)**: keeps only the five most recent backup records (success, failed and cancelled alike), safely evicting the oldest beyond that limit; "Records & Help" shows the same five recent records, and actual backup folders are never touched.
@@ -174,12 +175,12 @@ Screenshots above were captured from **v0.8.4 running in a real isolated DSH 0.4
 
 ## Download and install
 
-Official version **v0.8.4** is for Windows x64 DSH Desktop targeting **DSH 0.4.0-rc.1** (`engines.dsh: "0.4.0-rc.1"`). Release assets: [v0.8.4 Release](https://github.com/379385796-sys/dsh-environment-packer/releases/tag/v0.8.4).
+Official version **v0.8.5** is for Windows x64 DSH Desktop targeting **DSH 0.4.0-rc.1** (`engines.dsh: "0.4.0-rc.1"`). Release assets: [v0.8.5 Release](https://github.com/379385796-sys/dsh-environment-packer/releases/tag/v0.8.5).
 
 | Asset | Purpose |
 | --- | --- |
-| [`dsh-environment-packer-0.8.4.tgz`](https://github.com/379385796-sys/dsh-environment-packer/releases/download/v0.8.4/dsh-environment-packer-0.8.4.tgz) | Plugin package |
-| [`SHA256SUMS.txt`](https://github.com/379385796-sys/dsh-environment-packer/releases/download/v0.8.4/SHA256SUMS.txt) | Verify downloads |
+| [`dsh-environment-packer-0.8.5.tgz`](https://github.com/379385796-sys/dsh-environment-packer/releases/download/v0.8.5/dsh-environment-packer-0.8.5.tgz) | Plugin package |
+| [`SHA256SUMS.txt`](https://github.com/379385796-sys/dsh-environment-packer/releases/download/v0.8.5/SHA256SUMS.txt) | Verify downloads |
 
 
 
@@ -189,7 +190,7 @@ Save your work, fully quit all DSH instances, then install the TGZ through the D
 dsh plugin --profile desktop add "<TGZ absolute path>" --offline --ignore-scripts
 ```
 
-After restarting or reloading the plugin, confirm **Settings → Environment Backup** shows `0.8.4`. The previous version remains available from the [v0.8.3 release](https://github.com/379385796-sys/dsh-environment-packer/releases/tag/v0.8.3). Verify the downloaded `.tgz` against `SHA256SUMS.txt` from the same release.
+After restarting or reloading the plugin, confirm **Settings → Environment Backup** shows `0.8.5`. The previous version remains available from the [v0.8.4 release](https://github.com/379385796-sys/dsh-environment-packer/releases/tag/v0.8.4). Verify the downloaded `.tgz` against `SHA256SUMS.txt` from the same release.
 
 Market entry: [DSH Market directory](https://github.com/awesome-dsh-plugin/awesome-dsh-plugin/blob/main/data/plugins/379385796-sys__dsh-environment-packer.yml).
 
@@ -239,7 +240,7 @@ Windows x64 DSH Desktop, target DSH **0.4.0-rc.1**.
 
 - **Usage**: [Agent recovery guide](docs/AGENT-RECOVERY.md) · [Backup format](docs/BACKUP-FORMAT.md) · [UI notes](https://github.com/379385796-sys/dsh-environment-packer/blob/main/docs/ui-design.md)
 - **Maintenance**: [Compatibility and acceptance boundaries](docs/COMPATIBILITY.md) · [Upgrade and rollback](docs/UPGRADE-ROLLBACK.md) · [Uninstall and cleanup](docs/CLEANUP.md) · [Build and test](https://github.com/379385796-sys/dsh-environment-packer/blob/main/docs/BUILD-TEST.md)
-- **Releases**: [Changelog](CHANGELOG.md) · [v0.8.4 release notes](docs/RELEASE-0.8.4.md) · [v0.8.3 release notes](https://github.com/379385796-sys/dsh-environment-packer/blob/main/docs/RELEASE-0.8.3.md) · [v0.8.2 release notes](https://github.com/379385796-sys/dsh-environment-packer/blob/main/docs/RELEASE-0.8.2.md) · [v0.8.1 release notes](https://github.com/379385796-sys/dsh-environment-packer/blob/main/docs/RELEASE-0.8.1.md) · [All releases](https://github.com/379385796-sys/dsh-environment-packer/releases)
+- **Releases**: [Changelog](CHANGELOG.md) · [v0.8.5 release notes](docs/RELEASE-0.8.5.md) · [v0.8.4 release notes](https://github.com/379385796-sys/dsh-environment-packer/blob/main/docs/RELEASE-0.8.4.md) · [v0.8.3 release notes](https://github.com/379385796-sys/dsh-environment-packer/blob/main/docs/RELEASE-0.8.3.md) · [v0.8.2 release notes](https://github.com/379385796-sys/dsh-environment-packer/blob/main/docs/RELEASE-0.8.2.md) · [v0.8.1 release notes](https://github.com/379385796-sys/dsh-environment-packer/blob/main/docs/RELEASE-0.8.1.md) · [All releases](https://github.com/379385796-sys/dsh-environment-packer/releases)
 - **Issues**: [Open an issue](https://github.com/379385796-sys/dsh-environment-packer/issues)
 
 [MIT License](LICENSE). Do not attach backup contents, credentials or unredacted logs to issues.

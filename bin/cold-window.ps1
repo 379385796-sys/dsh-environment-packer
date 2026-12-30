@@ -13,6 +13,23 @@ function Write-NewTaskRecord([string]$Name,[string]$Json) {
   [IO.File]::WriteAllText($temporary,$Json,[Text.Encoding]::UTF8)
   [IO.File]::Move($temporary,$destination)
 }
+function Read-SharedText([string]$Path) {
+  # FileShare.ReadWrite|Delete lets the coordinator atomically replace status.json
+  # while this reader holds it, avoiding HDD-latency rename sharing collisions.
+  $stream=[IO.File]::Open($Path,[IO.FileMode]::Open,[IO.FileAccess]::Read,([IO.FileShare]::ReadWrite -bor [IO.FileShare]::Delete))
+  try {
+    $reader=New-Object IO.StreamReader($stream,[Text.Encoding]::UTF8,$true)
+    try { return $reader.ReadToEnd() } finally { $reader.Dispose() }
+  } finally { if($null -ne $stream){$stream.Dispose()} }
+}
+function Write-LeaseProgress([string]$Stage,[long]$Opened,$Total) {
+  # Advisory progress only: a progress write failure never fails lease acquisition.
+  try {
+    $at=[DateTimeOffset]::UtcNow.ToUnixTimeMilliseconds()
+    $json=@{id=$job.id;stage=$Stage;opened=$Opened;total=$Total;at=$at} | ConvertTo-Json -Compress
+    [IO.File]::WriteAllText((Join-Path $TaskDirectory 'lease-progress.json'),$json,[Text.Encoding]::UTF8)
+  } catch {}
+}
 # Bounded projection: stable codes and a count only. Old or malformed records
 # stay 'unknown'; they are never reported as a clean, complete capture.
 function Get-BoundedCoverage($Value) {
@@ -127,8 +144,12 @@ try {
         $script:leaseProcessed = $true
         $timer.Stop()
         try {
-          $lease = Get-Content -LiteralPath $leaseRequest -Raw -Encoding UTF8 | ConvertFrom-Json
+          Write-LeaseProgress 'loading' 0 $null
+          $lease = Read-SharedText $leaseRequest | ConvertFrom-Json
           if ($lease.id -ne $job.id) { throw 'SOURCE_LEASE_FAILED' }
+          $total = @($lease.files).Count
+          Write-LeaseProgress 'opening' 0 $total
+          $label.Text = "正在准备文件保护读锁：0 / $total"
           $count = 0
           foreach ($file in $lease.files) {
             if (Test-Path -LiteralPath (Join-Path $TaskDirectory 'cancel')) { throw 'BACKUP_ABORTED' }
@@ -142,7 +163,9 @@ try {
             $script:leases.Add($stream)
             $count++
             if ($count % 200 -eq 0) { [Windows.Forms.Application]::DoEvents() }
+            if ($count % 500 -eq 0) { Write-LeaseProgress 'opening' $count $total; $label.Text = "正在准备文件保护读锁：$count / $total" }
           }
+          Write-LeaseProgress 'ready' $count $total
           $record = @{id=$job.id;uiPid=$PID;files=$count} | ConvertTo-Json -Compress
           Write-NewTaskRecord 'lease-ready.json' $record
         } catch {
@@ -154,7 +177,7 @@ try {
       $statusFile = Join-Path $TaskDirectory 'status.json'
       if (Test-Path -LiteralPath (Join-Path $TaskDirectory 'terminal.json')) { $statusFile = Join-Path $TaskDirectory 'terminal.json' }
       if (Test-Path -LiteralPath $statusFile) {
-        try { $s = Get-Content -LiteralPath $statusFile -Raw -Encoding UTF8 | ConvertFrom-Json } catch {
+        try { $s = Read-SharedText $statusFile | ConvertFrom-Json } catch {
           if (-not $script:worker.HasExited) { return }
           $label.Text = '任务已退出，但状态记录损坏。结果未确认。关闭助手后，在 Packer 页面检查并恢复异常任务；诊断和未完成目录均保留。'
           Complete-AssistantView 'unknown' 10000 'ASSISTANT_STATE_CORRUPT'
@@ -191,7 +214,8 @@ try {
           'failed' { '备份失败或已安全取消' }
           default { '正在初始化' }
         }
-        $label.Text = "$stage`r`n已处理文件：$($s.files)`r`n任务：$($job.id)"
+        $progressLabel = if ($s.phase -eq 'scanning' -and $null -ne $s.scanFiles) { "已扫描文件：$($s.scanFiles)" } else { "已处理文件：$($s.files)" }
+        $label.Text = "$stage`r`n$progressLabel`r`n任务：$($job.id)"
         if ($s.phase -eq 'waiting') {
           $confirmExit.Enabled = $script:ready -and -not $s.exitConfirmed
           $label.Text += "`r`n步骤 1：保存工作，通过 DSH 菜单或托盘正常退出所有 DSH 实例。`r`n步骤 2：回来点击【我已正常退出，检查后继续】。`r`n检测到的相关进程：$($s.writers)。人工确认：$($s.exitConfirmed)。`r`n点击确认不能绕过检测；进程未退出、状态不明，均不会开始备份。`r`n只关窗口可能仍在托盘运行。10 分钟内未完成将取消。"
@@ -238,7 +262,7 @@ try {
         $label.Text = '助手工作进程异常退出。备份结果未确认，请勿将任何残留目录当作成功备份。请检查任务记录和临时文件；重试前保留现场。'
         Complete-AssistantView 'unknown' 10000 'ASSISTANT_COORDINATOR_EXITED'
       }
-      if (-not $script:ready -and ([DateTime]::UtcNow - $script:started).TotalSeconds -gt 25) {
+      if (-not $script:ready -and ([DateTime]::UtcNow - $script:started).TotalSeconds -gt 120) {
         [IO.File]::WriteAllText((Join-Path $TaskDirectory 'cancel'),'')
       }
     } catch {

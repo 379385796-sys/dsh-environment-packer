@@ -239,6 +239,7 @@ async function inventory(options) {
   const layout = await discover(options);
   const files = [], directories = [], skipped = [], links = [], credentials = { excluded: [], redacted: [], opaque: [] };
   const seen = new Set();
+  let reportedFiles = 0;
 
   const add = (source, relative, extra = {}) => {
     C.safeName(relative);
@@ -253,6 +254,11 @@ async function inventory(options) {
     }
     const redact = CR.isRewritableConfig(relative, stat.size);
     files.push({ path: relative, source, bytes: stat.size, mtime: stat.mtimeMs, redact, domain: domainOf(relative), ...extra });
+    // Advisory progress only: never alters discovery, scope or validation rules.
+    if (typeof options.onScanProgress === 'function' && files.length - reportedFiles >= 500) {
+      reportedFiles = files.length;
+      options.onScanProgress({ files: files.length, directories: directories.length });
+    }
   };
 
   const addTree = (source, relative) => {
@@ -607,6 +613,7 @@ async function inventory(options) {
 
   files.sort((a, b) => a.path.localeCompare(b.path, 'en'));
   const uniqueDirectories = [...new Set(directories)].sort();
+  if (typeof options.onScanProgress === 'function') options.onScanProgress({ files: files.length, directories: uniqueDirectories.length });
   return { ...layout, files, directories: uniqueDirectories, skipped, links, credentials, packages, tools, sourceTrees, historicalData, pendingReview, pluginHomes, FORMAT };
 }
 

@@ -499,7 +499,7 @@ window.__ModuleLoader__.load({
           h('main',{className:'ep-main'},
             h('header',{className:'ep-row ep-between ep-header'},
               h('div',null,
-                h('h1',null,'环境备份 ',h('small',{className:'ep-ver'},defaults?.version||'0.8.4')),
+                h('h1',null,'环境备份 ',h('small',{className:'ep-ver'},defaults?.version||'0.8.5')),
                 h('p',{className:'ep-muted',style:{margin:'6px 0 0'}},'尽可能完整地备份，按你的意愿恢复。'))),
             h('nav',{className:'ep-nav',role:'tablist','aria-label':'环境备份页面',ref:navRef},
               tabs.map(([name,label],index)=>h('button',{

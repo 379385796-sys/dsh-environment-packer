@@ -108,23 +108,22 @@ const settle = async () => { for (let i = 0; i < 8; i += 1) await new Promise(re
 const target = 'C:\\Users\\Demo\\Documents\\DSH-Backup-20261222-120000';
 const preflightOk = {
   ok: true, readOnly: true, checkedAt: '2026-12-22T04:00:00.000Z', target,
-  estimate: { bytes: 734003200, files: 24941, sessions: 28, approximate: true, known: true },
+  estimate: { bytes: null, files: null, sessions: 28, approximate: true, known: false },
   categories: [
-    { id: 'sessions', label: '历史会话与附件', files: 3000, bytes: 100000, known: true },
-    { id: 'plugins', label: '插件及持久化数据', files: 20000, bytes: 600000, known: true },
-    { id: 'user', label: '用户配置、Agent 指令、Memory、Skills 与工作区数据', files: 1941, bytes: 20000, known: true },
+    { id: 'sessions', label: '历史会话与附件', files: null, bytes: null, known: false },
+    { id: 'plugins', label: '插件及持久化数据', files: null, bytes: null, known: false },
+    { id: 'user', label: '用户配置、Agent 指令、Memory、Skills 与工作区数据', files: null, bytes: null, known: false },
   ],
   checks: [
     { id: 'source', label: '源目录可访问', status: 'ok' },
     { id: 'target-writable', label: '目标目录可写入', status: 'ok' },
     { id: 'space', label: '磁盘空间充足', status: 'ok' },
     { id: 'conflict', label: '未发现目录冲突', status: 'ok' },
-    { id: 'scan', label: '环境扫描', status: 'ok' },
   ],
   warnings: [{ code: 'CREDENTIALS_EXCLUDED', message: '已识别的凭据配置不会纳入备份。', detail: '2 个凭据文件不会被备份' }],
   blocking: [],
 };
-const baseDefaults = { ok: true, version: '0.8.3', profileDirectory: 'C:\\Users\\Demo\\.dsh\\profiles\\desktop', directory: 'C:\\Users\\Demo\\Documents', suggestedFolder: target };
+const baseDefaults = { ok: true, version: '0.8.4', profileDirectory: 'C:\\Users\\Demo\\.dsh\\profiles\\desktop', directory: 'C:\\Users\\Demo\\Documents', suggestedFolder: target };
 const historyOverview = {
   state: 'no-lock', current: null,
   history: [{
@@ -151,7 +150,7 @@ try {
   assert.equal(requests.length, 0);
   assert.deepEqual(tabs().map(text), ['备份', '记录与帮助']);
   assert.equal(tab('备份').props['aria-selected'], true);
-  for (const phrase of ['环境备份', '0.8.3', '尽可能完整地备份，按你的意愿恢复。', '当前 Profile', '本地环境', '完整环境备份',
+  for (const phrase of ['环境备份', '0.8.4', '尽可能完整地备份，按你的意愿恢复。', '当前 Profile', '本地环境', '完整环境备份',
     '将会话、用户资料、Agent 指令、插件及配置保存为 Agent 可直接读取的环境文件夹。', '创建备份',
     '备份前先检查环境与保存位置；正式备份需要正常退出 DSH。', '最近一次备份', '查看全部',
     '备份会过滤已识别的凭据配置，但仍可能包含私人会话、用户资料及插件数据。请妥善保管，不要公开分享。',
@@ -166,17 +165,17 @@ try {
   responses.push(reply({ ...baseDefaults, taskOverview: { state: 'no-records', current: null, history: [] } }));
   flushEffects(); await settle();
   const loadedText = pageText();
-  for (const phrase of ['0.8.3', 'desktop', '当前 Profile', '本地环境', '暂无备份记录', '完成备份后可在这里查看最近一次备份。']) {
+  for (const phrase of ['0.8.4', 'desktop', '当前 Profile', '本地环境', '暂无备份记录', '完成备份后可在这里查看最近一次备份。']) {
     assert.ok(loadedText.includes(phrase), `loaded home missing: ${phrase}`);
   }
 
   // 3. Create backup opens prep and starts a read-only preflight.
-  responses.push(reply({ ok: true, version: '0.8.3', preflight: preflightOk }));
+  responses.push(reply({ ok: true, version: '0.8.4', preflight: preflightOk }));
   button('创建备份').props.onClick();
   await settle();
   const prepText = pageText();
-  for (const phrase of ['备份准备', '预检为只读估算；DSH 完全退出后仍会重新执行正式检查。', '准备阶段', '保存位置', '选择文件夹',
-    '预计备份范围', '约 700.00 MB', '约 24,941', '约 28', '预计大小', '预计文件', '会话',
+  for (const phrase of ['备份准备', '预检为快速只读检查，立即完成；DSH 完全退出后仍会执行正式盘点与校验。', '准备阶段', '保存位置', '选择文件夹',
+    '预计备份范围', '未知', '28', '预计大小', '预计文件', '会话', '预检只做快速目录计数',
     '历史会话与附件', '插件及持久化数据', '用户配置、Agent 指令、Memory、Skills 与工作区数据',
     '预检结果', '源目录可访问', '目标目录可写入', '磁盘空间充足', '未发现目录冲突',
     '已识别的凭据配置不会纳入备份。', '预检为只读操作，不会修改源数据或提前创建正式备份。',
@@ -254,20 +253,23 @@ try {
   assert.equal(globalThis.__clipboard.at(-1), '请读取这个 DSH 环境备份文件夹，并根据本机实际环境完成恢复。遇到无法确定的事项，请暂停并询问我。');
   assert.ok(text(render()).includes('已复制'));
 
-  // 7. Theme toggle is local, persisted and dark-only scoped to the page.
-  const themeBtn = buttons().find(node => text(node).trim() === '切换主题');
-  themeBtn.props.onClick(); render();
-  let root = render();
-  assert.ok(root.props.className.includes('ep-dark'));
-  assert.equal(store.get('dsh-packer.ui.theme'), 'dark');
-  buttons().find(node => text(node).trim() === '切换主题').props.onClick(); render();
-  root = render();
-  assert.ok(!root.props.className.includes('ep-dark'));
+  // 7. Independent theme system is removed: follows host tokens and never renders a theme toggle.
+  assert.equal(buttons().some(node => text(node).trim() === '切换主题'), false, 'theme toggle button must be removed');
+  store.set('dsh-packer.ui.theme', 'dark');
+  const root = render();
+  assert.equal(root.props.className, 'ep', 'independent ep-dark class and localStorage theme must be ignored');
+  assert.ok(!cssText.includes('.ep-dark'), 'ep-dark CSS rules must be removed');
+  for (const stale of ['#eef0f4', '#171920', '#23262f', '#4f60ed', '#9aa6ff', '#dce0e7']) {
+    assert.ok(!cssText.includes(stale), `hardcoded legacy palette leaked: ${stale}`);
+  }
+  assert.match(cssText, /var\(--dsw-alias-bg-layer-1/);
+  assert.match(cssText, /var\(--dsw-alias-label-primary/);
+  assert.match(cssText, /var\(--dsw-alias-button-primary-fill/);
 
   // 8. Folder picker resets authorization and preflight updates; blocking disables launch.
   tab('备份').props.onClick(); render();
   responses.push(reply({
-    ok: true, version: '0.8.3',
+    ok: true, version: '0.8.4',
     preflight: {
       ...preflightOk, ok: false,
       checks: preflightOk.checks.map(c => c.id === 'conflict' ? { ...c, status: 'error', detail: '目标文件夹已存在，请重新选择；不会覆盖已有备份。' } : c),

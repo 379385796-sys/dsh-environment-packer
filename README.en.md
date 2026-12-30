@@ -1,16 +1,16 @@
 <p align="center">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset=".github/brand/brand/logo-dark.svg">
-    <img src=".github/brand/brand/logo-light.svg" alt="DSH Environment Packer" width="240">
+    <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/379385796-sys/dsh-environment-packer/main/.github/brand/brand/logo-dark.svg">
+    <img src="https://raw.githubusercontent.com/379385796-sys/dsh-environment-packer/main/.github/brand/brand/logo-light.svg" alt="DSH Environment Packer" width="240">
   </picture>
 </p>
 
 <p align="center">
-  <a href="https://github.com/379385796-sys/dsh-environment-packer/releases/tag/v0.8.3"><img src=".github/brand/badges/version.svg" alt="version 0.8.3" width="112"></a>
-  <a href="https://github.com/379385796-sys/dsh-environment-packer/releases/tag/v0.8.3"><img src=".github/brand/badges/host.svg" alt="host DSH 0.4.0-rc.1" width="166"></a>
-  <a href="docs/BACKUP-FORMAT.md"><img src=".github/brand/badges/format.svg" alt="format dsh-environment-backup/1" width="130"></a>
-  <a href="#scope-and-important-notes"><img src=".github/brand/badges/platform.svg" alt="Windows x64" width="150"></a>
-  <a href="LICENSE"><img src=".github/brand/badges/license.svg" alt="license MIT" width="106"></a>
+  <a href="https://github.com/379385796-sys/dsh-environment-packer/releases/tag/v0.8.4"><img src="https://raw.githubusercontent.com/379385796-sys/dsh-environment-packer/main/.github/brand/badges/version.svg" alt="version 0.8.4" width="112"></a>
+  <a href="https://github.com/379385796-sys/dsh-environment-packer/releases/tag/v0.8.4"><img src="https://raw.githubusercontent.com/379385796-sys/dsh-environment-packer/main/.github/brand/badges/host.svg" alt="host DSH 0.4.0-rc.1" width="166"></a>
+  <a href="docs/BACKUP-FORMAT.md"><img src="https://raw.githubusercontent.com/379385796-sys/dsh-environment-packer/main/.github/brand/badges/format.svg" alt="format dsh-environment-backup/1" width="130"></a>
+  <a href="#scope-and-important-notes"><img src="https://raw.githubusercontent.com/379385796-sys/dsh-environment-packer/main/.github/brand/badges/platform.svg" alt="Windows x64" width="150"></a>
+  <a href="LICENSE"><img src="https://raw.githubusercontent.com/379385796-sys/dsh-environment-packer/main/.github/brand/badges/license.svg" alt="license MIT" width="106"></a>
 </p>
 
 [Philosophy](#design-philosophy-separate-backup-from-restore) · [How it works](#how-it-works) · [Folder anatomy](#backup-folder-anatomy) · [Features](#what-it-does) · [Restore examples](#natural-language-restore-examples) · [Screenshots](#real-interface) · [Download](#download-and-install) · [Usage](#backup-and-restore-steps) · [Scope](#scope-and-important-notes) · [Documentation](#documentation-and-feedback) · [简体中文](README.md)
@@ -19,10 +19,10 @@
 
 <p align="center">
   <picture>
-    <source media="(prefers-color-scheme: dark) and (max-width: 640px)" srcset=".github/brand/brand/hero-en-mobile-dark.svg">
-    <source media="(prefers-color-scheme: dark)" srcset=".github/brand/brand/hero-en-dark.svg">
-    <source media="(max-width: 640px)" srcset=".github/brand/brand/hero-en-mobile-light.svg">
-    <img src=".github/brand/brand/hero-en-light.svg" alt="DSH Environment Packer banner: the boundary between sealed backup and Agent-driven natural-language restore" width="100%">
+    <source media="(prefers-color-scheme: dark) and (max-width: 640px)" srcset="https://raw.githubusercontent.com/379385796-sys/dsh-environment-packer/main/.github/brand/brand/hero-en-mobile-dark.svg">
+    <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/379385796-sys/dsh-environment-packer/main/.github/brand/brand/hero-en-dark.svg">
+    <source media="(max-width: 640px)" srcset="https://raw.githubusercontent.com/379385796-sys/dsh-environment-packer/main/.github/brand/brand/hero-en-mobile-light.svg">
+    <img src="https://raw.githubusercontent.com/379385796-sys/dsh-environment-packer/main/.github/brand/brand/hero-en-light.svg" alt="DSH Environment Packer banner: the boundary between sealed backup and Agent-driven natural-language restore" width="100%">
   </picture>
 </p>
 
@@ -48,10 +48,10 @@ A capable AI Agent can inspect the environment, compare differences, ask the few
 
 <p align="center">
   <picture>
-    <source media="(prefers-color-scheme: dark) and (max-width: 640px)" srcset=".github/brand/diagrams/separation-en-mobile-dark.svg">
-    <source media="(prefers-color-scheme: dark)" srcset=".github/brand/diagrams/separation-en-dark.svg">
-    <source media="(max-width: 640px)" srcset=".github/brand/diagrams/separation-en-mobile-light.svg">
-    <img src=".github/brand/diagrams/separation-en-light.svg" alt="Backup and restore separation: Packer handles offline cold backup; the target Agent handles natural-language restore" width="100%">
+    <source media="(prefers-color-scheme: dark) and (max-width: 640px)" srcset="https://raw.githubusercontent.com/379385796-sys/dsh-environment-packer/main/.github/brand/diagrams/separation-en-mobile-dark.svg">
+    <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/379385796-sys/dsh-environment-packer/main/.github/brand/diagrams/separation-en-dark.svg">
+    <source media="(max-width: 640px)" srcset="https://raw.githubusercontent.com/379385796-sys/dsh-environment-packer/main/.github/brand/diagrams/separation-en-mobile-light.svg">
+    <img src="https://raw.githubusercontent.com/379385796-sys/dsh-environment-packer/main/.github/brand/diagrams/separation-en-light.svg" alt="Backup and restore separation: Packer handles offline cold backup; the target Agent handles natural-language restore" width="100%">
   </picture>
 </p>
 
@@ -60,14 +60,14 @@ A capable AI Agent can inspect the environment, compare differences, ask the few
 
 <p align="center">
   <picture>
-    <source media="(prefers-color-scheme: dark) and (max-width: 640px)" srcset=".github/brand/diagrams/backup-flow-en-mobile-dark.svg">
-    <source media="(prefers-color-scheme: dark)" srcset=".github/brand/diagrams/backup-flow-en-dark.svg">
-    <source media="(max-width: 640px)" srcset=".github/brand/diagrams/backup-flow-en-mobile-light.svg">
-    <img src=".github/brand/diagrams/backup-flow-en-light.svg" alt="Six-stage offline cold-backup pipeline: read-only preflight, explicit authorization, quit DSH, scan and redact, copy and index, verify and commit" width="100%">
+    <source media="(prefers-color-scheme: dark) and (max-width: 640px)" srcset="https://raw.githubusercontent.com/379385796-sys/dsh-environment-packer/main/.github/brand/diagrams/backup-flow-en-mobile-dark.svg">
+    <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/379385796-sys/dsh-environment-packer/main/.github/brand/diagrams/backup-flow-en-dark.svg">
+    <source media="(max-width: 640px)" srcset="https://raw.githubusercontent.com/379385796-sys/dsh-environment-packer/main/.github/brand/diagrams/backup-flow-en-mobile-light.svg">
+    <img src="https://raw.githubusercontent.com/379385796-sys/dsh-environment-packer/main/.github/brand/diagrams/backup-flow-en-light.svg" alt="Six-stage offline cold-backup pipeline: read-only preflight, explicit authorization, quit DSH, scan and redact, copy and index, verify and commit" width="100%">
   </picture>
 </p>
 
-1. In **Settings → Environment Backup**, review the estimated scope and preflight results, read the pre-backup notice and tick explicit authorization.
+1. In **Settings → Environment Backup**, click **创建备份** (Create backup): preflight finishes path/safety/space checks and a directory-level session count in milliseconds (expected size and file count are computed during the formal backup). Read the pre-backup notice and tick explicit authorization. The page automatically follows the current DSH theme and skin.
 2. The standalone backup assistant confirms you have saved your work and normally quit all DSH instances (including the tray), then starts the cold backup once writers are quiet.
 3. Scan & credential protection → stream original-format files → generate a data-specific README, `docs/` and `index/` → per-file SHA-256 re-read → atomic commit by renaming a temporary folder.
 4. Open the backup folder or copy the restore instruction when finished. An existing target fails loudly (`TARGET_EXISTS`) and is never overwritten; incomplete folders are never published as valid backups.
@@ -83,14 +83,14 @@ Current DSH environment                    Target DSH environment
 
 <p align="center">
   <picture>
-    <source media="(prefers-color-scheme: dark) and (max-width: 640px)" srcset=".github/brand/diagrams/backup-folder-en-mobile-dark.svg">
-    <source media="(prefers-color-scheme: dark)" srcset=".github/brand/diagrams/backup-folder-en-dark.svg">
-    <source media="(max-width: 640px)" srcset=".github/brand/diagrams/backup-folder-en-mobile-light.svg">
-    <img src=".github/brand/diagrams/backup-folder-en-light.svg" alt="Backup folder structure: root README, manifest.json, checksums.sha256, docs, index, data and meta" width="100%">
+    <source media="(prefers-color-scheme: dark) and (max-width: 640px)" srcset="https://raw.githubusercontent.com/379385796-sys/dsh-environment-packer/main/.github/brand/diagrams/backup-folder-en-mobile-dark.svg">
+    <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/379385796-sys/dsh-environment-packer/main/.github/brand/diagrams/backup-folder-en-dark.svg">
+    <source media="(max-width: 640px)" srcset="https://raw.githubusercontent.com/379385796-sys/dsh-environment-packer/main/.github/brand/diagrams/backup-folder-en-mobile-light.svg">
+    <img src="https://raw.githubusercontent.com/379385796-sys/dsh-environment-packer/main/.github/brand/diagrams/backup-folder-en-light.svg" alt="Backup folder structure: root README, manifest.json, checksums.sha256, docs, index, data and meta" width="100%">
   </picture>
 </p>
 
-Format `dsh-environment-backup/1` (compatible with v0.7.6–v0.8.3). Original file formats are preserved so both people and Agents can read the folder directly:
+Format `dsh-environment-backup/1` (compatible with v0.7.6–v0.8.4). Original file formats are preserved so both people and Agents can read the folder directly:
 
 ```text
 DSH-Backup-YYYYMMDD-HHMMSS/
@@ -111,7 +111,8 @@ DSH-Backup-YYYYMMDD-HHMMSS/
 
 ## What it does
 
-- **Unified backup experience (v0.8.1)**: a redesigned plugin page and standalone backup assistant with pre-backup environment preflight, estimated scope and size, live task progress, backup history, and light/dark themes — making backup more intuitive and fluid.
+- **Performance & Theme Fix (v0.8.4)**: the settings page drops its independent theme system and theme toggle button, following the active DSH theme and third-party skins (including Claude Style) in real time. Preflight no longer runs a full inventory or file hashing; it performs only fast path/safety/space checks and directory-level session counting without holding the global busy lock.
+- **Unified backup experience (v0.8.1)**: plugin page and standalone backup assistant with live task progress and bounded history; formal backup size, file counts and category breakdowns are recorded in the formal backup `manifest.json`.
 - **Bounded backup history (v0.8.2)**: keeps only the five most recent backup records (success, failed and cancelled alike), safely evicting the oldest beyond that limit; "Records & Help" shows the same five recent records, and actual backup folders are never touched.
 - **Full environment backup**: saves the selected Profile's plugins and configuration, `DSH_HOME` user data, session history, workspace instructions and Skills, external memory/skill/Agent data, local `file:` packages and the native Mnemon runtime. Files keep their original formats, so both Agents and people can read the folder directly.
 - **Data-specific entry and enriched indexes (v0.8.0)**: the root `README.md` of every backup is generated from the scan and gives version, counting rules, gap severity, a plugin compatibility table and restore points on one page; `index/plugins.json` records declaration-level compatibility, source activation (`inSourceBundles` / `sourceActivation`) and runtime gaps; `index/sessions.json` adds the session title (only the title DSH itself stored), workspace, archived/pinned state and event count; `index/workspaces.json` fixes the UUID-key false mismatch and exposes archived/pinned IDs; new `index/relationships.json` (related scope: counts/dirs/samples) and `index/verification.json` (post-restore assertions, including `not-bundled-not-enabled`) complement `docs/01-restore.md` through `05-limits.md`.
@@ -123,10 +124,10 @@ DSH-Backup-YYYYMMDD-HHMMSS/
 
 <p align="center">
   <picture>
-    <source media="(prefers-color-scheme: dark) and (max-width: 640px)" srcset=".github/brand/diagrams/integrity-en-mobile-dark.svg">
-    <source media="(prefers-color-scheme: dark)" srcset=".github/brand/diagrams/integrity-en-dark.svg">
-    <source media="(max-width: 640px)" srcset=".github/brand/diagrams/integrity-en-mobile-light.svg">
-    <img src=".github/brand/diagrams/integrity-en-light.svg" alt="Two verification axes and precise credential protection: byte integrity versus coverage completeness" width="100%">
+    <source media="(prefers-color-scheme: dark) and (max-width: 640px)" srcset="https://raw.githubusercontent.com/379385796-sys/dsh-environment-packer/main/.github/brand/diagrams/integrity-en-mobile-dark.svg">
+    <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/379385796-sys/dsh-environment-packer/main/.github/brand/diagrams/integrity-en-dark.svg">
+    <source media="(max-width: 640px)" srcset="https://raw.githubusercontent.com/379385796-sys/dsh-environment-packer/main/.github/brand/diagrams/integrity-en-mobile-light.svg">
+    <img src="https://raw.githubusercontent.com/379385796-sys/dsh-environment-packer/main/.github/brand/diagrams/integrity-en-light.svg" alt="Two verification axes and precise credential protection: byte integrity versus coverage completeness" width="100%">
   </picture>
 </p>
 
@@ -137,10 +138,10 @@ Give the backup folder path to the Agent in the target DSH and describe what you
 
 <p align="center">
   <picture>
-    <source media="(prefers-color-scheme: dark) and (max-width: 640px)" srcset=".github/brand/diagrams/agent-restore-en-mobile-dark.svg">
-    <source media="(prefers-color-scheme: dark)" srcset=".github/brand/diagrams/agent-restore-en-dark.svg">
-    <source media="(max-width: 640px)" srcset=".github/brand/diagrams/agent-restore-en-mobile-light.svg">
-    <img src=".github/brand/diagrams/agent-restore-en-light.svg" alt="Five-step Agent-driven natural-language restore: verify, compare, confirm, restore, verify DSH" width="100%">
+    <source media="(prefers-color-scheme: dark) and (max-width: 640px)" srcset="https://raw.githubusercontent.com/379385796-sys/dsh-environment-packer/main/.github/brand/diagrams/agent-restore-en-mobile-dark.svg">
+    <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/379385796-sys/dsh-environment-packer/main/.github/brand/diagrams/agent-restore-en-dark.svg">
+    <source media="(max-width: 640px)" srcset="https://raw.githubusercontent.com/379385796-sys/dsh-environment-packer/main/.github/brand/diagrams/agent-restore-en-mobile-light.svg">
+    <img src="https://raw.githubusercontent.com/379385796-sys/dsh-environment-packer/main/.github/brand/diagrams/agent-restore-en-light.svg" alt="Five-step Agent-driven natural-language restore: verify, compare, confirm, restore, verify DSH" width="100%">
   </picture>
 </p>
 
@@ -165,23 +166,22 @@ The Agent verifies `checksums.sha256` first, reads `manifest.json` and coverage 
 
 ## Real interface
 
-Actual runtime screenshots from **v0.8.1 on DSH 0.3.0-rc.4** (demo environment with sanitized paths), showing the plugin page and standalone backup assistant; v0.8.3 only updated host compatibility and version declarations, and the UI is unchanged.
-
-| Plugin page · Settings → Environment Backup | Standalone assistant · completion & restore guidance |
+| Settings · Claude Style skin (with instant preflight result) | Settings · Host dark theme |
 | :---: | :---: |
-| <img src="docs/images/packer-plugin-0.8.1.png" width="440" alt="Packer v0.8.1 plugin page: backup home"> | <img src="docs/images/packer-assistant-0.8.1.png" width="440" alt="Packer v0.8.1 standalone backup assistant: completion and restore guidance"> |
+| <img src="https://raw.githubusercontent.com/379385796-sys/dsh-environment-packer/main/docs/images/packer-plugin-0.8.4-claude.png" width="440" alt="Packer v0.8.4 settings page running under Claude Style skin"> | <img src="https://raw.githubusercontent.com/379385796-sys/dsh-environment-packer/main/docs/images/packer-plugin-0.8.4-dark.png" width="440" alt="Packer v0.8.4 settings page running under host dark theme"> |
 
+Screenshots above were captured from **v0.8.4 running in a real isolated DSH 0.4.0-rc.1 host** (no real user data). Also see the [host light theme screenshot](https://raw.githubusercontent.com/379385796-sys/dsh-environment-packer/main/docs/images/packer-plugin-0.8.4-light.png). The standalone offline assistant runs after DSH exits and keeps its own UI and theme toggle ([v0.8.1 assistant layout reference](https://raw.githubusercontent.com/379385796-sys/dsh-environment-packer/main/docs/images/packer-assistant-0.8.1.png)).
 
 ## Download and install
 
-Official version **v0.8.3** is for Windows x64 DSH Desktop targeting **DSH 0.4.0-rc.1** (`engines.dsh: "0.4.0-rc.1"`). Release assets: [v0.8.3 Release](https://github.com/379385796-sys/dsh-environment-packer/releases/tag/v0.8.3).
+Official version **v0.8.4** is for Windows x64 DSH Desktop targeting **DSH 0.4.0-rc.1** (`engines.dsh: "0.4.0-rc.1"`). Release assets: [v0.8.4 Release](https://github.com/379385796-sys/dsh-environment-packer/releases/tag/v0.8.4).
 
 | Asset | Purpose |
 | --- | --- |
-| [`dsh-environment-packer-0.8.3.tgz`](https://github.com/379385796-sys/dsh-environment-packer/releases/download/v0.8.3/dsh-environment-packer-0.8.3.tgz) | Plugin package |
-| [`SHA256SUMS.txt`](https://github.com/379385796-sys/dsh-environment-packer/releases/download/v0.8.3/SHA256SUMS.txt) | Verify downloads |
+| [`dsh-environment-packer-0.8.4.tgz`](https://github.com/379385796-sys/dsh-environment-packer/releases/download/v0.8.4/dsh-environment-packer-0.8.4.tgz) | Plugin package |
+| [`SHA256SUMS.txt`](https://github.com/379385796-sys/dsh-environment-packer/releases/download/v0.8.4/SHA256SUMS.txt) | Verify downloads |
 
-SHA-256 of the `tgz`: `36e46e6ddcfc175b7997eb5ff6e4643c264613cb98686b5aa7df972692ad6a51`.
+
 
 Save your work, fully quit all DSH instances, then install the TGZ through the Desktop plugin manager. With the CLI configured:
 
@@ -189,7 +189,7 @@ Save your work, fully quit all DSH instances, then install the TGZ through the D
 dsh plugin --profile desktop add "<TGZ absolute path>" --offline --ignore-scripts
 ```
 
-Restart and confirm **Settings → Environment Backup** shows `0.8.3`. The previous version remains available from the [v0.8.2 release](https://github.com/379385796-sys/dsh-environment-packer/releases/tag/v0.8.2).
+After restarting or reloading the plugin, confirm **Settings → Environment Backup** shows `0.8.4`. The previous version remains available from the [v0.8.3 release](https://github.com/379385796-sys/dsh-environment-packer/releases/tag/v0.8.3). Verify the downloaded `.tgz` against `SHA256SUMS.txt` from the same release.
 
 Market entry: [DSH Market directory](https://github.com/awesome-dsh-plugin/awesome-dsh-plugin/blob/main/data/plugins/379385796-sys__dsh-environment-packer.yml).
 
@@ -199,7 +199,7 @@ Market entry: [DSH Market directory](https://github.com/awesome-dsh-plugin/aweso
 ### Back up the current environment
 
 1. Open **Settings → Environment Backup** and click "创建备份" (Create backup).
-2. Choose a destination, review the estimated scope and preflight results, read the pre-backup notice, select the explicit authorization checkbox and click "启动备份助手" (Start backup assistant).
+2. Optionally click "选择文件夹" (Choose folder) to change the destination. Preflight immediately checks path, writability, conflict and free disk space and reports a session count (size and total file count are computed during the formal backup). Read the pre-backup notice, select the explicit authorization checkbox and click "启动备份助手" (Start backup assistant).
 3. Follow the standalone backup assistant's prompts: save your work and normally quit all DSH instances (including the tray), then confirm and wait for file copying and per-file verification to finish.
 4. When finished, open the backup folder directly or copy the restore instruction.
 
@@ -230,16 +230,16 @@ Windows x64 DSH Desktop, target DSH **0.4.0-rc.1**.
 
 <p align="center">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset=".github/brand/brand/divider-dark.svg">
-    <img src=".github/brand/brand/divider-light.svg" alt="" width="100%">
+    <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/379385796-sys/dsh-environment-packer/main/.github/brand/brand/divider-dark.svg">
+    <img src="https://raw.githubusercontent.com/379385796-sys/dsh-environment-packer/main/.github/brand/brand/divider-light.svg" alt="" width="100%">
   </picture>
 </p>
 
 ## Documentation and feedback
 
-- **Usage**: [Agent recovery guide](docs/AGENT-RECOVERY.md) · [Backup format](docs/BACKUP-FORMAT.md) · [UI notes](docs/ui-design.md)
-- **Maintenance**: [Compatibility and acceptance boundaries](docs/COMPATIBILITY.md) · [Upgrade and rollback](docs/UPGRADE-ROLLBACK.md) · [Uninstall and cleanup](docs/CLEANUP.md) · [Build and test](docs/BUILD-TEST.md)
-- **Releases**: [Changelog](CHANGELOG.md) · [v0.8.3 release notes](docs/RELEASE-0.8.3.md) · [v0.8.2 release notes](docs/RELEASE-0.8.2.md) · [v0.8.1 release notes](docs/RELEASE-0.8.1.md) · [All releases](https://github.com/379385796-sys/dsh-environment-packer/releases)
+- **Usage**: [Agent recovery guide](docs/AGENT-RECOVERY.md) · [Backup format](docs/BACKUP-FORMAT.md) · [UI notes](https://github.com/379385796-sys/dsh-environment-packer/blob/main/docs/ui-design.md)
+- **Maintenance**: [Compatibility and acceptance boundaries](docs/COMPATIBILITY.md) · [Upgrade and rollback](docs/UPGRADE-ROLLBACK.md) · [Uninstall and cleanup](docs/CLEANUP.md) · [Build and test](https://github.com/379385796-sys/dsh-environment-packer/blob/main/docs/BUILD-TEST.md)
+- **Releases**: [Changelog](CHANGELOG.md) · [v0.8.4 release notes](docs/RELEASE-0.8.4.md) · [v0.8.3 release notes](https://github.com/379385796-sys/dsh-environment-packer/blob/main/docs/RELEASE-0.8.3.md) · [v0.8.2 release notes](https://github.com/379385796-sys/dsh-environment-packer/blob/main/docs/RELEASE-0.8.2.md) · [v0.8.1 release notes](https://github.com/379385796-sys/dsh-environment-packer/blob/main/docs/RELEASE-0.8.1.md) · [All releases](https://github.com/379385796-sys/dsh-environment-packer/releases)
 - **Issues**: [Open an issue](https://github.com/379385796-sys/dsh-environment-packer/issues)
 
 [MIT License](LICENSE). Do not attach backup contents, credentials or unredacted logs to issues.

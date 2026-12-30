@@ -280,12 +280,15 @@ export function apply(ctx, config = {}) {
           });
           return;
         }
-        if (busy) {
+        // Preflight is a lightweight read-only preparation check: it neither
+        // takes nor waits for the global busy lock (folder dialog, backup start,
+        // etc.). Formal backup routes keep the lock unchanged.
+        if (busy && !isPreflight) {
           sendJson(response, 429, { ok: false, error: 'COLD_OPERATION_BUSY', code: 'COLD_OPERATION_BUSY' });
           return;
         }
 
-        busy = true;
+        if (!isPreflight) busy = true;
         try {
           const body = await readBody(request);
           if (isOpen) {
@@ -377,7 +380,7 @@ export function apply(ctx, config = {}) {
           reportFailure(error, code);
           sendJson(response, 500, { ok: false, error: code, code });
         } finally {
-          busy = false;
+          if (!isPreflight) busy = false;
         }
       },
     });

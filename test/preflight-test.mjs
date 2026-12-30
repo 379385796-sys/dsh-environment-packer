@@ -1,9 +1,9 @@
-// Read-only preflight: reuses formal scan rules, never writes, and its
-// estimate is compared against a real backup of the same synthetic fixture.
+// Lightweight read-only preflight (v0.8.4): never runs the full inventory, never
+// writes, gives directory-counted sessions + unknown size/file totals, and the
+// formal backup on the same fixture still performs its complete verified scan.
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
-import crypto from 'node:crypto';
 import { createRequire } from 'node:module';
 import { runPreflight } from '../lib/preflight.js';
 import { createFolderBackup } from '../lib/folder-backup.js';
@@ -32,7 +32,13 @@ json(path.join(home, 'storages/workspace.json'), {
 });
 put(path.join(home, 'storages/settings.json'), '{"theme":"plain"}\n');
 put(path.join(home, 'sessions/proj/session-1/session.v4.jsonl'), '{"type":"session","id":"session-a","version":4,"cwd":"E:/project"}\n');
-put(path.join(home, 'sessions/proj/session-2/session.v4.jsonl'), '{"type":"session","id":"session-b","version":4,"cwd":"E:/project"}\n');
+const zstd = await import('node:zlib');
+const sessionB = '{"type":"session","id":"session-b","version":4,"cwd":"E:/project"}\n';
+put(path.join(home, 'sessions/proj/session-2/session.v4.jsonl.zstd'),
+  typeof zstd.zstdCompressSync === 'function' ? zstd.zstdCompressSync(Buffer.from(sessionB)) : sessionB);
+if (typeof zstd.zstdCompressSync !== 'function') {
+  fs.renameSync(path.join(home, 'sessions/proj/session-2/session.v4.jsonl.zstd'), path.join(home, 'sessions/proj/session-2/session.v4.jsonl'));
+}
 put(path.join(home, 'attachments/note.txt'), 'synthetic attachment\n');
 put(path.join(home, 'skills/demo/SKILL.md'), '# demo\n');
 put(path.join(home, 'llm-deepseek/state.json'), '{"model":"demo"}\n');
@@ -57,48 +63,56 @@ const fingerprint = dir => {
   return rows;
 };
 
+// Prove preflight never invokes the formal inventory via call counting, while
+// the real formal inventory + backup still run on the same fixture afterwards.
+const originalInventory = SCAN.inventory;
+let fullScanCalls = 0;
+SCAN.inventory = (...args) => { fullScanCalls += 1; return originalInventory(...args); };
+
 const target = path.join(out, 'DSH-Backup-20261222-120000');
 const before = fingerprint(root);
-const result = await runPreflight({ homeDir: home, profileDir: profile, target, dshVersion: '0.3.0-rc.4' });
+const t0 = performance.now();
+const result = await runPreflight({ homeDir: home, profileDir: profile, target, dshVersion: '0.4.0-rc.1' });
+const preflightMs = Math.round((performance.now() - t0) * 100) / 100;
 const after = fingerprint(root);
+SCAN.inventory = originalInventory;
+
+assert.equal(fullScanCalls, 0, 'preflight must not call SCAN.inventory');
+assert.ok(preflightMs < 2000, `lightweight preflight should complete quickly, took ${preflightMs}ms`);
 assert.deepEqual(after, before, 'preflight must not create, delete or modify any file');
 assert.equal(fs.existsSync(target), false, 'preflight must not create the backup folder');
 assert.equal(result.readOnly, true);
 assert.equal(result.ok, true, JSON.stringify(result.blocking));
-assert.equal(result.estimate.known, true);
-assert.equal(result.estimate.sessions, 2);
+assert.equal(result.estimate.known, false);
+assert.equal(result.estimate.bytes, null);
+assert.equal(result.estimate.files, null);
+assert.equal(result.estimate.sessions, 2, 'session count comes from directory names, not file contents');
 assert.equal(result.target, target);
 assert.deepEqual(result.checks.filter(c => c.status === 'ok').map(c => c.label), ['源目录可访问', '目标目录可写入', '磁盘空间充足', '未发现目录冲突']);
 assert.ok(result.warnings.some(w => w.code === 'CREDENTIALS_EXCLUDED'));
 assert.ok(result.warnings.some(w => w.code === 'HOME_UNCLASSIFIED'));
+assert.ok(!result.warnings.some(w => w.code === 'DISK_SPACE_UNKNOWN'), 'readable statfs free space is not reported as unknown');
+assert.ok(result.freeBytes > 0);
 
-// The estimate is the same inventory the formal writer receives.
-const scan = await SCAN.inventory({ homeDir: home, profileDir: profile });
-assert.equal(result.estimate.files, scan.files.length);
-assert.equal(result.estimate.bytes, scan.files.reduce((n, f) => n + f.bytes, 0));
-assert.equal(result.categories.reduce((n, c) => n + c.files, 0), scan.files.length);
-assert.equal(result.categories.reduce((n, c) => n + c.bytes, 0), scan.files.reduce((n, f) => n + f.bytes, 0));
-assert.equal(result.categories.find(c => c.id === 'sessions').files, 3, 'sessions + attachments category');
-
-// A real backup of the same fixture stays consistent with the estimate.
+// Formal backup still runs the untouched full inventory and integrity pipeline.
+const scan = await originalInventory({ homeDir: home, profileDir: profile });
 const backup = await createFolderBackup({
   homeDir: home, profileDir: profile, profileName: 'desktop', target,
-  dshVersion: '0.3.0-rc.4', confirmPrivate: true, sourceQuiescent: true,
+  dshVersion: '0.4.0-rc.1', confirmPrivate: true, sourceQuiescent: true,
 });
 assert.equal(backup.verified, true);
-assert.equal(backup.sessions, result.estimate.sessions, 'session estimate matches the real backup');
-assert.ok(backup.files >= result.estimate.files && backup.files <= result.estimate.files + 20,
-  `backup files ${backup.files} should be source estimate ${result.estimate.files} plus generated docs`);
-assert.ok(backup.bytes >= result.estimate.bytes && backup.bytes <= result.estimate.bytes + 512 * 1024,
-  `backup bytes ${backup.bytes} should track source estimate ${result.estimate.bytes} plus generated docs`);
+assert.equal(backup.sessions, result.estimate.sessions, 'real backup session count matches preflight directory count');
+assert.ok(backup.files >= scan.files.length);
+assert.ok(backup.bytes >= scan.files.reduce((n, f) => n + f.bytes, 0));
 
-// Conflict is blocking and still read-only.
+// Conflict is blocking and still read-only; size/files stay unknown by design.
 const conflict = await runPreflight({ homeDir: home, profileDir: profile, target });
 assert.equal(conflict.ok, false);
 assert.ok(conflict.blocking.some(b => b.code === 'TARGET_EXISTS'));
 assert.equal(conflict.checks.find(c => c.id === 'conflict').status, 'error');
 assert.equal(conflict.checks.find(c => c.id === 'target-writable').status, 'ok');
-assert.ok(conflict.estimate.known, 'scope can still be estimated when only the target conflicts');
+assert.equal(conflict.estimate.known, false);
+assert.equal(conflict.estimate.sessions, 2, 'session count still cheap when target conflicts');
 
 // Target inside the source tree is blocking.
 const insideTarget = path.join(home, 'backup-inside');
@@ -113,12 +127,13 @@ const long = await runPreflight({ homeDir: home, profileDir: profile, target: lo
 assert.equal(long.ok, false);
 assert.ok(long.blocking.some(b => b.code === 'TARGET_PATH_TOO_LONG'));
 
-// Missing profile is an inaccessible source and leaves estimate unknown.
+// Missing profile is an inaccessible source and leaves session count unknown.
 const missing = await runPreflight({ homeDir: home, profileDir: path.join(root, 'nope'), target: path.join(out, 'NOPE') });
 assert.equal(missing.ok, false);
 assert.ok(missing.blocking.some(b => b.code === 'SOURCE_UNAVAILABLE'));
 assert.equal(missing.estimate.known, false);
 assert.equal(missing.estimate.files, null);
+assert.equal(missing.estimate.sessions, null);
 assert.ok(missing.categories.every(c => c.known === false && c.files === null));
 assert.ok(missing.checks.find(c => c.id === 'source').status === 'error');
 
@@ -126,9 +141,8 @@ assert.ok(missing.checks.find(c => c.id === 'source').status === 'error');
 assert.deepEqual(fingerprint(home), before.filter(([name]) => name.startsWith('home/')).map(([name, size, mtime]) => [name.slice('home/'.length), size, mtime]));
 
 console.log(JSON.stringify({
-  status: 'PASS', checks: 24,
+  status: 'PASS', preflightMs,
   estimate: result.estimate,
   backupFiles: backup.files,
   backupBytes: backup.bytes,
-  categoryFiles: result.categories.map(c => [c.id, c.files]),
 }));

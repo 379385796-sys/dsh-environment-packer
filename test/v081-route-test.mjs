@@ -75,7 +75,7 @@ try {
   const before = fingerprint(root);
   const defaults = await call('/plugins/dsh-environment-packer/defaults');
   assert.equal(defaults.status, 200);
-  assert.equal(defaults.payload.version, '0.8.3');
+  assert.equal(defaults.payload.version, '0.8.4');
   assert.equal(defaults.payload.profileDirectory, profile);
   assert.equal(defaults.payload.coldOnly, true);
   assert.ok(defaults.payload.suggestedFolder.startsWith(docs));
@@ -124,6 +124,32 @@ try {
   assert.equal(fs.existsSync(path.join(home, '.packer-cold', 'active.lock')), false, 'rejected requests must not create a lock or task');
   assert.equal(fs.existsSync(path.join(home, '.packer-cold')), false, 'rejected requests must not create the task area');
 
+  // Preflight neither takes nor waits for the global busy lock: while a slow-body
+  // non-preflight POST holds busy, preflight returns 200 quickly and other POSTs get 429.
+  {
+    let releaseChunk;
+    const slowGate = new Promise(resolve => { releaseChunk = resolve; });
+    const stream = Readable.from((async function* () { await slowGate; yield Buffer.from('{"taskId":"' + 'a'.repeat(32) + '"}'); })());
+    stream.url = '/plugins/dsh-environment-packer/open-folder';
+    stream.method = 'POST';
+    stream.headers = { host: '127.0.0.1:45123', origin: 'http://127.0.0.1:45123' };
+    let slowStatus = 0;
+    const slowResponse = { writeHead(code) { slowStatus = code; }, end() {} };
+    const slowDone = handler(stream, slowResponse);
+    await new Promise(resolve => setTimeout(resolve, 20));
+    const t0 = performance.now();
+    const during = await call('/plugins/dsh-environment-packer/preflight', 'POST', { directory: out, folderName });
+    const duringMs = performance.now() - t0;
+    assert.equal(during.status, 200, 'preflight is not rejected with 429 while busy lock is held');
+    assert.equal(during.payload.preflight.ok, true);
+    assert.ok(duringMs < 2000, `preflight while busy took ${duringMs}ms`);
+    const other = await call('/plugins/dsh-environment-packer/recover-cold-task', 'POST', {});
+    assert.equal(other.status, 429, 'non-preflight POST routes still enforce busy lock');
+    releaseChunk();
+    await slowDone;
+    assert.equal(slowStatus, 404, 'slow request completes normally after releasing body');
+  }
+
   const open = await call('/plugins/dsh-environment-packer/open-folder', 'POST', { taskId: 'a'.repeat(32) });
   assert.equal(open.status, 404);
   assert.equal(open.payload.code, 'BACKUP_FOLDER_MISSING');
@@ -147,7 +173,7 @@ try {
   assert.ok(!/confirmColdBackup/.test(source), 'legacy confirmation call removed');
   assert.match(source, /AUTHORIZATION_REQUIRED/);
 
-  console.log(JSON.stringify({ status: 'PASS', checks: 19, version: defaults.payload.version, target: preflight.payload.preflight.target }));
+  console.log(JSON.stringify({ status: 'PASS', checks: 24, version: defaults.payload.version, target: preflight.payload.preflight.target }));
 } finally {
   try { cleanup?.(); } catch {}
   for (const [key, value] of Object.entries(previous)) {

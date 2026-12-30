@@ -16,7 +16,7 @@ const project = path.resolve(import.meta.dirname, '..');
 // 1. package.json exports package.json so DSH 0.3 client-modules can read the manifest.
 {
   const pkg = JSON.parse(fs.readFileSync(path.join(project, 'package.json'), 'utf8'));
-  assert.equal(pkg.version, '0.8.3');
+  assert.equal(pkg.version, '0.8.4');
   assert.equal(pkg.exports['./package.json'], './package.json');
   assert.equal(pkg.engines?.dsh, '0.4.0-rc.1', 'only the validated host version is declared');
   assert.equal(evaluatePluginCompatibility({ enginesDsh: pkg.engines?.dsh, targetDshVersion: '0.4.0-rc.1' }).verdict, 'compatible', 'RC SemVer must match the target host');

@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.8.4 — 2026-12-30（Performance & Theme Fix：性能与主题修复）
+
+- **预检查卡顿根因修复（机制减法）**：原 `lib/preflight-core.js` 直接调用正式备份 `SCAN.inventory()` 全量盘点——递归遍历含 `node_modules` 在内的整个 Profile（真实环境约 12.4 万文件）并逐级重复 `noLinks`/`realpath` 检查，读取会话内容提取工作区路径、计算本地 tgz 与原生运行时 SHA-256、执行通配符导出匹配；同时预检与其他 POST 操作共用全局路由 `busy` 锁（原生选目录对话框打开期间一直持锁），不同目标请求还在串行 Worker 队列排队。真实环境实测原预检单次 171.7–186.3 秒，表现为预计大小/文件数/会话数长时间未知、预检报错或看似卡死。
+- **轻量预检与即时可用**：预检不再执行 `SCAN.inventory`、不读取任何会话或文件正文、不计算哈希，并删除已不再需要的 Worker 线程/串行队列/300 秒超时框架（移除 `lib/preflight-worker.js`）。保留全部必要检查：源目录可访问与重解析点检查、目标绝对路径/长度/父目录存在/重解析点/名称安全/不位于源目录内/可写/无同名冲突检查、`statfs` 可用空间读取，以及纯目录枚举的会话文件计数（硬上限 2 万目录，超限显示未知）和 Home 顶层凭据排除提示。预计大小、文件数与分类范围不再做高成本预估，如实显示「未知」，由正式备份完整盘点统计。相同并发请求仅在飞行中合并，不引入缓存或后台任务系统。
+- **路由锁隔离**：`/preflight` 不再获取也不受全局 `busy` 锁限制，选目录对话框、打开记录文件夹、异常任务检查或启动正式备份都不会使预检返回 429，预检也不会阻塞其他操作；客户端新预检自动中止上一次未完成的请求，离开准备页时取消在途请求。
+- **宿主主题与皮肤统一**：删除设置页独立主题状态、`localStorage` 主题键、`matchMedia` 判断与「切换主题」按钮，移除 `.ep-dark` 及硬编码蓝灰/深灰背景、边框与文字色；全部颜色改用宿主 `--dsw-alias-*` 设计 Token（表面/层级、主/次文字色、边框、主按钮填充与文字前景、状态成功/警告/错误色、焦点环与字体 Token），警告/提示底色由 Token 经 `color-mix` 派生。宿主切换浅色、深色或第三方皮肤（如 Claude Style）时自动实时同步，无需重开设置页。独立离线备份助手在 DSH 退出后运行，保持原有外观不变。
+- **正式备份与宿主边界不变**：`lib/folder-backup.js`、`assets/backup-scan.cjs`、`assets/credentials.cjs`、`lib/cold-task.js` 与 `bin/cold-backup.mjs` 等正式备份代码零改动；备份格式仍为 `dsh-environment-backup/1`，全量盘点、凭据排除与字段脱敏、覆盖完整性审计、逐文件 SHA-256 重读校验全部保留。仅支持 `DSH 0.4.0-rc.1`（`engines.dsh` 不变），不开展 rc.2 或 0.4.1 Alpha 适配。页面结构与布局保持不变，无无关视觉重设计。
+- **验证与文档**：更新预检查三项定向测试、`client-bundle-test` 与版本/发行白名单断言（发行说明白名单更新为 `docs/RELEASE-0.8.4.md`）；同步 `README.md`、`README.en.md`、`DESIGN.md`、`docs/COMPATIBILITY.md`、`docs/ui-design.md`、品牌版本徽章与 Hero SVG。
+
+
 ## 0.8.3 — 2026-12-28（DSH 0.4.0-rc.1 宿主兼容维护）
 
 - **目标宿主适配**：按 DSH 0.4.0-rc.1 实际宿主源码与运行证据核对，`package.json#engines.dsh` 与 `description`、README/README.en、COMPATIBILITY、AGENTS.md、DESIGN.md、界面版本回退值与测试版本断言统一更新为 `0.4.0-rc.1` / `0.8.3`；RC SemVer 精确匹配宿主 `dsh-app-boot` 的 `semver.satisfies(..., { includePrerelease: true })` 判定。不要求继续兼容 DSH 0.3.0-rc.4 或更早版本。

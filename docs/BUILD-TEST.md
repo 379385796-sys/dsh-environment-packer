@@ -52,7 +52,7 @@ node test\v077-release-consistency-test.mjs # TGZ 与工作树一致、字段与
 node test\v080-compat-test.mjs      # semver 范围与声明级兼容判定
 node test\v080-agent-layer-test.mjs # 数据专用 README、增强索引、关系与验证契约
 node test\v080-hardening-test.mjs   # bundle patch 路径边界、.bak 凭据、启用状态契约
-node test\preflight-test.mjs         # 只读预检、估算一致性、阻断/警告、未知值
+node test\preflight-test.mjs         # 轻量只读预检、不调用全量盘点、会话目录计数与未知值
 node test\v081-route-test.mjs        # 路由契约、授权强制、现代文件夹选择器自检
 node test\v081-coldflow-test.mjs     # 阶段/计数/逐文件校验进度、校验中断清理、历史记录
 node test\history-layout-test.mjs     # 记录与帮助：合成 0/1/3/10/100 条记录的滚动容器/帮助位置/操作保留
@@ -96,7 +96,7 @@ node test\run-regressions.mjs
 ## 真实宿主验证
 
 1. 用隔离 `DSH_HOME`（如 `E:\DSH-Test-Home`）启动 DeepSeek Harness，安装 TGZ。
-2. 确认 **设置 → 环境备份** 显示 0.8.3，两个入口、备份准备与预检、授权、记录与帮助文案及助手文案符合 v0.8.3 说明。
+2. 确认 **设置 → 环境备份** 显示 0.8.4，两个入口、备份准备与快速预检、授权、记录与帮助文案及助手文案符合 v0.8.4 说明，设置页跟随宿主主题与皮肤。
 3. 走一次完整冷备份：选择文件夹 → 助手接管 → 正常退出 → 完成 → 打开备份文件夹 / 复制恢复指令。
 4. 在**另一个**隔离 DSH 中，只给 Agent 备份文件夹路径与自然语言指令，观察它是否先只读检查、是否集中提问、是否实际验证。
 5. 截图必须来自真实运行界面，且不含真实私人数据、路径或密钥。

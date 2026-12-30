@@ -56,7 +56,7 @@
 <text x="50" y="292" font-family="'Microsoft YaHei','PingFang SC','Noto Sans CJK SC','Segoe UI',Arial,sans-serif" font-size="14.5" font-weight="400" fill="#7589A4" text-anchor="start">将当前 DSH 环境封存为可读、可校验的结构化文件夹；</text>
 <text x="50" y="314" font-family="'Microsoft YaHei','PingFang SC','Noto Sans CJK SC','Segoe UI',Arial,sans-serif" font-size="14.5" font-weight="400" fill="#7589A4" text-anchor="start">恢复由目标环境的 Agent 依据自然语言完成。</text>
 <rect x="50" y="348" width="88" height="24" rx="12.0" fill="#3B5BDB" stroke="none" stroke-width="1"/>
-<text x="94.0" y="363.96" font-family="'Cascadia Mono','Consolas','SFMono-Regular',Menlo,monospace" font-size="11" font-weight="600" fill="#FFFFFF" text-anchor="middle">v0.8.3</text>
+<text x="94.0" y="363.96" font-family="'Cascadia Mono','Consolas','SFMono-Regular',Menlo,monospace" font-size="11" font-weight="600" fill="#FFFFFF" text-anchor="middle">v0.8.4</text>
 <rect x="147" y="348" width="138" height="24" rx="12.0" fill="#2A3C58" stroke="none" stroke-width="1"/>
 <text x="216.0" y="363.96" font-family="'Cascadia Mono','Consolas','SFMono-Regular',Menlo,monospace" font-size="11" font-weight="600" fill="#FFFFFF" text-anchor="middle">DSH 0.4.0-rc.1</text>
 <rect x="294" y="348" width="104" height="24" rx="12.0" fill="#137E5F" stroke="none" stroke-width="1"/>

@@ -1,12 +1,14 @@
-// Preflight responsiveness: the scan runs on a worker thread, so the host event
-// loop stays responsive, results match the in-process implementation, and
-// timeout / cancellation / coalescing release every worker.
+// Preflight responsiveness (v0.8.4): lightweight in-process checks complete in
+// milliseconds without worker threads or background queues, coalesce identical
+// in-flight calls, and never block the host event loop for any meaningful span.
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
+import { createRequire } from 'node:module';
 import { runPreflight, runPreflightCore, disposePreflight, __internals } from '../lib/preflight.js';
 
 if (!process.env.DSH_PACKER_TEST_ROOT) throw Error('Explicit isolated test root required');
+const SCAN = createRequire(import.meta.url)('../assets/backup-scan.cjs');
 const root = fs.mkdtempSync(path.join(process.env.DSH_PACKER_TEST_ROOT, 'preflight-async-'));
 const home = path.join(root, 'home');
 const profile = path.join(home, 'profiles', 'desktop');
@@ -19,7 +21,6 @@ json(path.join(profile, 'node_modules/demo-plugin/package.json'), { name: 'demo-
 put(path.join(home, 'storages/settings.json'), '{"theme":"plain"}\n');
 put(path.join(home, 'sessions/proj/session-1/session.v4.jsonl'), '{"type":"session","id":"session-a","version":4}\n');
 put(path.join(home, '.credentials.yaml'), 'token: sk-FAKE-ASYNC-00000000000000000000\n');
-// Multiple files make each scan long enough to expose an event-loop block.
 for (let d = 0; d < 6; d += 1) {
   for (let f = 0; f < 100; f += 1) {
     put(path.join(home, 'storages', 'bulk', `dir-${d}`, `item-${String(f).padStart(3, '0')}.bin`), 'x'.repeat(64));
@@ -44,98 +45,60 @@ const fingerprint = dir => {
 const target = path.join(out, 'DSH-Backup-20261222-200000');
 const options = { homeDir: home, profileDir: profile, target };
 const before = fingerprint(root);
+const exitListeners = process.listenerCount('exit');
 
-// Lag sampler: interval callbacks should keep firing while the scan runs.
-const measure = async (opts, extra = {}) => {
-  let maxLag = 0;
-  let last = performance.now();
-  const timer = setInterval(() => {
-    const now = performance.now();
-    maxLag = Math.max(maxLag, now - last - 10);
-    last = now;
-  }, 10);
-  const started = performance.now();
-  const pending = runPreflight({ ...opts, ...extra });
-  const observedWorkers = [];
-  const watcher = extra.watchWorkers
-    ? setInterval(() => observedWorkers.push(__internals.activeWorkerCount()), 15)
-    : null;
-  let result;
-  try {
-    result = await pending;
-  } finally {
-    clearInterval(timer);
-    if (watcher) clearInterval(watcher);
-  }
-  const durationMs = Math.round(performance.now() - started);
-  return { result, durationMs, maxLag: Math.round(maxLag), observedWorkers };
-};
+let fullScanCalls = 0;
+const originalInventory = SCAN.inventory;
+SCAN.inventory = () => { fullScanCalls += 1; throw new Error('UNEXPECTED_FULL_SCAN'); };
 
-// 1. Background scan keeps the event loop responsive and matches core results.
-const core = await runPreflightCore(options);
-const bg = await measure(options);
-assert.equal(bg.result.ok, true, JSON.stringify(bg.result.blocking));
-assert.equal(bg.result.readOnly, true);
-assert.ok(bg.result.estimate.files >= 600, `expected the bulk fixture to be scanned, got ${bg.result.estimate.files}`);
-assert.deepEqual(bg.result.estimate, core.estimate, 'worker estimate matches in-process scan');
-assert.deepEqual(bg.result.categories, core.categories, 'worker categories match in-process scan');
-assert.deepEqual(bg.result.checks, core.checks, 'worker checks match in-process scan');
-assert.deepEqual(bg.result.warnings, core.warnings, 'worker warnings match in-process scan');
-assert.deepEqual(bg.result.blocking, core.blocking, 'worker blocking issues match in-process scan');
-assert.equal(bg.result.target, core.target);
-assert.equal(fs.existsSync(target), false, 'preflight must not create the backup folder');
-assert.deepEqual(fingerprint(root), before, 'worker preflight is read-only');
-assert.ok(bg.durationMs > 300, `scan should be long enough to measure, took ${bg.durationMs}ms`);
-assert.ok(bg.maxLag < 150, `host event loop blocked for ${bg.maxLag}ms during a ${bg.durationMs}ms scan`);
-assert.equal(__internals.activeWorkerCount(), 0, 'worker released after completion');
+// 1. Fast direct result matching core implementation, no worker or exit listener.
+const core = runPreflightCore(options);
+const started = performance.now();
+const bg = await runPreflight(options);
+const durationMs = Math.round((performance.now() - started) * 100) / 100;
+assert.equal(bg.ok, true, JSON.stringify(bg.blocking));
+assert.equal(bg.readOnly, true);
+assert.equal(bg.estimate.sessions, 1);
+assert.equal(bg.estimate.files, null);
+assert.equal(bg.estimate.bytes, null);
+assert.deepEqual(bg.estimate, core.estimate);
+assert.deepEqual(bg.categories, core.categories);
+assert.deepEqual(bg.checks, core.checks);
+assert.deepEqual(bg.warnings, core.warnings);
+assert.deepEqual(bg.blocking, core.blocking);
+assert.equal(bg.target, target);
+assert.equal(fs.existsSync(target), false);
+assert.deepEqual(fingerprint(root), before);
+assert.ok(durationMs < 1000, `preflight took ${durationMs}ms`);
 assert.equal(__internals.pendingCount(), 0);
+assert.equal(process.listenerCount('exit'), exitListeners, 'no process exit listeners registered');
 
-// 2. Identical requests coalesce; different requests never run in parallel.
+// 2. Identical concurrent calls coalesce in-flight; different targets run without a queue backlog.
 const otherTarget = path.join(out, 'DSH-Backup-20261222-200001');
 const p1 = runPreflight(options);
 const p2 = runPreflight(options);
-assert.equal(__internals.pendingCount(), 1, 'identical in-flight preflight requests share one background scan');
+assert.equal(__internals.pendingCount(), 1, 'identical in-flight requests share one job');
 const p3 = runPreflight({ ...options, target: otherTarget });
-assert.equal(__internals.pendingCount(), 2, 'different target is queued separately, not dropped');
-const workerCounts = [];
-const watcher = setInterval(() => workerCounts.push(__internals.activeWorkerCount()), 15);
-const [r1, r3] = await Promise.all([p1, p3]);
-clearInterval(watcher);
+assert.equal(__internals.pendingCount(), 2, 'distinct target tracked immediately without serial worker queue');
+const [r1, r2, r3] = await Promise.all([p1, p2, p3]);
 assert.equal(r1.ok, true);
+assert.equal(r2.ok, true);
 assert.equal(r3.ok, true);
 assert.equal(r3.target, otherTarget);
-assert.ok(Math.max(...workerCounts, 0) <= 1, `at most one scan worker at a time, saw ${JSON.stringify(workerCounts)}`);
-assert.equal(__internals.activeWorkerCount(), 0);
-assert.equal(__internals.pendingCount(), 0);
-assert.deepEqual(fingerprint(root), before, 'coalesced scans remain read-only');
+assert.deepEqual(r1.estimate, r2.estimate);
+assert.equal(__internals.pendingCount(), 0, 'completed jobs release in-flight entries immediately');
 
-// 3. Timeout returns a structured blocking result and releases the worker.
-const timed = await measure(options, { timeoutMs: 1 });
-assert.equal(timed.result.ok, false);
-assert.equal(timed.result.readOnly, true);
-assert.ok(timed.result.blocking.some(item => item.code === 'PREFLIGHT_TIMEOUT'));
-assert.equal(timed.result.estimate.known, false);
-assert.equal(timed.result.estimate.files, null);
-assert.ok(timed.result.checks.some(item => item.id === 'scan' && item.status === 'error'));
-assert.equal(__internals.activeWorkerCount(), 0, 'worker released after timeout');
-assert.equal(__internals.pendingCount(), 0);
-assert.deepEqual(fingerprint(root), before, 'timed-out scan remains read-only');
-
-// 4. Plugin unload / host teardown cancels a running scan cleanly.
-const pending = runPreflight(options);
-await new Promise(resolve => setTimeout(resolve, 30));
-assert.equal(__internals.activeWorkerCount(), 1, 'scan is running before dispose');
+// 3. disposePreflight is a safe no-op for queued background work (none exists) and never breaks future calls.
 disposePreflight();
-const cancelled = await pending;
-assert.equal(cancelled.ok, false);
-assert.ok(cancelled.blocking.some(item => item.code === 'PREFLIGHT_CANCELLED'));
-assert.equal(__internals.activeWorkerCount(), 0, 'worker released after dispose');
 assert.equal(__internals.pendingCount(), 0);
-assert.deepEqual(fingerprint(root), before, 'cancelled scan remains read-only');
+const afterDispose = await runPreflight(options);
+assert.equal(afterDispose.ok, true);
+assert.equal(fullScanCalls, 0, 'no preflight path ever calls formal SCAN.inventory');
+assert.deepEqual(fingerprint(root), before, 'all preflight runs remain read-only');
+
+SCAN.inventory = originalInventory;
 
 console.log(JSON.stringify({
-  status: 'PASS', checks: 26,
-  scanDurationMs: bg.durationMs, maxEventLoopLagMs: bg.maxLag,
-  estimate: bg.result.estimate,
-  activeWorkersAfter: __internals.activeWorkerCount(),
+  status: 'PASS', durationMs, estimate: bg.estimate, fullScanCalls,
+  pendingAfter: __internals.pendingCount(),
 }));

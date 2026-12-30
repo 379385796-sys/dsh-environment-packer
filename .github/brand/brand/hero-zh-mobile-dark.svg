@@ -65,7 +65,7 @@
 <text x="32" y="273" font-family="'Microsoft YaHei','PingFang SC','Noto Sans CJK SC','Segoe UI',Arial,sans-serif" font-size="21" font-weight="700" fill="#B4C4DC" text-anchor="start">按你的意愿恢复。</text>
 <text x="32" y="306" font-family="'Microsoft YaHei','PingFang SC','Noto Sans CJK SC','Segoe UI',Arial,sans-serif" font-size="14.5" font-weight="400" fill="#8296B2" text-anchor="start">结构化文件夹 · 可校验 · 无 API Key</text>
 <rect x="32" y="344" width="88" height="24" rx="12.0" fill="#86A0FF" stroke="none" stroke-width="1"/>
-<text x="76.0" y="359.96" font-family="'Cascadia Mono','Consolas','SFMono-Regular',Menlo,monospace" font-size="11" font-weight="600" fill="#FFFFFF" text-anchor="middle">v0.8.3</text>
+<text x="76.0" y="359.96" font-family="'Cascadia Mono','Consolas','SFMono-Regular',Menlo,monospace" font-size="11" font-weight="600" fill="#FFFFFF" text-anchor="middle">v0.8.4</text>
 <rect x="128" y="344" width="118" height="24" rx="12.0" fill="#2A3C58" stroke="none" stroke-width="1"/>
 <text x="187.0" y="359.96" font-family="'Cascadia Mono','Consolas','SFMono-Regular',Menlo,monospace" font-size="11" font-weight="600" fill="#FFFFFF" text-anchor="middle">0.4.0-rc.1</text>
 <rect x="254" y="344" width="62" height="24" rx="12.0" fill="#4A5C74" stroke="none" stroke-width="1"/>

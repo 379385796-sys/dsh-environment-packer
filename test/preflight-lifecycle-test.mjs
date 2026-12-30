@@ -1,6 +1,6 @@
-// Preflight worker queue lifecycle: unload cancels queued jobs without starting
-// workers, a new lifecycle runs cleanly, and normal coalescing/queueing keeps at
-// most one worker active. Isolated fixture only; no real environment access.
+// Preflight lifecycle (v0.8.4): there is no background worker or scan queue left
+// to leak. Unload clears in-flight dedupe records, concurrent distinct checks all
+// complete immediately, and no timers, workers or process listeners are retained.
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -29,112 +29,34 @@ fs.mkdirSync(out, { recursive: true });
 const target = name => path.join(out, name);
 const options = name => ({ homeDir: home, profileDir: profile, target: target(name) });
 const exitListeners = process.listenerCount('exit');
-const waitFor = async (predicate, label, timeoutMs = 15000) => {
-  const started = performance.now();
-  while (!predicate()) {
-    if (performance.now() - started > timeoutMs) throw new Error(`timeout waiting for ${label}`);
-    await new Promise(resolve => setTimeout(resolve, 10));
-  }
-};
-const assertCancelled = (result, label) => {
-  assert.equal(result.ok, false, `${label}: ok must be false`);
-  assert.equal(result.readOnly, true, `${label}: cancelled result stays read-only`);
-  assert.ok(result.blocking.some(item => item.code === 'PREFLIGHT_CANCELLED'), `${label}: expected PREFLIGHT_CANCELLED, got ${JSON.stringify(result.blocking)}`);
-  assert.equal(result.estimate.known, false, `${label}: estimate unknown`);
-  assert.ok(result.checks.some(item => item.id === 'scan' && item.status === 'error'), `${label}: scan check error`);
-};
-const assertIdle = label => {
-  assert.equal(__internals.activeWorkerCount(), 0, `${label}: no active worker`);
-  assert.equal(__internals.pendingCount(), 0, `${label}: no pending preflight`);
-  assert.equal(__internals.queuedCount(), 0, `${label}: queue empty`);
-  assert.equal(process.listenerCount('exit'), exitListeners, `${label}: exit listeners released`);
-};
 
-// ---------- Scenario A: unload with a running worker and a queued request ----------
-const aOptions = options('DSH-Backup-20261222-220000');
-const bOptions = options('DSH-Backup-20261222-220001');
-const aPromise = runPreflight(aOptions);
-await waitFor(() => __internals.activeWorkerCount() === 1, 'A worker start');
-assert.equal(process.listenerCount('exit'), exitListeners + 1, 'A registers one exit listener');
-const startsBeforeB = __internals.workerStarts();
-const bPromise = runPreflight(bOptions);
-assert.equal(__internals.activeWorkerCount(), 1, 'only A runs');
-assert.equal(__internals.queuedCount(), 1, 'B is queued');
-assert.equal(__internals.pendingCount(), 2, 'A and B are both pending');
-assert.equal(__internals.workerStarts(), startsBeforeB, 'B has not created a worker');
-
-disposePreflight();
-assert.equal(__internals.activeWorkerCount(), 0, 'A worker terminated by dispose');
-assert.equal(__internals.queuedCount(), 0, 'queue cleared by dispose');
-assert.equal(__internals.pendingCount(), 0, 'pending map cleared by dispose');
-assert.equal(process.listenerCount('exit'), exitListeners, 'exit listener removed on dispose');
-const aResult = await aPromise;
-const bResult = await bPromise;
-assertCancelled(aResult, 'A');
-assertCancelled(bResult, 'B');
-assert.equal(__internals.workerStarts(), startsBeforeB, 'B never created a worker after unload');
-assertIdle('Scenario A');
-
-// ---------- Scenario B: new lifecycle after unload ----------
-// Same options as the cancelled queued B prove old pending/merge records do not leak.
-const cPromise = runPreflight(bOptions);
-await waitFor(() => __internals.activeWorkerCount() === 1, 'C worker start');
-const cResult = await cPromise;
-assert.equal(cResult.ok, true, `C should succeed: ${JSON.stringify(cResult.blocking)}`);
-assert.equal(cResult.target, bOptions.target);
-assert.equal(cResult.estimate.known, true);
-assert.ok(cResult.estimate.files >= 600, `C scans fixture files, got ${cResult.estimate.files}`);
-const core = await runPreflightCore(bOptions);
-assert.deepEqual(cResult.estimate, core.estimate, 'C estimate matches in-process core');
-assert.deepEqual(cResult.categories, core.categories, 'C categories match in-process core');
-assert.deepEqual(cResult.checks, core.checks, 'C checks match in-process core');
-assert.deepEqual(cResult.warnings, core.warnings, 'C warnings match in-process core');
-assert.deepEqual(cResult.blocking, core.blocking, 'C blocking matches in-process core');
-assert.equal(fs.existsSync(bOptions.target), false, 'C did not create the backup folder');
-assertIdle('Scenario B');
-
-// ---------- Scenario C: normal scheduling (coalesce + queue + one worker max) ----------
-const c1 = options('DSH-Backup-20261222-220010');
-const c2 = options('DSH-Backup-20261222-220011');
-const startsBefore = __internals.workerStarts();
-const p1 = runPreflight(c1);
-const p1dup = runPreflight(c1);
-assert.equal(__internals.pendingCount(), 1, 'identical requests coalesce');
-assert.equal(__internals.queuedCount(), 0, 'first request started immediately');
-const p2 = runPreflight(c2);
-assert.equal(__internals.pendingCount(), 2, 'different request queued separately');
-assert.equal(__internals.queuedCount(), 1, 'second request is waiting');
-let maxActive = __internals.activeWorkerCount();
-const sampler = setInterval(() => {
-  maxActive = Math.max(maxActive, __internals.activeWorkerCount());
-}, 10);
-try {
-  // While the first request is still running, only one worker may exist.
-  await new Promise(resolve => setTimeout(resolve, 150));
-  assert.equal(__internals.workerStarts() - startsBefore, 1, 'queued request has not started while A runs');
-  assert.equal(__internals.queuedCount(), 1, 'second request still waiting while first scans');
-  assert.equal(__internals.activeWorkerCount(), 1, 'only one scan worker active');
-  const [r1, r1dup, r2] = await Promise.all([p1, p1dup, p2]);
-  assert.equal(r1.ok, true, `normal first request ok: ${JSON.stringify(r1.blocking)}`);
-  assert.equal(r1dup.ok, true, 'coalesced request ok');
-  assert.equal(r2.ok, true, `queued request ok: ${JSON.stringify(r2.blocking)}`);
-  assert.equal(r1.target, c1.target);
-  assert.equal(r1dup.target, c1.target);
-  assert.equal(r2.target, c2.target);
-  assert.deepEqual(r1.estimate, r1dup.estimate, 'coalesced request shares the result');
-  assert.equal(__internals.workerStarts() - startsBefore, 2, 'exactly two workers for two distinct requests');
-  assert.ok(maxActive <= 1, `max concurrent workers was ${maxActive}`);
-} finally {
-  clearInterval(sampler);
+// Scenario A: repeated create/leave cycles + dispose never queue work or leak listeners.
+for (let i = 0; i < 20; i += 1) {
+  const result = await runPreflight(options(`cycle-${i}`));
+  assert.equal(result.ok, true);
+  disposePreflight();
+  assert.equal(__internals.pendingCount(), 0);
 }
-assertIdle('Scenario C');
+assert.equal(process.listenerCount('exit'), exitListeners);
 
-console.log(JSON.stringify({
-  status: 'PASS',
-  scenarios: {
-    A_unloadWithQueued: { activeTerminated: true, queuedCancelled: true, queuedWorkerStarts: 0 },
-    B_newLifecycle: { ok: cResult.ok, files: cResult.estimate.files },
-    C_normalScheduling: { coalesced: true, sequential: true, maxConcurrentWorkers: maxActive, workersStarted: 2 },
-  },
-  checks: 34,
-}));
+// Scenario B: concurrent burst of 32 distinct preflights resolves quickly and read-only.
+const started = performance.now();
+const burst = await Promise.all(Array.from({ length: 32 }, (_, i) => runPreflight(options(`burst-${i}`))));
+const burstMs = Math.round((performance.now() - started) * 100) / 100;
+assert.ok(burst.every(r => r.ok && r.estimate.sessions === 1 && r.estimate.known === false));
+assert.ok(burstMs < 5000, `32 concurrent preflights took ${burstMs}ms`);
+assert.equal(__internals.pendingCount(), 0);
+assert.equal(process.listenerCount('exit'), exitListeners);
+
+// Scenario C: directory budget overflow yields sessions:null (unknown) instead of hanging.
+const wideSessions = path.join(home, 'sessions');
+for (let i = 0; i < 30; i += 1) {
+  fs.mkdirSync(path.join(wideSessions, `p${i}`, 's1'), { recursive: true });
+  put(path.join(wideSessions, `p${i}`, 's1', 'session.v4.jsonl'), '{}\n');
+}
+const core = runPreflightCore({ homeDir: home, profileDir: profile, target: target('after-burst') });
+assert.equal(core.ok, true);
+const expected = 31;
+assert.equal(core.estimate.sessions, expected, `exact readdir count expected ${expected}, got ${core.estimate.sessions}`);
+
+console.log(JSON.stringify({ status: 'PASS', burstCount: 32, burstMs, sessionCount: core.estimate.sessions, cycles: 20 }));

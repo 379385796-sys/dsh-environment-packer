@@ -1,16 +1,16 @@
 <p align="center">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset=".github/brand/brand/logo-dark.svg">
-    <img src=".github/brand/brand/logo-light.svg" alt="DSH Environment Packer" width="240">
+    <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/379385796-sys/dsh-environment-packer/main/.github/brand/brand/logo-dark.svg">
+    <img src="https://raw.githubusercontent.com/379385796-sys/dsh-environment-packer/main/.github/brand/brand/logo-light.svg" alt="DSH Environment Packer" width="240">
   </picture>
 </p>
 
 <p align="center">
-  <a href="https://github.com/379385796-sys/dsh-environment-packer/releases/tag/v0.8.3"><img src=".github/brand/badges/version.svg" alt="version 0.8.3" width="112"></a>
-  <a href="https://github.com/379385796-sys/dsh-environment-packer/releases/tag/v0.8.3"><img src=".github/brand/badges/host.svg" alt="host DSH 0.4.0-rc.1" width="166"></a>
-  <a href="docs/BACKUP-FORMAT.md"><img src=".github/brand/badges/format.svg" alt="format dsh-environment-backup/1" width="130"></a>
-  <a href="#支持范围与重要提醒"><img src=".github/brand/badges/platform.svg" alt="Windows x64" width="150"></a>
-  <a href="LICENSE"><img src=".github/brand/badges/license.svg" alt="license MIT" width="106"></a>
+  <a href="https://github.com/379385796-sys/dsh-environment-packer/releases/tag/v0.8.4"><img src="https://raw.githubusercontent.com/379385796-sys/dsh-environment-packer/main/.github/brand/badges/version.svg" alt="version 0.8.4" width="112"></a>
+  <a href="https://github.com/379385796-sys/dsh-environment-packer/releases/tag/v0.8.4"><img src="https://raw.githubusercontent.com/379385796-sys/dsh-environment-packer/main/.github/brand/badges/host.svg" alt="host DSH 0.4.0-rc.1" width="166"></a>
+  <a href="docs/BACKUP-FORMAT.md"><img src="https://raw.githubusercontent.com/379385796-sys/dsh-environment-packer/main/.github/brand/badges/format.svg" alt="format dsh-environment-backup/1" width="130"></a>
+  <a href="#支持范围与重要提醒"><img src="https://raw.githubusercontent.com/379385796-sys/dsh-environment-packer/main/.github/brand/badges/platform.svg" alt="Windows x64" width="150"></a>
+  <a href="LICENSE"><img src="https://raw.githubusercontent.com/379385796-sys/dsh-environment-packer/main/.github/brand/badges/license.svg" alt="license MIT" width="106"></a>
 </p>
 
 [设计理念](#设计理念备份与恢复分离) · [工作方式](#工作方式) · [备份文件夹](#备份文件夹结构) · [核心能力](#核心能力) · [自然语言恢复](#自然语言恢复示例) · [真实界面](#真实界面) · [下载与安装](#下载与安装) · [使用步骤](#使用步骤) · [支持范围](#支持范围与重要提醒) · [文档与反馈](#文档与反馈) · [English](README.en.md)
@@ -19,10 +19,10 @@
 
 <p align="center">
   <picture>
-    <source media="(prefers-color-scheme: dark) and (max-width: 640px)" srcset=".github/brand/brand/hero-zh-mobile-dark.svg">
-    <source media="(prefers-color-scheme: dark)" srcset=".github/brand/brand/hero-zh-dark.svg">
-    <source media="(max-width: 640px)" srcset=".github/brand/brand/hero-zh-mobile-light.svg">
-    <img src=".github/brand/brand/hero-zh-light.svg" alt="DSH Environment Packer 品牌横幅：密封归档与 Agent 自然语言恢复的职责边界" width="100%">
+    <source media="(prefers-color-scheme: dark) and (max-width: 640px)" srcset="https://raw.githubusercontent.com/379385796-sys/dsh-environment-packer/main/.github/brand/brand/hero-zh-mobile-dark.svg">
+    <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/379385796-sys/dsh-environment-packer/main/.github/brand/brand/hero-zh-dark.svg">
+    <source media="(max-width: 640px)" srcset="https://raw.githubusercontent.com/379385796-sys/dsh-environment-packer/main/.github/brand/brand/hero-zh-mobile-light.svg">
+    <img src="https://raw.githubusercontent.com/379385796-sys/dsh-environment-packer/main/.github/brand/brand/hero-zh-light.svg" alt="DSH Environment Packer 品牌横幅：密封归档与 Agent 自然语言恢复的职责边界" width="100%">
   </picture>
 </p>
 
@@ -48,10 +48,10 @@
 
 <p align="center">
   <picture>
-    <source media="(prefers-color-scheme: dark) and (max-width: 640px)" srcset=".github/brand/diagrams/separation-zh-mobile-dark.svg">
-    <source media="(prefers-color-scheme: dark)" srcset=".github/brand/diagrams/separation-zh-dark.svg">
-    <source media="(max-width: 640px)" srcset=".github/brand/diagrams/separation-zh-mobile-light.svg">
-    <img src=".github/brand/diagrams/separation-zh-light.svg" alt="备份与恢复分离示意：Packer 负责离线冷备份，目标 Agent 负责自然语言恢复" width="100%">
+    <source media="(prefers-color-scheme: dark) and (max-width: 640px)" srcset="https://raw.githubusercontent.com/379385796-sys/dsh-environment-packer/main/.github/brand/diagrams/separation-zh-mobile-dark.svg">
+    <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/379385796-sys/dsh-environment-packer/main/.github/brand/diagrams/separation-zh-dark.svg">
+    <source media="(max-width: 640px)" srcset="https://raw.githubusercontent.com/379385796-sys/dsh-environment-packer/main/.github/brand/diagrams/separation-zh-mobile-light.svg">
+    <img src="https://raw.githubusercontent.com/379385796-sys/dsh-environment-packer/main/.github/brand/diagrams/separation-zh-light.svg" alt="备份与恢复分离示意：Packer 负责离线冷备份，目标 Agent 负责自然语言恢复" width="100%">
   </picture>
 </p>
 
@@ -60,14 +60,14 @@
 
 <p align="center">
   <picture>
-    <source media="(prefers-color-scheme: dark) and (max-width: 640px)" srcset=".github/brand/diagrams/backup-flow-zh-mobile-dark.svg">
-    <source media="(prefers-color-scheme: dark)" srcset=".github/brand/diagrams/backup-flow-zh-dark.svg">
-    <source media="(max-width: 640px)" srcset=".github/brand/diagrams/backup-flow-zh-mobile-light.svg">
-    <img src=".github/brand/diagrams/backup-flow-zh-light.svg" alt="离线冷备份六阶段流水线：只读预检、明确授权、退出 DSH、扫描与脱敏、复制与索引、校验与提交" width="100%">
+    <source media="(prefers-color-scheme: dark) and (max-width: 640px)" srcset="https://raw.githubusercontent.com/379385796-sys/dsh-environment-packer/main/.github/brand/diagrams/backup-flow-zh-mobile-dark.svg">
+    <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/379385796-sys/dsh-environment-packer/main/.github/brand/diagrams/backup-flow-zh-dark.svg">
+    <source media="(max-width: 640px)" srcset="https://raw.githubusercontent.com/379385796-sys/dsh-environment-packer/main/.github/brand/diagrams/backup-flow-zh-mobile-light.svg">
+    <img src="https://raw.githubusercontent.com/379385796-sys/dsh-environment-packer/main/.github/brand/diagrams/backup-flow-zh-light.svg" alt="离线冷备份六阶段流水线：只读预检、明确授权、退出 DSH、扫描与脱敏、复制与索引、校验与提交" width="100%">
   </picture>
 </p>
 
-1. 在插件页 **设置 → 环境备份** 查看预计备份范围与预检结果，阅读备份前须知并勾选明确授权。
+1. 在插件页 **设置 → 环境备份** 点击「创建备份」，预检在毫秒内完成路径/安全/空间检查与目录级会话计数（预计大小与文件数留待正式备份统计），阅读备份前须知并勾选明确授权。设置页自动跟随 DSH 当前主题与皮肤。
 2. 独立备份助手确认你已保存工作并正常退出全部 DSH 实例（包括托盘），在进程静默后开始冷备份。
 3. 扫描与凭据保护 → 流式复制原始格式文件 → 生成数据专用 README、`docs/` 与 `index/` → 逐文件 SHA-256 重读复核 → 临时目录重命名提交。
 4. 完成后打开备份文件夹或复制恢复指令。目标已存在即明确失败（`TARGET_EXISTS`），从不覆盖；未完成目录不会被发布为有效备份。
@@ -83,14 +83,14 @@
 
 <p align="center">
   <picture>
-    <source media="(prefers-color-scheme: dark) and (max-width: 640px)" srcset=".github/brand/diagrams/backup-folder-zh-mobile-dark.svg">
-    <source media="(prefers-color-scheme: dark)" srcset=".github/brand/diagrams/backup-folder-zh-dark.svg">
-    <source media="(max-width: 640px)" srcset=".github/brand/diagrams/backup-folder-zh-mobile-light.svg">
-    <img src=".github/brand/diagrams/backup-folder-zh-light.svg" alt="备份文件夹结构：根 README、manifest.json、checksums.sha256、docs、index、data 与 meta" width="100%">
+    <source media="(prefers-color-scheme: dark) and (max-width: 640px)" srcset="https://raw.githubusercontent.com/379385796-sys/dsh-environment-packer/main/.github/brand/diagrams/backup-folder-zh-mobile-dark.svg">
+    <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/379385796-sys/dsh-environment-packer/main/.github/brand/diagrams/backup-folder-zh-dark.svg">
+    <source media="(max-width: 640px)" srcset="https://raw.githubusercontent.com/379385796-sys/dsh-environment-packer/main/.github/brand/diagrams/backup-folder-zh-mobile-light.svg">
+    <img src="https://raw.githubusercontent.com/379385796-sys/dsh-environment-packer/main/.github/brand/diagrams/backup-folder-zh-light.svg" alt="备份文件夹结构：根 README、manifest.json、checksums.sha256、docs、index、data 与 meta" width="100%">
   </picture>
 </p>
 
-备份格式 `dsh-environment-backup/1`（v0.7.6–v0.8.3 兼容），保持原始文件格式，人和 Agent 都可以直接阅读：
+备份格式 `dsh-environment-backup/1`（v0.7.6–v0.8.4 兼容），保持原始文件格式，人和 Agent 都可以直接阅读：
 
 ```text
 DSH-Backup-YYYYMMDD-HHMMSS/
@@ -111,7 +111,8 @@ DSH-Backup-YYYYMMDD-HHMMSS/
 
 ## 核心能力
 
-- **统一备份体验（v0.8.1）**：全新的插件页面与独立备份助手，支持备份前环境预检、预计备份范围与容量展示、实时任务进度、历史备份记录及浅色／深色主题，让备份过程更加直观、流畅。
+- **性能与主题修复（v0.8.4）**：设置页取消独立主题体系与「切换主题」按钮，统一跟随 DSH 当前主题及第三方皮肤（如 Claude Style）实时变化；备份前预检不再提前执行全量盘点或哈希校验，仅做毫秒级路径/安全/空间检查与目录级会话计数，不占用全局操作锁，打开页面立即可用。
+- **统一备份体验（v0.8.1）**：插件页面与独立备份助手，支持实时任务进度、最近 5 次历史备份记录与克制的动效语言；正式备份容量、文件数与分类明细以正式备份生成的 `manifest.json` 为准。
 - **历史记录有界保留（v0.8.2）**：仅保留最近 5 次备份记录（成功、失败、取消均计入），超出时安全淘汰最早记录；「记录与帮助」同步显示最近 5 次记录，实际备份文件夹不受影响。
 - **完整环境备份**：保存选定 Profile 的插件与配置、`DSH_HOME` 用户数据、历史 Session、工作区指令与 Skills、外部记忆/技能/Agent 数据、本地 `file:` 安装包与原生 Mnemon 运行时。备份文件夹保持原始文件格式，Agent 和人都可以直接阅读。
 - **数据专用入口与增强索引（v0.8.0）**：根 `README.md` 由扫描结果生成，一页给出版本、计数口径、缺口分级、插件兼容表与恢复要点；`index/plugins.json` 给出声明级兼容性、源启用状态（`inSourceBundles` / `sourceActivation`）与运行时缺口；`index/sessions.json` 给出会话标题（只取 DSH 保存的标题）、归属、归档与固定状态及事件数；`index/workspaces.json` 修正 UUID 键误报并给出归档/固定 ID；新增 `index/relationships.json`（关联范围：计数/目录/样本）与 `index/verification.json`（恢复后验证断言，含 `not-bundled-not-enabled`），并保留 `docs/01-restore.md` 到 `05-limits.md`。
@@ -123,10 +124,10 @@ DSH-Backup-YYYYMMDD-HHMMSS/
 
 <p align="center">
   <picture>
-    <source media="(prefers-color-scheme: dark) and (max-width: 640px)" srcset=".github/brand/diagrams/integrity-zh-mobile-dark.svg">
-    <source media="(prefers-color-scheme: dark)" srcset=".github/brand/diagrams/integrity-zh-dark.svg">
-    <source media="(max-width: 640px)" srcset=".github/brand/diagrams/integrity-zh-mobile-light.svg">
-    <img src=".github/brand/diagrams/integrity-zh-light.svg" alt="两道校验与精确凭据保护：区分字节完整性与覆盖完整性" width="100%">
+    <source media="(prefers-color-scheme: dark) and (max-width: 640px)" srcset="https://raw.githubusercontent.com/379385796-sys/dsh-environment-packer/main/.github/brand/diagrams/integrity-zh-mobile-dark.svg">
+    <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/379385796-sys/dsh-environment-packer/main/.github/brand/diagrams/integrity-zh-dark.svg">
+    <source media="(max-width: 640px)" srcset="https://raw.githubusercontent.com/379385796-sys/dsh-environment-packer/main/.github/brand/diagrams/integrity-zh-mobile-light.svg">
+    <img src="https://raw.githubusercontent.com/379385796-sys/dsh-environment-packer/main/.github/brand/diagrams/integrity-zh-light.svg" alt="两道校验与精确凭据保护：区分字节完整性与覆盖完整性" width="100%">
   </picture>
 </p>
 
@@ -137,10 +138,10 @@ DSH-Backup-YYYYMMDD-HHMMSS/
 
 <p align="center">
   <picture>
-    <source media="(prefers-color-scheme: dark) and (max-width: 640px)" srcset=".github/brand/diagrams/agent-restore-zh-mobile-dark.svg">
-    <source media="(prefers-color-scheme: dark)" srcset=".github/brand/diagrams/agent-restore-zh-dark.svg">
-    <source media="(max-width: 640px)" srcset=".github/brand/diagrams/agent-restore-zh-mobile-light.svg">
-    <img src=".github/brand/diagrams/agent-restore-zh-light.svg" alt="Agent 自然语言恢复五步流程：校验、比对差异、确认决定、按授权恢复、启动验证" width="100%">
+    <source media="(prefers-color-scheme: dark) and (max-width: 640px)" srcset="https://raw.githubusercontent.com/379385796-sys/dsh-environment-packer/main/.github/brand/diagrams/agent-restore-zh-mobile-dark.svg">
+    <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/379385796-sys/dsh-environment-packer/main/.github/brand/diagrams/agent-restore-zh-dark.svg">
+    <source media="(max-width: 640px)" srcset="https://raw.githubusercontent.com/379385796-sys/dsh-environment-packer/main/.github/brand/diagrams/agent-restore-zh-mobile-light.svg">
+    <img src="https://raw.githubusercontent.com/379385796-sys/dsh-environment-packer/main/.github/brand/diagrams/agent-restore-zh-light.svg" alt="Agent 自然语言恢复五步流程：校验、比对差异、确认决定、按授权恢复、启动验证" width="100%">
   </picture>
 </p>
 
@@ -165,23 +166,22 @@ Agent 会先校验 `checksums.sha256`、读取 `manifest.json` 与覆盖缺口�
 
 ## 真实界面
 
-以下为 **v0.8.1 在 DSH 0.3.0-rc.4 中的实际运行界面**（演示环境与脱敏路径），用于了解插件页面与独立备份助手的真实布局；v0.8.3 仅做宿主兼容与版本声明维护，界面未变。
-
-| 插件页面 · 设置 → 环境备份 | 独立备份助手 · 完成与恢复说明 |
+| 设置页 · Claude Style 皮肤（含快速预检结果） | 设置页 · 宿主深色主题 |
 | :---: | :---: |
-| <img src="docs/images/packer-plugin-0.8.1.png" width="440" alt="Packer v0.8.1 插件页面：备份首页"> | <img src="docs/images/packer-assistant-0.8.1.png" width="440" alt="Packer v0.8.1 独立备份助手：完成与恢复说明"> |
+| <img src="https://raw.githubusercontent.com/379385796-sys/dsh-environment-packer/main/docs/images/packer-plugin-0.8.4-claude.png" width="440" alt="Packer v0.8.4 设置页在 Claude Style 皮肤下的实际运行界面"> | <img src="https://raw.githubusercontent.com/379385796-sys/dsh-environment-packer/main/docs/images/packer-plugin-0.8.4-dark.png" width="440" alt="Packer v0.8.4 设置页在宿主深色主题下的实际运行界面"> |
 
+上图来自 **v0.8.4 在 DSH 0.4.0-rc.1 真实宿主中的隔离运行截图**（无真实用户数据）。另见：[宿主浅色主题截图](https://raw.githubusercontent.com/379385796-sys/dsh-environment-packer/main/docs/images/packer-plugin-0.8.4-light.png)。独立离线备份助手在 DSH 完全退出后独立运行，保留原有界面与主题切换（[v0.8.1 助手界面参考](https://raw.githubusercontent.com/379385796-sys/dsh-environment-packer/main/docs/images/packer-assistant-0.8.1.png)）。
 
 ## 下载与安装
 
-正式版本 **v0.8.3** 面向 Windows x64 的 DSH Desktop，目标宿主为 **DSH 0.4.0-rc.1**（`engines.dsh: "0.4.0-rc.1"`）。发行资产见 [v0.8.3 Release](https://github.com/379385796-sys/dsh-environment-packer/releases/tag/v0.8.3)：
+正式版本 **v0.8.4** 面向 Windows x64 的 DSH Desktop，目标宿主为 **DSH 0.4.0-rc.1**（`engines.dsh: "0.4.0-rc.1"`）。发行资产见 [v0.8.4 Release](https://github.com/379385796-sys/dsh-environment-packer/releases/tag/v0.8.4)：
 
 | 资产 | 用途 |
 | --- | --- |
-| [`dsh-environment-packer-0.8.3.tgz`](https://github.com/379385796-sys/dsh-environment-packer/releases/download/v0.8.3/dsh-environment-packer-0.8.3.tgz) | 插件安装包 |
-| [`SHA256SUMS.txt`](https://github.com/379385796-sys/dsh-environment-packer/releases/download/v0.8.3/SHA256SUMS.txt) | 校验下载文件 |
+| [`dsh-environment-packer-0.8.4.tgz`](https://github.com/379385796-sys/dsh-environment-packer/releases/download/v0.8.4/dsh-environment-packer-0.8.4.tgz) | 插件安装包 |
+| [`SHA256SUMS.txt`](https://github.com/379385796-sys/dsh-environment-packer/releases/download/v0.8.4/SHA256SUMS.txt) | 校验下载文件 |
 
-`tgz` 的 SHA-256：`36e46e6ddcfc175b7997eb5ff6e4643c264613cb98686b5aa7df972692ad6a51`。
+`tgz` 的 SHA-256 请对照同版本 Release 的 `SHA256SUMS.txt` 核对（Windows 可用 `certutil -hashfile <tgz路径> SHA256` 计算）。
 
 保存工作并正常退出全部 DSH 实例后，通过 Desktop 的官方插件管理流程安装 TGZ；已配置 CLI 时也可以使用：
 
@@ -189,7 +189,7 @@ Agent 会先校验 `checksums.sha256`、读取 `manifest.json` 与覆盖缺口�
 dsh plugin --profile desktop add "<TGZ 绝对路径>" --offline --ignore-scripts
 ```
 
-重启后，在 **设置 → 环境备份** 确认版本为 `0.8.3`。上一版本可从 [v0.8.2 Release](https://github.com/379385796-sys/dsh-environment-packer/releases/tag/v0.8.2) 获取。
+重启或重新加载插件后，在 **设置 → 环境备份** 确认版本为 `0.8.4`。上一版本可从 [v0.8.3 Release](https://github.com/379385796-sys/dsh-environment-packer/releases/tag/v0.8.3) 获取。
 
 Market 条目：[DSH Market 目录](https://github.com/awesome-dsh-plugin/awesome-dsh-plugin/blob/main/data/plugins/379385796-sys__dsh-environment-packer.yml)。
 
@@ -199,7 +199,7 @@ Market 条目：[DSH Market 目录](https://github.com/awesome-dsh-plugin/awesom
 ### 备份当前环境
 
 1. 打开 **设置 → 环境备份**，点击「创建备份」。
-2. 选择保存位置，查看预计备份范围与预检结果；阅读备份前须知并勾选明确授权后，点击「启动备份助手」。
+2. 如需更换保存位置可点击「选择文件夹」；预检立即完成路径、可写性、冲突与可用空间检查并给出会话数（预计大小与文件数由正式备份统计）。阅读备份前须知并勾选明确授权后，点击「启动备份助手」。
 3. 根据独立备份助手的提示，保存工作并正常退出全部 DSH 实例（包括托盘），确认后等待文件复制及完整性校验完成。
 4. 完成后可直接「打开备份文件夹」或「复制恢复指令」。
 
@@ -230,16 +230,16 @@ Agent 会先只读检查备份与目标环境，再按你的授权执行恢复�
 
 <p align="center">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset=".github/brand/brand/divider-dark.svg">
-    <img src=".github/brand/brand/divider-light.svg" alt="" width="100%">
+    <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/379385796-sys/dsh-environment-packer/main/.github/brand/brand/divider-dark.svg">
+    <img src="https://raw.githubusercontent.com/379385796-sys/dsh-environment-packer/main/.github/brand/brand/divider-light.svg" alt="" width="100%">
   </picture>
 </p>
 
 ## 文档与反馈
 
-- **使用**：[Agent 恢复指南](docs/AGENT-RECOVERY.md) · [备份格式](docs/BACKUP-FORMAT.md) · [界面说明](docs/ui-design.md)
-- **维护**：[兼容性与验收边界](docs/COMPATIBILITY.md) · [升级与回退](docs/UPGRADE-ROLLBACK.md) · [卸载与清理](docs/CLEANUP.md) · [构建与测试](docs/BUILD-TEST.md)
-- **版本**：[更新记录](CHANGELOG.md) · [v0.8.3 发行说明](docs/RELEASE-0.8.3.md) · [v0.8.2 发行说明](docs/RELEASE-0.8.2.md) · [v0.8.1 发行说明](docs/RELEASE-0.8.1.md) · [全部 Releases](https://github.com/379385796-sys/dsh-environment-packer/releases)
+- **使用**：[Agent 恢复指南](docs/AGENT-RECOVERY.md) · [备份格式](docs/BACKUP-FORMAT.md) · [界面说明](https://github.com/379385796-sys/dsh-environment-packer/blob/main/docs/ui-design.md)
+- **维护**：[兼容性与验收边界](docs/COMPATIBILITY.md) · [升级与回退](docs/UPGRADE-ROLLBACK.md) · [卸载与清理](docs/CLEANUP.md) · [构建与测试](https://github.com/379385796-sys/dsh-environment-packer/blob/main/docs/BUILD-TEST.md)
+- **版本**：[更新记录](CHANGELOG.md) · [v0.8.4 发行说明](docs/RELEASE-0.8.4.md) · [v0.8.3 发行说明](https://github.com/379385796-sys/dsh-environment-packer/blob/main/docs/RELEASE-0.8.3.md) · [v0.8.2 发行说明](https://github.com/379385796-sys/dsh-environment-packer/blob/main/docs/RELEASE-0.8.2.md) · [v0.8.1 发行说明](https://github.com/379385796-sys/dsh-environment-packer/blob/main/docs/RELEASE-0.8.1.md) · [全部 Releases](https://github.com/379385796-sys/dsh-environment-packer/releases)
 - **问题与建议**：[提交 Issue](https://github.com/379385796-sys/dsh-environment-packer/issues)
 
 采用 [MIT License](LICENSE)。反馈时请勿附上备份文件夹内容、凭据或未脱敏日志。
